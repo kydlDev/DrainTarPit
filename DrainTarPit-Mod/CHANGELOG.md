@@ -2,6 +2,8 @@
 
 ## 2.0.0
 
+- Ported to the KydlDev layout (feature folders, Bootstrap/Configuration/Integrations folders, Harmony patches in one place, KydlCore feature registry). The mod is one feature, `DrainTarPit`. Not tested in game yet; the automated tests and the TestLab suite pass.
+- Network compatibility is now checked down to the patch version (was minor).
 - Breaking: needs the KydlCore mod (hard dependency; the mod manager installs it). The shared UI code, the input lock, the log and the KY-Items build category now come from KydlCore instead of a copy inside this mod.
 - All settings are on the **DrainTarPit > Settings** tab of the KY hub (F6), with the same controls as the config file.
 - English only: the German texts were dropped.

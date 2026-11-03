@@ -101,3 +101,8 @@ CLAUDE.md
 /*-Tests/_quality/
 *.exe
 *.zip
+
+# --- ported layout (KydlDev spec) ---
+/*-Mod/tests/.nuget/
+/*-Mod/docs/
+/*-Mod/assets/*.pdb

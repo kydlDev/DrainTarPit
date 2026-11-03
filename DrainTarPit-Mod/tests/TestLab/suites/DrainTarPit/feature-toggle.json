@@ -1,0 +1,146 @@
+{
+    "name":  "feature-toggle",
+    "description":  "EnableAll off stops the feature; it stops when all three section switches are off and starts again with one; the hub tab stays",
+    "timeout":  90,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.arena",
+                      "label":  "start on the arena spot",
+                      "contains":  "arena at"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.featureRunning",
+                      "args":  {
+                                   "id":  "draintarpit"
+                               },
+                      "label":  "running at start",
+                      "expect":  true
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.tabRegistered",
+                      "args":  {
+                                   "id":  "settings"
+                               },
+                      "label":  "settings tab registered",
+                      "expect":  true
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Building/Enable":  false
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  1
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.featureRunning",
+                      "args":  {
+                                   "id":  "draintarpit"
+                               },
+                      "label":  "one section switch off: still running (the others keep it on)",
+                      "expect":  true
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Building/Enable":  false,
+                                     "Drain/Enable":  false,
+                                     "Effects/Enable":  false
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "draintarpit.featureRunning",
+                                    "args":  {
+                                                 "id":  "draintarpit"
+                                             },
+                                    "expect":  false
+                                },
+                      "timeout":  5
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Building/Enable":  true
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "draintarpit.featureRunning",
+                                    "args":  {
+                                                 "id":  "draintarpit"
+                                             },
+                                    "expect":  true
+                                },
+                      "timeout":  5
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Drain/Enable":  true,
+                                     "Effects/Enable":  true
+                                 }
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "General/EnableAll":  false
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "draintarpit.featureRunning",
+                                    "args":  {
+                                                 "id":  "draintarpit"
+                                             },
+                                    "expect":  false
+                                },
+                      "timeout":  5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.tabRegistered",
+                      "args":  {
+                                   "id":  "settings"
+                               },
+                      "label":  "settings tab stays",
+                      "expect":  true
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "General/EnableAll":  true
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "draintarpit.featureRunning",
+                                    "args":  {
+                                                 "id":  "draintarpit"
+                                             },
+                                    "expect":  true
+                                },
+                      "timeout":  5
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "noErrors",
+                        "source":  "DrainTarPit"
+                    }
+                ]
+}

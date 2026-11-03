@@ -1,0 +1,28 @@
+{
+    "name":  "hub-look",
+    "description":  "The Settings tab looks right in the shared KydlCore theme and F6 / Esc open and close the hub with real keys",
+    "manualOnly":  true,
+    "timeout":  300,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.arena",
+                      "label":  "start on the arena spot",
+                      "contains":  "arena at"
+                  },
+                  {
+                      "do":  "checkpoint",
+                      "message":  "Press F6, pick Drain Tar Pit. Does the Settings tab use the shared look (dark panel, gold accents, readable text, nothing cut off)?"
+                  },
+                  {
+                      "do":  "checkpoint",
+                      "message":  "Press Esc. Is the hub closed and can you move / look around again (input released)?"
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "noErrors",
+                        "source":  "DrainTarPit"
+                    }
+                ]
+}
