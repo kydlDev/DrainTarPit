@@ -1,0 +1,12 @@
+{
+    "name":  "DrainTarPit-Manual",
+    "description":  "What needs a person (spec 8.13): the hub look, the pump in use, the tar level and the effects. Skipped in unattended runs - an automated PASS never covers these.",
+    "include":  [
+                    "../DrainTarPit/suite.json"
+                ],
+    "resetBetweenTests":  true,
+    "tests":  [
+                  "hub-look",
+                  "pump-feel"
+              ]
+}

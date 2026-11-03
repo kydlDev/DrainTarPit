@@ -1,0 +1,28 @@
+{
+    "name":  "pump-feel",
+    "description":  "The pump in use: build it, hose it to a tar pit, pump, watch the level drop, sound and tar flow",
+    "manualOnly":  true,
+    "timeout":  600,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.arena",
+                      "label":  "start on the arena spot",
+                      "contains":  "arena at"
+                  },
+                  {
+                      "do":  "checkpoint",
+                      "message":  "Build the pump, a strainer, hoses and the nozzle (hammer, KY-Items / Drain Tar Pit). Do all six pieces appear and snap together?"
+                  },
+                  {
+                      "do":  "checkpoint",
+                      "message":  "Put the strainer into a tar pit, pump with E. Does the tar level drop, the hands follow the lever and tar pour from the nozzle with sound?"
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "noErrors",
+                        "source":  "DrainTarPit"
+                    }
+                ]
+}

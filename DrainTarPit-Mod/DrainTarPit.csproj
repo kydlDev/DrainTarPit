@@ -15,7 +15,16 @@
     <BundleName>draintarpit</BundleName>
     <!-- 2.0.0: the UI kit, the input lock, the KY hub and the KY-Items registry come from KydlCore.dll (a hard dependency), not from a copy in this DLL -->
     <KydlUseCore>true</KydlUseCore>
+    <!-- spec layout (MIGRATION_DECISIONS A8): the DLL goes to assets\ only, no build\ folder -->
+    <KydlBuildFolder>false</KydlBuildFolder>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- tests\ (NUnit + TestLab suites), docs\ and release\ live inside this folder but are never part of the mod (spec 3: excluded from the release) -->
+    <Compile Remove="tests\**;docs\**;release\**" />
+    <None Remove="tests\**;docs\**;release\**" />
+    <EmbeddedResource Remove="tests\**;docs\**;release\**" />
+  </ItemGroup>
 
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
 </Project>

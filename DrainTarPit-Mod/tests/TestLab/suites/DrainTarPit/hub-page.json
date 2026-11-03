@@ -1,0 +1,63 @@
+{
+    "name":  "hub-page",
+    "description":  "The mod is listed in the KY hub with its Settings tab and the hub opens and closes cleanly",
+    "timeout":  60,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "draintarpit.arena",
+                      "label":  "start on the arena spot",
+                      "contains":  "arena at"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "kc.hubOpen",
+                      "args":  {
+                                   "mod":  "com.kydldev.DrainTarPit"
+                               },
+                      "expect":  true
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "kc.hubIsOpen",
+                                    "expect":  true
+                                },
+                      "timeout":  5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "kc.hubMods",
+                      "contains":  "com.kydldev.DrainTarPit"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "kc.hubTabs",
+                      "args":  {
+                                   "mod":  "com.kydldev.DrainTarPit"
+                               },
+                      "contains":  "settings",
+                      "label":  "settings tab"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "kc.hubClose"
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "kc.hubIsOpen",
+                                    "expect":  false
+                                },
+                      "timeout":  5
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "noErrors",
+                        "source":  "DrainTarPit"
+                    }
+                ]
+}

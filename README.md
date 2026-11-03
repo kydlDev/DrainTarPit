@@ -36,16 +36,18 @@ Chain the hoses with their snap points. Tilt a held piece with **Alt + scroll** 
 |---|---|
 | General | `EnableAll` - switch the mod off while playing (built pieces stay) |
 | DebugLog | `Enable` - detailed log lines for bug reports |
-| Building | `TiltKey`, `RollKey`, `TiltResetKey`, `TiltStep` |
-| Effects | `SoundEffects` (all sounds of the mod), `EffectsVolume`, `ScratchSounds`, `TarSplashSound`, `TarSlugFlow` (tar visible in see-through hoses), `LiquidFlowSpeed`, `NozzleFlowAmount`, `NozzlePuddle`, `NozzlePressure`, `NozzleFlowSeconds`, `PourSoundOffset` |
-| Drain | `VolumePerStroke` (5 - 30 m³), `DrainRadius`, `StrainerSearchRadius`, `StrainerReach`, `MinTarDepth`, `MaxChainPieces`, `SnapTolerance`, `RefillMinutes` (10 - 120) |
+| Building | `Enable` (tilting and the KY-Items pieces), `TiltKey`, `RollKey`, `TiltResetKey`, `TiltStep` |
+| Effects | `Enable` (all effects and sounds), `SoundEffects` (all sounds of the mod), `EffectsVolume`, `ScratchSounds`, `TarSplashSound`, `TarSlugFlow` (tar visible in see-through hoses), `LiquidFlowSpeed`, `NozzleFlowAmount`, `NozzlePuddle`, `NozzlePressure`, `NozzleFlowSeconds`, `PourSoundOffset` |
+| Drain | `Enable` (the pumping itself), `VolumePerStroke` (5 - 30 m³), `DrainRadius`, `StrainerSearchRadius`, `StrainerReach`, `MinTarDepth`, `MaxChainPieces`, `SnapTolerance`, `RefillMinutes` (10 - 120) |
 | Pump | `AutoReach` - step the player towards the lever so both hands reach the handle |
-| Build Time Hose Visuals | `Build Hose Style` (Solid / Transparent) and `Build Hose Opacity`: the look a hose gets when you build it |
-| World Hose Visuals | `World Hose Style` (Default / Transparent / Solid) and `World Hose Opacity`: how every hose already in the world is shown |
+| Build Time Hose Visuals | `Enable`, `Build Hose Style` (Solid / Transparent) and `Build Hose Opacity`: the look a hose gets when you build it |
+| World Hose Visuals | `Enable`, `World Hose Style` (Default / Transparent / Solid) and `World Hose Opacity`: how every hose already in the world is shown |
+
+`EnableAll` and the section `Enable` switches can be changed while playing; the mod is active while `EnableAll` is on and at least one of Building, Drain or Effects is on.
 
 ## Requirements
 
-KydlCore (the F6 hub and the shared UI), BepInEx and Jotunn. **Everyone on the server needs the mod.** English only.
+KydlCore (the F6 hub and the shared UI), BepInEx and Jotunn. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English only.
 
 ## Known limits
 
