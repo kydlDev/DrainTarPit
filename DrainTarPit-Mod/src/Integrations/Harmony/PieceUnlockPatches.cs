@@ -8,11 +8,13 @@ internal static class Player_HaveRequirements_Unlock
 {
     private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
-        if (mode != Player.RequirementMode.IsKnown || piece == null || !ModSettings.On || !PieceUnlock.IsOurs(piece.gameObject.name))
+        if (mode != Player.RequirementMode.IsKnown || piece == null)
         {
             return;
         }
 
-        __result = PieceUnlock.Open(__instance, piece.gameObject.name);
+        string name = piece.gameObject.name;
+        bool ours = PieceUnlock.IsOurs(name);
+        __result = PieceUnlockRules.KnownAnswer(__result, ModSettings.On, ours, ours && PieceUnlock.Open(__instance, name));
     }
 }
