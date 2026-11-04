@@ -17,6 +17,7 @@
 == same name in several files
   Apply                        ModSettingsCommaFix.cs:29, PumpHandIK.cs:43, PumpReachBend.cs:42, MaterialFixer.cs:72, PatchInstaller.cs:15
   Describe                     DrainService.cs:105, PlayerPumpAnimations.cs:195
+  IsOurs                       PieceUnlockRules.cs:21, PieceUnlock.cs:17
   Prepare                      PieceSetup.cs:10, PumpPatches.cs:48
   Release                      TarPitTracking.cs:91, PlayerPumpAnimations.cs:149, PumpBones.cs:42, PumpFingers.cs:78, PumpHandIK.cs:68, PumpReachBend.cs:184
   Stroke                       DrainService.cs:122, PumpFx.cs:51, TarFlow.cs:127
