@@ -10,7 +10,7 @@ public static class DTP_BuildAssetBundle
     {
         string root = System.IO.Path.GetDirectoryName(Application.dataPath);
         string outDir = System.IO.Path.Combine(root, "Deliverables/AssetBundles");
-        string outDir2 = "E:/Projects/Valheim/DrainTarPit/DrainTarPit-Mod/build";
+        string outDir2 = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, "../DrainTarPit-Mod/build"));
         System.IO.Directory.CreateDirectory(outDir);
         System.IO.Directory.CreateDirectory(outDir2);
         BuildPipeline.BuildAssetBundles(outDir, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows64);

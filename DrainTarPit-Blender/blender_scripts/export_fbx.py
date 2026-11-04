@@ -1,6 +1,6 @@
 """Exports each DTP_ root (with children) to the Unity project as FBX (Y-up, -Z fwd, baked transform)."""
 import bpy, os
-out_dir = r"E:\Projects\Valheim\DrainTarPit\DrainTarPit\Assets\Models"
+out_dir = os.path.join(os.environ.get("KYDL_WORKSPACE", os.getcwd()), "DrainTarPit", "DrainTarPit-Unity", "Assets", "Models")  # KYDL_WORKSPACE = the folder that holds the mod folders
 os.makedirs(out_dir, exist_ok=True)
 roots = ["DTP_Hose_Straight_2m", "DTP_Hose_Straight_1m", "DTP_Hose_Elbow90",
          "DTP_Hose_IntakeStrainer", "DTP_Hose_OutletNozzle", "DTP_Pump_Manual"]
