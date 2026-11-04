@@ -74,16 +74,22 @@ public class ManifestTests
     {
         var heading = File.ReadLines(ModFile("CHANGELOG.md")).FirstOrDefault(l => Regex.IsMatch(l, @"^## \d+\.\d+\.\d+"));
 
-        Assert.That(heading, Is.Not.Null, "no '## x.y.z' heading in CHANGELOG.md");
-        Assert.That(Regex.Match(heading, @"\d+\.\d+\.\d+").Value, Is.EqualTo(Str("version_number")));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(heading, Is.Not.Null, "no '## x.y.z' heading in CHANGELOG.md");
+            Assert.That(Regex.Match(heading, @"\d+\.\d+\.\d+").Value, Is.EqualTo(Str("version_number")));
+        }
     }
 
     // PROJECT_RULES.md rule 3: released (1.0.0 on 2026-10-21); the version only has to match Plugin.cs and the CHANGELOG and never go below 1.0.0.
     [Test]
     public void Manifest_Version_IsAtLeastTheFirstRelease()
     {
-        Assert.That(new System.Version(Str("version_number")), Is.GreaterThanOrEqualTo(new System.Version(1, 0, 0)));
-        Assert.That(PluginConst("ModVersion"), Is.EqualTo(Str("version_number")));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(new System.Version(Str("version_number")), Is.GreaterThanOrEqualTo(new System.Version(1, 0, 0)));
+            Assert.That(PluginConst("ModVersion"), Is.EqualTo(Str("version_number")));
+        }
     }
 
     [Test]
@@ -97,8 +103,11 @@ public class ManifestTests
     {
         var deps = Dependencies();
 
-        Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
-        Assert.That(deps.Any(d => d.IndexOf("Jotunn", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
+            Assert.That(deps.Any(d => d.IndexOf("Jotunn", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
+        }
     }
 
     [Test]

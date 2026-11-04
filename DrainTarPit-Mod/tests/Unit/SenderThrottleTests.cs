@@ -12,18 +12,24 @@ public class SenderThrottleTests
     public void FirstRequest_IsAllowed()
     {
         var t = new SenderThrottle(0.2f);
-        Assert.That(t.Allow(1, 10f), Is.True);
-        Assert.That(t.Count, Is.EqualTo(1));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Allow(1, 10f), Is.True);
+            Assert.That(t.Count, Is.EqualTo(1));
+        }
     }
 
     [Test]
     public void SecondRequestWithinGap_IsRefused_AfterGap_IsAllowed()
     {
         var t = new SenderThrottle(0.2f);
-        Assert.That(t.Allow(1, 10f), Is.True);
-        Assert.That(t.Allow(1, 10.1f), Is.False);
-        Assert.That(t.LastReason, Does.Contain("refused"));
-        Assert.That(t.Allow(1, 10.25f), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Allow(1, 10f), Is.True);
+            Assert.That(t.Allow(1, 10.1f), Is.False);
+            Assert.That(t.LastReason, Does.Contain("refused"));
+            Assert.That(t.Allow(1, 10.25f), Is.True);
+        }
     }
 
     [Test]
@@ -39,9 +45,12 @@ public class SenderThrottleTests
     public void DifferentSenders_DoNotLimitEachOther()
     {
         var t = new SenderThrottle(0.2f);
-        Assert.That(t.Allow(1, 10f), Is.True);
-        Assert.That(t.Allow(2, 10f), Is.True);
-        Assert.That(t.Count, Is.EqualTo(2));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Allow(1, 10f), Is.True);
+            Assert.That(t.Allow(2, 10f), Is.True);
+            Assert.That(t.Count, Is.EqualTo(2));
+        }
     }
 
     [Test]
@@ -68,7 +77,10 @@ public class SenderThrottleTests
     {
         var t = new SenderThrottle(0.2f);
         t.Allow(1, 0f); t.Allow(2, 0f); t.Allow(3, 100f);
-        Assert.That(t.Prune(100f), Is.EqualTo(2));
-        Assert.That(t.Count, Is.EqualTo(1));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Prune(100f), Is.EqualTo(2));
+            Assert.That(t.Count, Is.EqualTo(1));
+        }
     }
 }

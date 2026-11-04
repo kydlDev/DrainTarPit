@@ -24,7 +24,7 @@ public class LocTableTests
     [Test]
     public void Table_English_HoldsEveryPlayerFacingString()
     {
-        Assert.That(English.Count, Is.GreaterThan(40), "the English table should hold every player-facing string of the pump and the hoses");
+        Assert.That(English, Has.Count.GreaterThan(40), "the English table should hold every player-facing string of the pump and the hoses");
     }
 
     [TestCaseSource(nameof(EnglishKeys))]
@@ -62,7 +62,7 @@ public class LocTableTests
 
         var parsed = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
 
-        Assert.That(parsed.Count, Is.EqualTo(English.Count));
+        Assert.That(parsed, Has.Count.EqualTo(English.Count));
         foreach (var kv in English) Assert.That(parsed[kv.Key], Is.EqualTo(kv.Value), kv.Key);
     }
 
