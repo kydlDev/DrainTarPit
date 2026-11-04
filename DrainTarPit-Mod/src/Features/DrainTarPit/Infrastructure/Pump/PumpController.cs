@@ -3,8 +3,8 @@ using System.Reflection;
 using DrainTarPit.Building;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
-using KydlCore.Common;
 using HarmonyLib;
+using KydlCore.Common;
 using UnityEngine;
 
 namespace DrainTarPit.Pump

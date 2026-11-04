@@ -9,7 +9,7 @@
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\src\Core\Functions.cs" Link="Mod\Functions.cs" />
+    <Compile Include="..\..\src\Core\Functions.cs" Link="Mod\Functions.cs" Condition="'$(KydlQuality)' != 'true'" />
     <!-- per-sender rate limit of the drain / deposit RPCs (bug #9): pure, the clock is passed in -->
     <Compile Include="..\..\src\Features\DrainTarPit\Domain\SenderThrottle.cs" Link="Mod\SenderThrottle.cs" Condition="'$(KydlQuality)' != 'true'" />
   </ItemGroup>

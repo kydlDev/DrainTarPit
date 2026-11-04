@@ -1,0 +1,11 @@
+using UnityEngine;
+
+namespace DrainTarPit.Effects;
+
+/// <summary>Where a pour stream comes down and how long after the start the first droplets arrive (the splash sound plays then).</summary>
+internal readonly struct StreamLanding
+{
+    internal StreamLanding(Vector3 point, float fallSeconds) { Point = point; FallSeconds = fallSeconds; }
+    internal Vector3 Point { get; }
+    internal float FallSeconds { get; }
+}

@@ -14,8 +14,8 @@ secrets/
 /_backup*/
 
 # --- build output copied into the mod's Assets folder (asset bundles stay tracked) ---
-/*-Mod/Assets/*.dll
-/*-Mod/Assets/*.pdb
+/*-Mod/assets/*.dll
+/*-Mod/assets/*.pdb
 
 # --- .NET / Visual Studio / Rider ---
 bin/
@@ -95,7 +95,7 @@ CLAUDE.md
 /model.png
 /model-nobg.png
 *.dll
-/*-Mod/Release/*.zip
+/*-Mod/release/*/*.zip
 
 # --- test-quality output (coverage + Stryker reports), rebuilt by _agent/tools/test-quality.ps1 ---
 /*-Tests/_quality/
@@ -106,3 +106,9 @@ CLAUDE.md
 /*-Mod/tests/.nuget/
 /*-Mod/docs/
 /*-Mod/assets/*.pdb
+
+# SonarQube scanner work folder
+.sonarqube/
+
+# SonarQube scanner work files (H30/H31)
+**/tests/_quality/sonar-coverage/
