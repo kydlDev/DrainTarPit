@@ -47,8 +47,13 @@ internal static class PieceTilt
 
     public static void HandleInput(Player p, bool takeInput, int rotationBefore)
     {
-        if (!takeInput || !ModSettings.BuildingOn || !IsDtpGhost(p)) return;
         var input = UnityInput.Current;
+        if (!takeInput || !ModSettings.BuildingOn || !IsDtpGhost(p))
+        {
+            if (input.GetKeyDown(ModSettings.TiltResetKey.Value) || input.GetKeyDown(ModSettings.RollKey.Value))
+                ModLog.Verbose("PieceTilt: " + ModSettings.TiltResetKey.Value + " / " + ModSettings.RollKey.Value + " pressed, ignored (no DTP piece is being placed)");
+            return;
+        }
 
         if (input.GetKeyDown(ModSettings.TiltResetKey.Value))
         {
