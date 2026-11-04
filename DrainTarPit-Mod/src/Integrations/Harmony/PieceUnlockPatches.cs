@@ -1,0 +1,18 @@
+using HarmonyLib;
+
+namespace DrainTarPit.Building;
+
+/// <summary>Build menu visibility of the mod's pieces: tar unlocks the pipes, iron the pump (see <see cref="PieceUnlock" />).</summary>
+[HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Piece), typeof(Player.RequirementMode))]
+internal static class Player_HaveRequirements_Unlock
+{
+    private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
+    {
+        if (mode != Player.RequirementMode.IsKnown || piece == null || !ModSettings.On || !PieceUnlock.IsOurs(piece.gameObject.name))
+        {
+            return;
+        }
+
+        __result = PieceUnlock.Open(__instance, piece.gameObject.name);
+    }
+}

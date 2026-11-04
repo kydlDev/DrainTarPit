@@ -129,6 +129,7 @@ public class Plugin : BaseUnityPlugin
     void Update()
     {
         TickConfigReload();
+        PieceUnlock.Tick();                      // pipes learned once tar was collected, the pump once iron was (the game's popup)
         MaterialFixer.Tick();                    // applies a changed [Visuals] HoseStyle / HoseOpacity (to hoses built from now on) on the main thread
     }
 
