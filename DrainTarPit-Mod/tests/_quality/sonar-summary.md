@@ -1,15 +1,15 @@
-﻿# SonarQube DrainTarPit - OK
+﻿# SonarQube DrainTarPit - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-11-04 00:48:44, http://localhost:9000/dashboard?id=DrainTarPit
+Run 2026-11-04 12:24:11, http://localhost:9000/dashboard?id=DrainTarPit
 
 | Measure | Value |
 |---|---|
 | bugs | 0 |
 | code_smells | 11 |
 | coverage | 0.0 |
-| duplicated_lines_density | 9.8 |
+| duplicated_lines_density | 9.7 |
 | line_coverage | 0.0 |
-| ncloc | 6172 |
+| ncloc | 6239 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |

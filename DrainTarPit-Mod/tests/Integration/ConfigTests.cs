@@ -68,17 +68,20 @@ public class ConfigTests
     {
         BindFile();
 
-        Assert.That(Value("VolumePerStroke"), Is.EqualTo(6f));
-        Assert.That(Value("DrainRadius"), Is.EqualTo(4f));
-        Assert.That(Value("LiquidFlowSpeed"), Is.EqualTo(3.5f));
-        Assert.That(Value("MaxChainPieces"), Is.EqualTo(40));
-        Assert.That(Value("RefillMinutes"), Is.EqualTo(60f));
-        Assert.That((bool)Value("EnableAll"), Is.EqualTo(true));
-        Assert.That((bool)Value("SoundEffects"), Is.EqualTo(true));
-        Assert.That((bool)Value("TarSplashSound"), Is.EqualTo(true));
-        Assert.That((bool)Value("AutoReach"), Is.EqualTo(true));
-        Assert.That(Value("TiltKey"), Is.EqualTo(KeyCode.LeftAlt));
-        Assert.That(Value("BuildHoseStyle").ToString(), Is.EqualTo("Solid"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Value("VolumePerStroke"), Is.EqualTo(6f));
+            Assert.That(Value("DrainRadius"), Is.EqualTo(4f));
+            Assert.That(Value("LiquidFlowSpeed"), Is.EqualTo(3.5f));
+            Assert.That(Value("MaxChainPieces"), Is.EqualTo(40));
+            Assert.That(Value("RefillMinutes"), Is.EqualTo(60f));
+            Assert.That((bool)Value("EnableAll"), Is.EqualTo(true));
+            Assert.That((bool)Value("SoundEffects"), Is.EqualTo(true));
+            Assert.That((bool)Value("TarSplashSound"), Is.EqualTo(true));
+            Assert.That((bool)Value("AutoReach"), Is.EqualTo(true));
+            Assert.That(Value("TiltKey"), Is.EqualTo(KeyCode.LeftAlt));
+            Assert.That(Value("BuildHoseStyle").ToString(), Is.EqualTo("Solid"));
+        }
     }
 
     [Test]
@@ -119,9 +122,12 @@ public class ConfigTests
     {
         BindFile();
 
-        Assert.That(Value("WorldHoseStyle").ToString(), Is.EqualTo("Default"));
-        Assert.That((float)Value("WorldHoseOpacity"), Is.EqualTo(0.45f).Within(1e-6f));
-        Assert.That((float)Value("BuildHoseOpacity"), Is.EqualTo(0.45f).Within(1e-6f));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Value("WorldHoseStyle").ToString(), Is.EqualTo("Default"));
+            Assert.That((float)Value("WorldHoseOpacity"), Is.EqualTo(0.45f).Within(1e-6f));
+            Assert.That((float)Value("BuildHoseOpacity"), Is.EqualTo(0.45f).Within(1e-6f));
+        }
     }
 
     [Test]
@@ -144,15 +150,18 @@ public class ConfigTests
     {
         BindFile();
 
-        Assert.That(Fixed("AlbedoBrightness"), Is.EqualTo(1.5f));
-        Assert.That(Fixed("PieceHealth"), Is.EqualTo(400f));
-        Assert.That(Fixed("AllowWater"), Is.EqualTo(false), "water pumping comes with WaterAndTarPools");
-        Assert.That(Fixed("SoundTailSeconds"), Is.EqualTo(0.3f));
-        Assert.That(Fixed("TarSlugLength"), Is.EqualTo(2f));
-        Assert.That(Fixed("WaterSplashOffset"), Is.EqualTo(-0.3f));
-        Assert.That(Fixed("PumpDroplets"), Is.EqualTo(false));
-        Assert.That(Fixed("SyncPour"), Is.EqualTo(true));
-        Assert.That(Fixed("AttachBool"), Is.EqualTo("attach_chair"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Fixed("AlbedoBrightness"), Is.EqualTo(1.5f));
+            Assert.That(Fixed("PieceHealth"), Is.EqualTo(400f));
+            Assert.That(Fixed("AllowWater"), Is.EqualTo(false), "water pumping comes with WaterAndTarPools");
+            Assert.That(Fixed("SoundTailSeconds"), Is.EqualTo(0.3f));
+            Assert.That(Fixed("TarSlugLength"), Is.EqualTo(2f));
+            Assert.That(Fixed("WaterSplashOffset"), Is.EqualTo(-0.3f));
+            Assert.That(Fixed("PumpDroplets"), Is.EqualTo(false));
+            Assert.That(Fixed("SyncPour"), Is.EqualTo(true));
+            Assert.That(Fixed("AttachBool"), Is.EqualTo("attach_chair"));
+        }
     }
 
     static object Fixed(string field) { var t = ModAssembly.GetStatic(Settings, field); return t.GetType().GetProperty("Value").GetValue(t, null); }
@@ -203,8 +212,11 @@ public class ConfigTests
     {
         BindFile(Cfg("[Drain]", "VolumePerStroke = abc", "DrainRadius = 3"));
 
-        Assert.That(Value("VolumePerStroke"), Is.EqualTo(6f));
-        Assert.That(Value("DrainRadius"), Is.EqualTo(3f), "a bad neighbour must not spoil a good value");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Value("VolumePerStroke"), Is.EqualTo(6f));
+            Assert.That(Value("DrainRadius"), Is.EqualTo(3f), "a bad neighbour must not spoil a good value");
+        }
     }
 
     [Test]

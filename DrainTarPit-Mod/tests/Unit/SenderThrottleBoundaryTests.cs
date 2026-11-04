@@ -33,8 +33,11 @@ public class SenderThrottleBoundaryTests
         var t = new SenderThrottle(0.5f);
         t.Allow(1, 10f);
 
-        Assert.That(t.Allow(1, 9f), Is.True, "a smaller timestamp (new session clock) must not lock the sender out");
-        Assert.That(t.Allow(1, 9.2f), Is.False, "and the new time is the one remembered");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Allow(1, 9f), Is.True, "a smaller timestamp (new session clock) must not lock the sender out");
+            Assert.That(t.Allow(1, 9.2f), Is.False, "and the new time is the one remembered");
+        }
     }
 
     [Test]
@@ -43,8 +46,11 @@ public class SenderThrottleBoundaryTests
         var t = new SenderThrottle(0.2f);
         t.Allow(1, -5f);
 
-        Assert.That(t.Allow(1, -4.9f), Is.False);
-        Assert.That(t.Allow(1, -4.7f), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Allow(1, -4.9f), Is.False);
+            Assert.That(t.Allow(1, -4.7f), Is.True);
+        }
     }
 
     [Test]
@@ -110,8 +116,11 @@ public class SenderThrottleBoundaryTests
         t.Allow(1, 0f);
         t.Allow(2, 0.5f);
 
-        Assert.That(t.Prune(SenderThrottle.PruneAfter), Is.EqualTo(1), "idle for exactly PruneAfter seconds counts as idle");
-        Assert.That(t.Count, Is.EqualTo(1));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Prune(SenderThrottle.PruneAfter), Is.EqualTo(1), "idle for exactly PruneAfter seconds counts as idle");
+            Assert.That(t.Count, Is.EqualTo(1));
+        }
     }
 
     [Test]
@@ -120,7 +129,10 @@ public class SenderThrottleBoundaryTests
         var t = new SenderThrottle(0.2f);
         t.Allow(1, 10f);
 
-        Assert.That(t.Prune(11f), Is.EqualTo(0));
-        Assert.That(t.Count, Is.EqualTo(1));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(t.Prune(11f), Is.EqualTo(0));
+            Assert.That(t.Count, Is.EqualTo(1));
+        }
     }
 }
