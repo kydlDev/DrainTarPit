@@ -78,11 +78,11 @@ internal static partial class ModSettings
         "Valheim shader the pump / hose materials are swapped to; falls back to Custom/Piece, then Standard.");
     public static readonly Tunable<bool> UseMaskMap = new("Visuals", "UseMaskMap", true,
         "Use the packed mask textures for metallic / smoothness (off = scalar values).");
-    public static readonly Tunable<float> AlbedoBrightness = new("Visuals", "AlbedoBrightness", 1.5f,
+    public static readonly Tunable<float> AlbedoBrightness = new("Visuals", "AlbedoBrightness", 1.5f, 0.1f, 4f,
         "Brightens the colour textures of all pump / hose pieces (gamma lift). Read when the pieces are prepared (game start).");
-    public static readonly Tunable<float> PieceHealth = new("Building", "PieceHealth", 400f,
+    public static readonly Tunable<float> PieceHealth = new("Building", "PieceHealth", 400f, 1f, 100000f,
         "Health of the hoses, strainer, nozzle and pool sign; the pump has twice this. Structural support is not changed.");
-    public static readonly Tunable<float> SoundTailSeconds = new("Effects", "SoundTailSeconds", 0.3f,
+    public static readonly Tunable<float> SoundTailSeconds = new("Effects", "SoundTailSeconds", 0.3f, 0f, 5f,
         "The lever sound (pump_up) is faded out this many seconds after its loudest moment.");
     public static readonly Tunable<bool> DrySound = new("Effects", "DrySound", true,
         "Pump sounds go to the game's Effects mixer group (no outdoor reverb), with the game's sound-effects volume.");
@@ -90,23 +90,23 @@ internal static partial class ModSettings
         "Puff of droplets at the pump's outlet on every stroke.");
     public static readonly Tunable<bool> SyncPour = new("Effects", "SyncPour", true,
         "Stream, splashes, puddle, pour sound and deposit happen when the slug of that stroke reaches the nozzle.");
-    public static readonly Tunable<float> TarSlugLength = new("Effects", "TarSlugLength", 2f,
+    public static readonly Tunable<float> TarSlugLength = new("Effects", "TarSlugLength", 2f, 0.1f, 10f,
         "Length (m) of the liquid slug in the hoses.");
-    public static readonly Tunable<float> PitFlowBoost = new("Drain", "PitFlowBoost", 9f,
+    public static readonly Tunable<float> PitFlowBoost = new("Drain", "PitFlowBoost", 9f, 0f, 50f,
         "While a pit is pumped its tar flows towards the hole faster: multiplies the pit's viscosity value (9 = about 3x faster).");
-    public static readonly Tunable<float> PitFlowBoostSeconds = new("Drain", "PitFlowBoostSeconds", 20f,
+    public static readonly Tunable<float> PitFlowBoostSeconds = new("Drain", "PitFlowBoostSeconds", 20f, 0f, 300f,
         "How long (s) after the last stroke a pit keeps PitFlowBoost.");
 
     // T-069: set by WaterAndTarPools from its config (without that mod: no water pumping, AllowWater stays off)
     public static readonly Tunable<bool> AllowWater = new Tunable<bool>("Pools", "AllowWater", false,
         "Strainers built in water pump water (sea / lake / a pump pool). On while WaterAndTarPools is installed.").SetFromConfigOf("WaterAndTarPools");
-    public static readonly Tunable<float> MinWaterDepth = new Tunable<float>("Pools", "MinWaterDepth", 0.3f,
+    public static readonly Tunable<float> MinWaterDepth = new Tunable<float>("Pools", "MinWaterDepth", 0.3f, 0f, 5f,
         "Minimum water depth (m) at the strainer tip for it to count as 'in water' (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
     public static readonly Tunable<bool> WaterSplashSound = new Tunable<bool>("Effects", "WaterSplashSound", true,
         "Water splash where the pumped water comes down (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
-    public static readonly Tunable<float> WaterSplashVolume = new Tunable<float>("Effects", "WaterSplashVolume", 0.6f,
+    public static readonly Tunable<float> WaterSplashVolume = new Tunable<float>("Effects", "WaterSplashVolume", 0.6f, 0f, 2f,
         "Volume of the water splash (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
-    public static readonly Tunable<float> WaterSplashOffset = new("Effects", "WaterSplashOffset", -0.3f,
+    public static readonly Tunable<float> WaterSplashOffset = new("Effects", "WaterSplashOffset", -0.3f, -2f, 2f,
         "Seconds added to the moment the water splash plays (negative = earlier).");
     public static readonly Tunable<bool> WaterSlugFlow = new Tunable<bool>("Effects", "WaterSlugFlow", true,
         "Slug of water travelling through see-through hoses (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
