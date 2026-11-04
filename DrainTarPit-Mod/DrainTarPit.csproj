@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    DrainTarPit mod. Everything shared by the user's mods (references from Claude\ref, net48, no debug symbols, the shared code Kydl.Common, the KydlCore
-    reference, copy to Assets + build + the Gale test profile, embedded bundle) comes from Claude\shared\Kydl.Mod.props / .targets.
+    DrainTarPit mod. Everything shared by the user's mods (references from Claude\ref, net48, no debug symbols, the KydlCore.dll reference,
+    copy to assets + the Gale test profile, embedded bundle) comes from Claude\shared\Kydl.Mod.props / .targets. The shared code itself
+    (KydlCore.Core / .Common / .Ui) lives in KydlCore.dll, never compiled into this mod.
     Only what is special about this mod is below.
     Build: dotnet build "DrainTarPit-Mod\DrainTarPit.csproj" -c Release
   -->
@@ -13,8 +14,6 @@
     <PackageId>DrainTarPit</PackageId>
     <!-- AssetBundle built by the Unity project; embedded into the DLL when Assets\draintarpit exists -->
     <BundleName>draintarpit</BundleName>
-    <!-- 2.0.0: the UI kit, the input lock, the KY hub and the KY-Items registry come from KydlCore.dll (a hard dependency), not from a copy in this DLL -->
-    <KydlUseCore>true</KydlUseCore>
     <!-- spec layout (MIGRATION_DECISIONS A8): the DLL goes to assets\ only, no build\ folder -->
     <KydlBuildFolder>false</KydlBuildFolder>
   </PropertyGroup>

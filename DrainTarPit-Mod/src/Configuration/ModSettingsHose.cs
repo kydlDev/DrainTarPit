@@ -1,7 +1,7 @@
 using System.Globalization;
 using BepInEx.Configuration;
-using KydlCore.Common;
 using DrainTarPit.Visuals;
+using KydlCore.Common;
 using static DrainTarPit.ModSettings;
 
 namespace DrainTarPit;

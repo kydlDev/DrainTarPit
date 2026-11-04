@@ -1,5 +1,5 @@
-using KydlCore.Common;
 using BepInEx.Configuration;
+using KydlCore.Common;
 
 namespace DrainTarPit;
 
