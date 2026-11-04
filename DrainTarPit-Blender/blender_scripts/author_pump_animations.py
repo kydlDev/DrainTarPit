@@ -6,7 +6,7 @@ import bpy, math, json, os
 from mathutils import Vector, Matrix
 
 FPS, SW = 30, 22.0
-UNITY_ANIM = r"E:\Projects\Valheim\DrainTarPit\DrainTarPit\Assets\Animation"
+UNITY_ANIM = os.path.join(os.environ.get("KYDL_WORKSPACE", os.getcwd()), "DrainTarPit", "DrainTarPit-Unity", "Assets", "Animation")  # KYDL_WORKSPACE = the folder that holds the mod folders
 rig = bpy.data.objects["DTP_Proxy_Rig"]; lc = bpy.data.objects["DTP_Proxy_LeverCtrl"]
 lever = bpy.data.objects["DTP_Pump_Manual_Lever"]; rod = bpy.data.objects["DTP_Pump_Manual_PistonRod"]
 sc = bpy.context.scene; PB = rig.pose.bones

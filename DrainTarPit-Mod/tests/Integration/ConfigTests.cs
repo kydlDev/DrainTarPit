@@ -23,7 +23,7 @@ public class ConfigTests
     [SetUp]
     public void SetUp()
     {
-        // inside the tests folder, not %TEMP%: PROJECT_RULES rule 4 (nothing outside E:\Projects\Valheim). Git-ignored.
+        // inside the tests folder, not %TEMP%: PROJECT_RULES rule 4 (nothing outside <workspace>). Git-ignored.
         _dir = Path.Combine(TestPaths.TestsRoot, ".tmp", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dir);
         _path = Path.Combine(_dir, "test.cfg");
