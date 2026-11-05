@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- Tested in game with the full TestLab suite (3 tests): 3 green runs in a row on 2026-11-05, plus the ecosystem run with all 12 KydlDev mods loaded together.
 - The hoses, elbow, strainer and nozzle are learned (with the game's normal "new piece" message) once you have collected tar; the pump once you have collected iron ingots. Before that they are not in the build menu.
 - Ported to the KydlDev layout (feature folders, Bootstrap/Configuration/Integrations folders, Harmony patches in one place, KydlCore feature registry). The mod is one feature, `DrainTarPit`. Checked in game on 2026-11-04 (clean start and quit with all mods loaded, no errors from this mod).
 - Network compatibility is now checked down to the patch version (was minor).
