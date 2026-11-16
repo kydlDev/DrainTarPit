@@ -6,6 +6,14 @@
 - Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable mod` (was `EnableAll`) and `Enable Building`, `Enable Drain`, `Enable Effects`, `Enable World Hose Visuals`, `Enable Build Time Hose Visuals` (each was `Enable` in its own section). The values you had set are taken over; the old entries are removed from your config file.
 - Changed: the console commands exist only when the developer's own KydlTools mod is loaded in that world; players do not get any console command from this mod (use the config file).
 
+### Testing
+- Unit tests: 70 passed. Integration tests: 186 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 4 property checks with generated inputs.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 5.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 3 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+
 ## 2.0.0
 
 - Tested in game with the full TestLab suite (3 tests): 3 green runs in a row on 2026-11-05, plus the ecosystem run with all 12 KydlDev mods loaded together.
