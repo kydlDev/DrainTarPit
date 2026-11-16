@@ -7,7 +7,7 @@ internal static partial class ModSettings
 {
     static void BindDrain(ConfigFile c)
     {
-        DrainEnable = c.Bind("Drain", "Enable", true,
+        DrainEnable = c.Bind("General", "Enable Drain", Old(c, "Drain", "Enable"),
             "Pumping liquid out of pits and pools. Off = a stroke moves nothing (the pump and the hoses can still be built and used).");
         VolumePerStroke = c.Bind("Drain", "VolumePerStroke", 6f,
             new ConfigDescription(

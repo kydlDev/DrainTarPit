@@ -50,7 +50,7 @@ internal static class DtpText
         { "dtp_err_above_water", "The strainer is above the water" },
         { "dtp_err_nozzle_in_water", "The nozzle is in water - move it out of the water" },
         { "dtp_err_water_off", "Pumping water needs the WaterAndTarPools mod" },
-        { "dtp_mod_off", "DrainTarPit is switched off ([General] EnableAll)" },
+        { "dtp_mod_off", "DrainTarPit is switched off ([General] Enable mod)" },
         { "dtp_drain_off", "Draining is switched off in the config ([Drain] Enable)." },
         { "dtp_liquid_tar", "tar" },
         { "dtp_liquid_water", "water" },

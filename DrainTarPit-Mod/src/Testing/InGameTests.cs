@@ -13,8 +13,8 @@ internal static class InGameTests
 {
     static string Startup_ConfigBound()
     {
-        if (ModSettings.EnableAll == null || ModSettings.DebugLog == null) return "FAIL: ModSettings.Bind did not run (EnableAll / DebugLog null)";
-        string r = ModSettings.On ? "PASS: EnableAll on, debug log " + ModSettings.DebugLog.Value : "SKIP: EnableAll is off in the config";
+        if (ModSettings.EnableMod == null || ModSettings.DebugLog == null) return "FAIL: ModSettings.Bind did not run (EnableMod / DebugLog null)";
+        string r = ModSettings.On ? "PASS: EnableMod on, debug log " + ModSettings.DebugLog.Value : "SKIP: EnableMod is off in the config";
         ModLog.Verbose("InGameTests: Startup_ConfigBound -> " + r);
         return r;
     }
