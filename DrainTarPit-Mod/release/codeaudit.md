@@ -3,7 +3,7 @@
 ## unused
 
 == DrainTarPit: 9 never referenced
-  DrainTarPit/DrainTarPit-Mod/src/Configuration/ModSettings.cs:209 enum WaterStyleOption
+  DrainTarPit/DrainTarPit-Mod/src/Configuration/ModSettings.cs:229 enum WaterStyleOption
   DrainTarPit/DrainTarPit-Mod/src/Core/Architecture.cs:4 class Architecture
   DrainTarPit/DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitFlow.cs:15 member SetBaseViscosity
   DrainTarPit/DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitHooks.cs:24 member TryRegister
