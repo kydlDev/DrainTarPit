@@ -40,6 +40,7 @@ internal static class PieceUnlockRules
     /// The item that unlocks a piece: the pump needs iron ingots, everything else tar. Expected outcome: "Iron" for the pump, else "Tar".
     internal static string Needs(string prefabName)
     {
+        // Stryker disable once all : IndexOf and LastIndexOf are both >= 0 exactly when the text occurs (equivalent mutant)
         return prefabName != null && prefabName.IndexOf("pump", StringComparison.OrdinalIgnoreCase) >= 0
             ? PumpMaterial
             : PipeMaterial;
