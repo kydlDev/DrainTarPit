@@ -15,10 +15,10 @@ namespace DrainTarPit;
 internal static partial class ModSettings
 {
     // [General] / [DebugLog]
-    public static ConfigEntry<bool> EnableAll;
+    public static ConfigEntry<bool> EnableMod;
     public static ConfigEntry<bool> DebugLog;
-    /// Is the mod switched on ([General] EnableAll)? Off = inert: no pumping, no effects, no menus; built pieces stay in the world.
-    public static bool On { get { return EnableAll == null || EnableAll.Value; } }
+    /// Is the mod switched on ([General] Enable mod)? Off = inert: no pumping, no effects, no menus; built pieces stay in the world.
+    public static bool On { get { return EnableMod == null || EnableMod.Value; } }
     /// Each functionality below is on when the mod is on AND its own [Section] Enable is on.
     public static bool BuildingOn { get { return On && (BuildingEnable == null || BuildingEnable.Value); } }
     public static bool EffectsOn { get { return On && (EffectsEnable == null || EffectsEnable.Value); } }
@@ -111,16 +111,36 @@ internal static partial class ModSettings
     public static readonly Tunable<bool> WaterSlugFlow = new Tunable<bool>("Effects", "WaterSlugFlow", true,
         "Slug of water travelling through see-through hoses (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
 
+    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it): the first of the
+    /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
+    internal static bool Old(ConfigFile c, params string[] sectionAndKey)
+    {
+        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
+        System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        {
+            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
+            bool b;
+            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
+            {
+                return b;
+            }
+        }
+
+        return true;
+    }
+
     public static void Bind(ConfigFile c)
     {
         var savedLines = ModSettingsCommaFix.Capture(c);     // before the first Bind: each Bind saves the file with what BepInEx parsed
-        EnableAll = c.Bind("General", "EnableAll", true,
+        EnableMod = c.Bind("General", "Enable mod", Old(c, "General", "EnableAll"),
             "Switches the whole mod on / off while playing. Off: no pumping, no liquid moving, no sounds or effects from this mod; pieces already built stay in the world and can still be built.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off while playing normally.");
         ModSettingsHose.Bind(c);                                  // [World Hose Visuals] / [Build Time Hose Visuals]
 
-        BuildingEnable = c.Bind("Building", "Enable", true,
+        BuildingEnable = c.Bind("General", "Enable Building", Old(c, "Building", "Enable"),
             "Tilting and rolling the held piece while building (the keys below). Off = pieces are placed flat, the keys do nothing.");
         TiltKey = c.Bind("Building", "TiltKey", KeyCode.LeftAlt,
             "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it. Keyboard/mouse only.");
@@ -131,7 +151,7 @@ internal static partial class ModSettings
         TiltStep = c.Bind("Building", "TiltStep", 45f,
             new ConfigDescription("Degrees per scroll step for pitch/roll.", new AcceptableValueRange<float>(5f, 90f)));
 
-        EffectsEnable = c.Bind("Effects", "Enable", true,
+        EffectsEnable = c.Bind("General", "Enable Effects", Old(c, "Effects", "Enable"),
             "Everything you see and hear when pumping: the sounds, the liquid slug in the hoses, the stream out of the nozzle. Off = the pump works silently and nothing is shown.");
         SoundEffects = c.Bind("Effects", "SoundEffects", true,
             "All sounds of this mod (pump strokes, the liquid coming out of the nozzle). Off = the mod makes no sound at all.");
@@ -174,8 +194,8 @@ internal static partial class ModSettings
 
         // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
         ModSettingsHose.Hook();
-        EnableAll.SettingChanged += (s, e) => ModLog.Info("Config: EnableAll = " + EnableAll.Value + (EnableAll.Value ? ", the mod is on" : ", the mod is inert (no pumping, effects or menus)"));
-        ModLog.Verbose("Config: bound (EnableAll " + EnableAll.Value + ", debug log " + DebugLog.Value + ")");
+        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable mod = " + EnableMod.Value + (EnableMod.Value ? ", the mod is on" : ", the mod is inert (no pumping, effects or menus)"));
+        ModLog.Verbose("Config: bound (Enable mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
     }
 
     /// Entries that are not bound any more (removed or fixed in code) are dropped from the file, so the file only lists what can be changed.

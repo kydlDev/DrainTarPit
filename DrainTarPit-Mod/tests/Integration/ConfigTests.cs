@@ -75,7 +75,7 @@ public class ConfigTests
             Assert.That(Value("LiquidFlowSpeed"), Is.EqualTo(3.5f));
             Assert.That(Value("MaxChainPieces"), Is.EqualTo(40));
             Assert.That(Value("RefillMinutes"), Is.EqualTo(60f));
-            Assert.That((bool)Value("EnableAll"), Is.EqualTo(true));
+            Assert.That((bool)Value("EnableMod"), Is.EqualTo(true));
             Assert.That((bool)Value("SoundEffects"), Is.EqualTo(true));
             Assert.That((bool)Value("TarSplashSound"), Is.EqualTo(true));
             Assert.That((bool)Value("AutoReach"), Is.EqualTo(true));

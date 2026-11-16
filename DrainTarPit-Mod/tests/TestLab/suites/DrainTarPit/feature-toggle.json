@@ -30,7 +30,7 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Building/Enable":  false
+                                     "General/Enable Building":  false
                                  }
                   },
                   {
@@ -49,9 +49,9 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Building/Enable":  false,
-                                     "Drain/Enable":  false,
-                                     "Effects/Enable":  false
+                                     "General/Enable Building":  false,
+                                     "General/Enable Drain":  false,
+                                     "General/Enable Effects":  false
                                  }
                   },
                   {
@@ -69,7 +69,7 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Building/Enable":  true
+                                     "General/Enable Building":  true
                                  }
                   },
                   {
@@ -87,14 +87,14 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Drain/Enable":  true,
-                                     "Effects/Enable":  true
+                                     "General/Enable Drain":  true,
+                                     "General/Enable Effects":  true
                                  }
                   },
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "General/EnableAll":  false
+                                     "General/Enable mod":  false
                                  }
                   },
                   {
@@ -121,7 +121,7 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "General/EnableAll":  true
+                                     "General/Enable mod":  true
                                  }
                   },
                   {

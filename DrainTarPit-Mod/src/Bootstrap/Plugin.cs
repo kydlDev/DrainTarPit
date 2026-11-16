@@ -16,19 +16,28 @@ namespace DrainTarPit;
 
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(Jotunn.Main.ModGuid)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.0.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
 public class Plugin : BaseUnityPlugin
 {
     public const string ModGuid = "com.kydldev.DrainTarPit";
     public const string ModName = "DrainTarPit";
-    public const string ModVersion = "2.0.0";
+    private const string KydlToolsGuid = "com.kydldev.KydlTools";
+    public const string ModVersion = "2.0.1";
     public const string BundleName = "draintarpit";
 
     internal static Plugin Instance;
     Harmony _harmony;
     ModInstaller _installer;
     internal static AssetBundle Bundle;
+
+    // user, 2026-11-16 (PROJECT_RULES 33): the console commands exist only while the developer's KydlTools is loaded.
+    // Checked in Start (after every plugin has loaded), NOT with a BepInDependency: KydlTools soft-depends on this mod, so a dependency back is a "Cyclic Dependency" and BepInEx loads nothing.
+    void Start()
+    {
+        if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlToolsGuid)) { CommandManager.Instance.AddConsoleCommand(new DtpCommands()); ModLog.Verbose("Plugin: KydlTools is loaded - console commands registered"); }
+        else { ModLog.Verbose("Plugin: KydlTools is not loaded - no console commands"); }
+    }
 
     void Awake()
     {
@@ -45,7 +54,6 @@ public class Plugin : BaseUnityPlugin
 
         PumpFx.Preload();                       // pump_up / oil_pumped sounds (no-op on a dedicated server)
         PrefabManager.OnVanillaPrefabsAvailable += PieceRegistrar.RegisterAll;
-        CommandManager.Instance.AddConsoleCommand(new DtpCommands());
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         Config.SettingChanged += (s, e) => { if (_installer != null) _installer.Refresh(); };

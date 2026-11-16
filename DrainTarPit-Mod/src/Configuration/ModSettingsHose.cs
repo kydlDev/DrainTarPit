@@ -19,7 +19,7 @@ internal static class ModSettingsHose
 
     public static void Bind(ConfigFile c)
     {
-        WorldHoseEnable = c.Bind(WorldSection, "Enable", true,
+        WorldHoseEnable = c.Bind("General", "Enable World Hose Visuals", ModSettings.Old(c, WorldSection, "Enable"),
             "Use the settings below for the hoses already built in the world. Off = every hose shows the look it was built with.");
         WorldHoseStyle = c.Bind(WorldSection, "World Hose Style", WorldHoseStyleOption.Default,
             "How all hoses (straight + elbow) already built in the world are shown. Default = each hose shows the style and opacity it was built with " +
@@ -28,7 +28,7 @@ internal static class ModSettingsHose
         WorldHoseOpacity = c.Bind(WorldSection, "World Hose Opacity", 0.45f,
             new ConfigDescription("Opacity of all hoses in the world while World Hose Style = Transparent (0 = invisible, 1 = solid). Applies right away.",
                 new AcceptableValueRange<float>(0f, 1f)));
-        BuildHoseEnable = c.Bind(BuildSection, "Enable", true,
+        BuildHoseEnable = c.Bind("General", "Enable Build Time Hose Visuals", ModSettings.Old(c, BuildSection, "Enable"),
             "Use the settings below for the look of hoses you build. Off = new hoses are built solid.");
         BuildHoseStyle = c.Bind(BuildSection, "Build Hose Style", HoseStyleOption.Solid,
             "Style of a hose at the moment you build it: Transparent (the tar / water can be seen moving through it) or Solid. Stored on that hose for good. " +
