@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -19,13 +19,6 @@ internal static partial class TarPitHooks
     // The three RPCs live on the pit's ZNetView. ZNetView.Register throws on a duplicate, and the ZDO may not exist yet when LiquidVolume.Awake
     // runs (component order), so registration is retried from Update until it has happened exactly once per volume.
     static readonly HashSet<LiquidVolume> Registered = new();
-
-    /// Bug #2: callers that send an RPC right after spawning a pool ask first. Expected outcome: the volume is in the registered set afterwards.
-    internal static bool TryRegister(LiquidVolume vol)
-    {
-        EnsureRegistered(vol);
-        return vol != null && Registered.Contains(vol);
-    }
 
     static void EnsureRegistered(LiquidVolume vol)
     {
