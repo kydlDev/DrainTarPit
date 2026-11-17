@@ -54,7 +54,7 @@ public class SettingsTests
     {
         var src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
 
-        Assert.That(Regex.IsMatch(src, @"Bind\(\s*""General""\s*,\s*""Enable mod""\s*,"), Is.True, "[General] Enable mod (on by default) is the global switch of every mod");
+        Assert.That(Regex.IsMatch(src, @"Bind\(\s*""General""\s*,\s*""Enable Mod""\s*,"), Is.True, "[General] Enable Mod (on by default) is the global switch of every mod");
     }
 
     // ModSettings is split over partial files (ModSettingsDrain, ...): a switch in one of them must be checked too (the [Drain] Enable switch was missed once, 2026-11-16)
@@ -70,6 +70,20 @@ public class SettingsTests
     }
 
     [Test]
+    public void PlayerConfig_EnableModIsTheFirstSettingOfGeneral()
+    {
+        // user, 2026-11-17: [General] Enable Mod is the first setting of every mod in the F6 hub (the order the entries are bound in) and in the
+        // F1 configuration manager (the Order tag of ConfigOrder.First)
+        var src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+
+        Match first = Regex.Match(src, @"\.Bind\(\s*""General""\s*,\s*""(?<k>[^""]+)""");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(first.Success && first.Groups["k"].Value == "Enable Mod", Is.True, "the first [General] entry bound must be 'Enable Mod'");
+            Assert.That(Regex.IsMatch(src, @"""Enable Mod""\s*,\s*Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True, "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
+        }
+    }
+    [Test]
     public void PlayerConfig_CategorySwitchesAreInGeneral()
     {
         // PROJECT_RULES 11 (user, 2026-11-16): the switch of every category is [General] "Enable <Category>"; the only "Enable" that stays in its own section is [DebugLog] Enable
@@ -84,7 +98,7 @@ public class SettingsTests
                 Assert.That(section, Is.EqualTo("DebugLog"), "[" + section + "] Enable: the switch of a category lives in [General] as 'Enable <Category>' (PROJECT_RULES 11)");
             }
 
-            if (section == "General" && key.StartsWith("Enable ") && key != "Enable mod")
+            if (section == "General" && key.StartsWith("Enable ") && key != "Enable Mod")
             {
                 Assert.That(Regex.IsMatch(key, @"^Enable [A-Z]"), Is.True, "[General] " + key + ": the category name after 'Enable ' starts with a capital letter");
             }

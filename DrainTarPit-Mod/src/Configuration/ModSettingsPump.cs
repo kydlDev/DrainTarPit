@@ -41,7 +41,8 @@ internal static partial class ModSettings
 
     static void BindPump(ConfigFile c)
     {
-        AutoReach = c.Bind("General", "AutoReach", true,
+        // user 2026-11-17: AutoReach belongs to the pumping, so it sits in [Drain] (it was in [General]); the player's value is carried over
+        AutoReach = c.Bind("Drain", "AutoReach", Old(c, "General", "AutoReach"),
             "While pumping, move the player just far enough towards the lever (and, only if that is not enough, up) for both hands to reach the handle at the top of the stroke. Turn off to use StandHeight / StandForward only.");
     }
 }

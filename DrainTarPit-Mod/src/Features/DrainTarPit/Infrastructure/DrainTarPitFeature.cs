@@ -4,7 +4,7 @@ using KydlCore.Core;
 namespace DrainTarPit;
 
 /// <summary>
-/// The whole mod as one feature (user decision 2026-11-03). Gate: [General] Enable mod and at least one of [Building] / [Drain] / [Effects] Enable.
+/// The whole mod as one feature (user decision 2026-11-03). Gate: [General] Enable Mod and at least one of [Building] / [Drain] / [Effects] Enable.
 /// The three section switches keep gating their own parts inside the working code (read every time, so they work live); Start / Stop only
 /// carry the <see cref="Running"/> flag. The pump piece itself is registered once at startup and stays until the next game start.
 /// </summary>

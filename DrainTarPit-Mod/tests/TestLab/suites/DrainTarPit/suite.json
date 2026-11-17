@@ -15,7 +15,7 @@
                             {
                                 "guid":  "com.kydldev.DrainTarPit",
                                 "section":  "General",
-                                "key":  "Enable mod",
+                                "key":  "Enable Mod",
                                 "value":  "true"
                             },
                             {
@@ -182,7 +182,7 @@
                             },
                             {
                                 "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
+                                "section":  "Drain",
                                 "key":  "AutoReach",
                                 "value":  "true"
                             },
