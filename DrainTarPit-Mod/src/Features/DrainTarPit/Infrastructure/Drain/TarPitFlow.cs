@@ -11,6 +11,14 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitFlow
 {
+    /// Live tuning (editor): sets the base viscosity (the pool's own flow value without the pouring boost). A boost that is running keeps its factor.
+    internal static void SetBaseViscosity(LiquidVolume v, float value)
+    {
+        if (v == null || FVisc == null || value <= 0f) return;
+        float[] b;
+        if (Boosted.TryGetValue(v, out b)) { b[0] = value; FVisc.SetValue(v, value * Mathf.Max(1f, ModSettings.PitFlowBoost.Value)); }
+        else FVisc.SetValue(v, value);
+    }
 
     // --- flow boost ---------------------------------------------------------------------------------------------------
     // The pit simulation moves tar between neighbouring cells with min(sqrt(height difference * m_viscocity), difference / 2) per step,
