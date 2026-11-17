@@ -21,7 +21,7 @@ namespace DrainTarPit.Effects;
 ///                   spreads and fades; shown to the pumping player and (via the pump's ZDO) to every client near the pump
 /// The recordings come from the asset bundle (assets/audio/*.ogg; the water splash from WaterAndTarPools' bundle). Without pump_up a
 /// synthesised sound is used. Droplets are a code-built ParticleSystem. Everything is skipped on a
-/// dedicated server / -nographics (nothing to show or hear there; connected players get them on their own PCs) and while [General] Enable mod is off; sounds also need [Effects] SoundEffects.
+/// dedicated server / -nographics (nothing to show or hear there; connected players get them on their own PCs) and while [General] Enable Mod is off; sounds also need [Effects] SoundEffects.
 ///
 /// Split by responsibility (T-016): this class = the public entry points (Stroke, Pour, PourWhenArrives, Preload); PumpFxSound = recordings,
 /// voices and the synthesised fallback; PumpFxStream = the spurt / splashes / puddle / droplets particle systems.

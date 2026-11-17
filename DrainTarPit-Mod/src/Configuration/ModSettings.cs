@@ -17,7 +17,7 @@ internal static partial class ModSettings
     // [General] / [DebugLog]
     public static ConfigEntry<bool> EnableMod;
     public static ConfigEntry<bool> DebugLog;
-    /// Is the mod switched on ([General] Enable mod)? Off = inert: no pumping, no effects, no menus; built pieces stay in the world.
+    /// Is the mod switched on ([General] Enable Mod)? Off = inert: no pumping, no effects, no menus; built pieces stay in the world.
     public static bool On { get { return EnableMod == null || EnableMod.Value; } }
     /// Each functionality below is on when the mod is on AND its own [Section] Enable is on.
     public static bool BuildingOn { get { return On && (BuildingEnable == null || BuildingEnable.Value); } }
@@ -68,7 +68,7 @@ internal static partial class ModSettings
     public static ConfigEntry<float> SnapTolerance;
     public static ConfigEntry<float> RefillMinutes;
 
-    // [General] AutoReach (ModSettingsPump; the other pump values are Tunables)
+    // [Drain] AutoReach (ModSettingsPump; the other pump values are Tunables)
     public static ConfigEntry<bool> AutoReach;
 
     // --- fixed values (Tunables): not in the config file, KydlTools can change them for testing --------------------------------------------
@@ -134,8 +134,8 @@ internal static partial class ModSettings
     public static void Bind(ConfigFile c)
     {
         var savedLines = ModSettingsCommaFix.Capture(c);     // before the first Bind: each Bind saves the file with what BepInEx parsed
-        EnableMod = c.Bind("General", "Enable mod", Old(c, "General", "EnableAll"),
-            "Switches the whole mod on / off while playing. Off: no pumping, no liquid moving, no sounds or effects from this mod; pieces already built stay in the world and can still be built.");
+        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+            ConfigOrder.First("Switches the whole mod on / off while playing. Off: no pumping, no liquid moving, no sounds or effects from this mod; pieces already built stay in the world and can still be built."));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off while playing normally.");
         ModSettingsHose.Bind(c);                                  // [World Hose Visuals] / [Build Time Hose Visuals]
@@ -194,8 +194,8 @@ internal static partial class ModSettings
 
         // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
         ModSettingsHose.Hook();
-        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable mod = " + EnableMod.Value + (EnableMod.Value ? ", the mod is on" : ", the mod is inert (no pumping, effects or menus)"));
-        ModLog.Verbose("Config: bound (Enable mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
+        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable Mod = " + EnableMod.Value + (EnableMod.Value ? ", the mod is on" : ", the mod is inert (no pumping, effects or menus)"));
+        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
     }
 
     /// Entries that are not bound any more (removed or fixed in code) are dropped from the file, so the file only lists what can be changed.
