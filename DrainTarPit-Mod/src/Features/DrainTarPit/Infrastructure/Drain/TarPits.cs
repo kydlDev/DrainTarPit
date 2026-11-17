@@ -76,7 +76,6 @@ internal static class TarPits
         if (FLastRev != null && nv != null && nv.IsValid()) FLastRev.SetValue(v, nv.GetZDO().DataRevision);
     }
 
-    public static bool IsTar(LiquidVolume v) { return v != null && v.m_liquidType == LiquidType.Tar; }
     /// A volume this mod handles: vanilla tar pits and tar pools, and water pools made from pumped water (same height-field simulation, other LiquidType).
     public static bool IsLiquid(LiquidVolume v) { return v != null && (v.m_liquidType == LiquidType.Tar || v.m_liquidType == LiquidType.Water); }
     public static PumpLiquid LiquidOf(LiquidVolume v) { return v != null && v.m_liquidType == LiquidType.Water ? PumpLiquid.Water : PumpLiquid.Tar; }
@@ -156,25 +155,13 @@ internal static class TarPits
         return sum * v.m_scale * v.m_scale;
     }
 
-    internal static readonly FieldInfo FHaveHeights = AccessTools.Field(typeof(LiquidVolume), "m_haveHeights");
     internal static readonly FieldInfo FMaxDepth = AccessTools.Field(typeof(LiquidVolume), "m_maxDepth");
-
-    /// Flags one of our own pools in its ZDO (no self-refill) without making the volume reload its (empty) saved data.
-    public static void MarkPool(LiquidVolume v)
-    {
-        var nv = Nview(v);
-        if (nv == null || !nv.IsValid()) return;
-        nv.GetZDO().Set(ZPool, true);
-        SyncRevision(v);
-    }
 
     public static bool Contains(LiquidVolume v, Vector3 p, float margin)
     {
         var g = ToGrid(v, p); float m = margin / v.m_scale;
         return g.x >= m && g.y >= m && g.x <= v.m_width - m && g.y <= v.m_width - m;
     }
-
-    internal static bool HeightsReady(LiquidVolume v) { return FHaveHeights == null || (bool)FHaveHeights.GetValue(v); }
 
     internal static bool IsPumpPool(LiquidVolume v)
     {
