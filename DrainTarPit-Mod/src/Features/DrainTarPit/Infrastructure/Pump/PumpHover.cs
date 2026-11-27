@@ -1,0 +1,28 @@
+using UnityEngine;
+using KydlCore.Common;
+using DrainTarPit.Building;
+using DrainTarPit.Drain;
+using DrainTarPit.Core;
+
+namespace DrainTarPit.Pump
+{
+    /// <summary>The hover text of the hand pump (split out of PumpController, release gate G04).</summary>
+    internal static class PumpHover
+    {
+        internal static string Text(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other, ZNetView nview, DtpPiece piece, ref string hoverDesc, ref float hoverDescAt)
+        {
+            string use;
+            const string key = "\n[<color=yellow><b>$KEY_Use</b></color>] ", alt = "\n[<color=yellow><b>Shift + $KEY_Use</b></color>] ";
+                        if (standPoint == null) use = active ? key + Loc.T("dtp_pump") + alt + Loc.T("dtp_stop") : key + Loc.T("dtp_prime");
+            else if (inUseByLocal) use = key + Loc.T("dtp_pump_hold") + alt + Loc.T("dtp_step_away");
+            else if (pending) use = "\n...";
+            else if (other != null) use = "\n" + Loc.T("dtp_in_use_by", other);
+            else use = key + Loc.T("dtp_operate");
+            string strokes = "";
+            if (nview != null && nview.IsValid()) { int n = nview.GetZDO().GetInt(PumpZdo.Strokes, 0); if (n > 0) strokes = "\n" + Loc.T("dtp_strokes", n.ToString()); }
+            // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
+            if (piece != null && (hoverDesc == null || Time.unscaledTime - hoverDescAt > 0.25f)) { hoverDesc = DrainService.Describe(piece); hoverDescAt = Time.unscaledTime; }
+            { var returnedAt134 = Localization.instance.Localize(Loc.T("dtp_hand_pump") + use + strokes + (piece != null ? "\n" + hoverDesc : "")); if (RuleLog.IsOn()) ModLog.Verbose($"PumpHover.Text: returns {returnedAt134} (line 134)"); return returnedAt134; }
+        }
+    }
+}
