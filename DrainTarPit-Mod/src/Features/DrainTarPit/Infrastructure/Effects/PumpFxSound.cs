@@ -7,6 +7,7 @@ using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Rendering;
+using DrainTarPit.Core;
 
 
 namespace DrainTarPit.Effects;
@@ -32,7 +33,7 @@ internal static class PumpFxSound
     internal static AudioClip Clip(string key)
     {
         AudioClip c;
-        if (Clips.TryGetValue(key, out c)) return c;
+        if (Clips.TryGetValue(key, out c)) { var returnedAt36 = c; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Clip:36", 2d, $"PumpFxSound.Clip: returns {returnedAt36} (line 36)"); return returnedAt36; }
         if (Plugin.Bundle != null && !NotInBundle.Contains(key))
         {
             c = Plugin.Bundle.LoadAsset<AudioClip>("assets/audio/" + key + ".ogg");
@@ -55,8 +56,8 @@ internal static class PumpFxSound
     // sound-effect volume applies; without one the clip is simply played at EffectsVolume.
     internal static AudioMixerGroup Group()
     {
-        if (_groupResolved) return _group;
-        if (ZNetScene.instance == null) return null;
+        if (_groupResolved) { var returnedAt59 = _group; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Group:59", 2d, $"PumpFxSound.Group: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        if (ZNetScene.instance == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Group:60", 2d, $"PumpFxSound.Group: returns null (line 60) - when ZNetScene.instance == null: ZNetScene.instance={(ZNetScene.instance)}"); return null; }
         _groupResolved = true;
         foreach (var n in new[] { "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal" })
         {
@@ -80,16 +81,16 @@ internal static class PumpFxSound
 
     internal static AudioMixerGroup DryGroup()
     {
-        if (_dryResolved) return _dry;
+        if (_dryResolved) { var returnedAt84 = _dry; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.DryGroup:84", 2d, $"PumpFxSound.DryGroup: returns {returnedAt84} (line 84)"); return returnedAt84; }
         var sfx = Group();
-        if (sfx == null || sfx.audioMixer == null) return null;          // try again later (no world yet)
+        if (sfx == null || sfx.audioMixer == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.DryGroup:86", 2d, $"PumpFxSound.DryGroup: returns null (line 86) - when sfx == null || sfx.audioMixer == null: sfx={(sfx)}"); return null; }          // try again later (no world yet)
         _dryResolved = true;
         try
         {
             foreach (var g in sfx.audioMixer.FindMatchingGroups("Effects"))
                 if (g != null && g.name == "Effects") { _dry = g; break; }
         }
-        catch (System.ArgumentException e) { ModLog.VerboseWarn("Sound: Effects group lookup refused: " + e.Message); }
+        catch (System.ArgumentException e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("Sound: Effects group lookup refused: " + e.Message); }
         catch (System.Exception e) { ModLog.Warn("Sound: Effects group lookup failed, pump sounds keep the SFX reverb: " + e.Message); }
         ModLog.Verbose("Sound: dry group " + (_dry != null ? "'Effects' found, pump sounds play without the SFX reverb" : "NOT found, pump sounds use the SFX group (with its reverb)"));
         return _dry;
@@ -119,8 +120,9 @@ internal static class PumpFxSound
     // silence / a very quiet lead-in; the pour sound is started from there, so what you HEAR starts when the stream starts).
     internal static Vector2 Analyze(AudioClip clip)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze", 2d, $"PumpFxSound.Analyze(clip={clip})");
         Vector2 r;
-        if (Analysis.TryGetValue(clip, out r)) return r;
+        if (Analysis.TryGetValue(clip, out r)) { var returnedAt125 = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:125", 2d, $"PumpFxSound.Analyze: returns {returnedAt125} (line 125)"); return returnedAt125; }
         r = new Vector2(-1f, 0f);
         try
         {
@@ -135,9 +137,9 @@ internal static class PumpFxSound
                     if (Mathf.Abs(d[i]) >= thr) { r.y = Mathf.Max(0f, (i / clip.channels) / (float)clip.frequency - 0.01f); break; }
             }
         }
-        catch { }
+        catch (System.Exception ex) { ModLog.Verbose($"PumpFxSound.Analyze: {ex.GetType().FullName}: {ex.Message} while reading the samples of {clip.name} - analysis left as it is"); }
         Analysis[clip] = r;
-        return r;
+        { var returnedAt142 = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:142", 2d, $"PumpFxSound.Analyze: returns {returnedAt142} (line 142)"); return returnedAt142; }
     }
 
     internal static float PeakTime(AudioClip clip) { return Analyze(clip).x; }
@@ -155,6 +157,7 @@ internal static class PumpFxSound
     // skipLead: start the clip at its first audible sample (see Analyze) instead of at 0
     internal static void Sound(Vector3 pos, AudioClip clip, float gain, float tailSeconds, bool skipLead = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Span.Sound", 2d, $"Span.Sound(pos={pos}, clip={clip}, gain={gain}, tailSeconds={tailSeconds}, skipLead={skipLead})");
         Sound(pos, clip, gain, tailSeconds, skipLead, Span.Whole);
     }
 
@@ -173,7 +176,7 @@ internal static class PumpFxSound
 
     internal static void Sound(Vector3 pos, AudioClip clip, float gain, float tailSeconds, bool skipLead, Span span)
     {
-        if (clip == null) { ModLog.Verbose("Sound: nothing played, the clip is not loaded (yet)"); return; }
+        if (clip == null) { ModLog.Verbose($"Sound: nothing played, the clip is not loaded (yet) (clip={(clip != null)})"); return; }
         // T-068 (user: "if set to off, then it should disable any audio effects from this mod"): every sound of the mod goes through here
         if (ModSettings.SoundEffects != null && !ModSettings.SoundEffects.Value) { ModLog.Verbose("Sound: '" + clip.name + "' not played ([Effects] SoundEffects off)"); return; }
         SfxVoice old;
@@ -211,7 +214,7 @@ internal static class PumpFxSound
         if (from > 0.005f)
         {
             try { a.timeSamples = Mathf.Clamp((int)(from * clip.frequency), 0, Mathf.Max(0, clip.samples - 1)); }
-            catch (System.ArgumentException e) { ModLog.VerboseWarn("Sound '" + clip.name + "': start at " + from.ToString("0.00") + " s refused (" + e.Message + "), plays from 0"); from = 0f; }
+            catch (System.ArgumentException e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("Sound '" + clip.name + "': start at " + from.ToString("0.00") + " s refused (" + e.Message + "), plays from 0"); from = 0f; }
         }
         if (span.StartAt >= 0f || span.EndAt > 0f || !Mathf.Approximately(pitch, 1f))
             ModLog.Verbose("Sound '" + clip.name + "': clip time " + from.ToString("0.00") + " - " + (voice.FadeEnd > 0f ? voice.FadeEnd.ToString("0.00") : clip.length.ToString("0.00")) + " s at speed " + pitch.ToString("0.00"));
@@ -228,18 +231,19 @@ internal static class PumpFxSound
         public void FadeOut(float seconds) { if (_outAt < 0f) { _outAt = Time.unscaledTime; _outLen = Mathf.Max(0.01f, seconds); } }
         void Update()
         {
-            if (Src == null) return;
+            if (RuleLog.IsOn()) ModLog.Every("SfxVoice.Update", 2d, $"SfxVoice.Update: source={(Src != null)}, volume={Volume}");
+            if (Src == null) { if (RuleLog.IsOn()) ModLog.Every("SfxVoice.Update:235", 2d, $"SfxVoice.Update: returns (line 235) - when Src == null: Src={(Src)}"); return; }
             float v = Volume;
             if (FadeEnd > 0f)
             {
                 float t = Src.time;
-                if (t >= FadeEnd) { Src.Stop(); Destroy(gameObject); return; }
+                if (t >= FadeEnd) { Src.Stop(); Destroy(gameObject); { if (RuleLog.IsOn()) ModLog.Every("SfxVoice.Update:240", 2d, $"SfxVoice.Update: returns (line 240) - when t >= FadeEnd: t={(t)}, FadeEnd={(FadeEnd)}"); return; } }
                 if (t > FadeStart) v *= 1f - (t - FadeStart) / (FadeEnd - FadeStart);
             }
             if (_outAt >= 0f)
             {
                 float k = (Time.unscaledTime - _outAt) / _outLen;
-                if (k >= 1f) { Src.Stop(); Destroy(gameObject); return; }
+                if (k >= 1f) { Src.Stop(); Destroy(gameObject); { if (RuleLog.IsOn()) ModLog.Every("SfxVoice.Update:246", 2d, $"SfxVoice.Update: returns (line 246) - when k >= 1f: k={(k)}"); return; } }
                 v *= 1f - k;
             }
             Src.volume = v;
@@ -252,12 +256,14 @@ internal static class PumpFxSound
     /// A repeatable white-noise sample in [-1, 1) (linear congruential, same sound every run).
     static float NextNoise(ref uint seed)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SfxVoice.NextNoise", 2d, $"SfxVoice.NextNoise(seed={seed})");
         seed = seed * 1664525u + 1013904223u;
-        return (seed >> 8) / 8388608f - 1f;
+        { var returnedAt261 = (seed >> 8) / 8388608f - 1f; if (RuleLog.IsOn()) ModLog.Every("SfxVoice.NextNoise:261", 2d, $"SfxVoice.NextNoise: returns {returnedAt261} (line 261)"); return returnedAt261; }
     }
 
     internal static AudioClip MakeStroke()
     {
+        if (RuleLog.IsOn()) ModLog.Every("SfxVoice.MakeStroke", 2d, $"SfxVoice.MakeStroke: building the stroke noise at {Rate} Hz");
         int n = (int)(0.7f * Rate); var d = new float[n]; uint seed = 7; float lp = 0f;
         for (int i = 0; i < n; i++)
         {
@@ -270,11 +276,12 @@ internal static class PumpFxSound
             float gurgle = Mathf.Sin(2f * Mathf.PI * (160f + 60f * Mathf.Sin(2f * Mathf.PI * 14f * t)) * t) * Mathf.Exp(-t * 7f) * 0.25f;
             d[i] = lp * env * 2.2f + thump * 0.7f + gurgle;
         }
-        return Make("DTP_Stroke", d);
+        { var returnedAt279 = Make("DTP_Stroke", d); if (RuleLog.IsOn()) ModLog.Every("SfxVoice.MakeStroke:279", 2d, $"SfxVoice.MakeStroke: returns {returnedAt279} (line 279)"); return returnedAt279; }
     }
 
     internal static AudioClip Make(string name, float[] d)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SfxVoice.Make", 2d, $"SfxVoice.Make(name={name}, d={d})");
         float peak = 0.0001f;
         for (int i = 0; i < d.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(d[i]));
         float k = 0.85f / peak;

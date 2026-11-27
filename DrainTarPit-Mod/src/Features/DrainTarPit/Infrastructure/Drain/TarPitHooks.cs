@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -6,6 +6,7 @@ using static DrainTarPit.Drain.TarPitDrain;
 using static DrainTarPit.Drain.TarPitFlow;
 using static DrainTarPit.Drain.TarPits;
 using static DrainTarPit.Drain.TarPitSettle;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -23,13 +24,14 @@ internal static partial class TarPitHooks
     /// Bug #2: callers that send an RPC right after spawning a pool ask first. Expected outcome: the volume is in the registered set afterwards.
     internal static bool TryRegister(LiquidVolume vol)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TarPitHooks.TryRegister(vol={vol})");
         EnsureRegistered(vol);
-        return vol != null && Registered.Contains(vol);
+        { var returnedAt29 = vol != null && Registered.Contains(vol); if (RuleLog.IsOn()) ModLog.Verbose($"TarPitHooks.TryRegister: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 
     static void EnsureRegistered(LiquidVolume vol)
     {
-        if (vol == null || Registered.Contains(vol)) return;
+        if (vol == null || Registered.Contains(vol)) { if (RuleLog.IsOn()) ModLog.Every("TarPitHooks.EnsureRegistered:34", 2d, $"TarPitHooks.EnsureRegistered: returns (line 34) - inputs (vol={vol})"); return; }
         var nv = Nview(vol);
         if (nv == null || !nv.IsValid() || nv.GetZDO() == null)
         { ModLog.Verbose("TarPits: RPCs of '" + vol.name + "' not registered yet, " + (nv == null ? "no ZNetView" : "its ZDO does not exist yet") + " (retried every frame)"); return; }

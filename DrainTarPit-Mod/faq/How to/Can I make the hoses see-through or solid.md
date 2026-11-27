@@ -1,0 +1,3 @@
+Can I make the hoses see-through or solid?
+
+Yes. In the F6 hub or in `com.kydldev.DrainTarPit.cfg`, `[Build Time Hose Visuals]` sets the look a hose gets when you build it (Solid or Transparent, plus the opacity), and `[World Hose Visuals]` changes how every hose already in the world is shown. Changes are picked up while the game runs. See-through hoses are also the ones that show the tar moving through them.

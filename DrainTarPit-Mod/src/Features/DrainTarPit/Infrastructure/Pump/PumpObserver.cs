@@ -2,6 +2,8 @@ using DrainTarPit.Building;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
 using UnityEngine;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Pump;
 
@@ -22,6 +24,7 @@ internal sealed class PumpObserver
 
     public PumpObserver(PumpController owner, ZNetView nview, DtpPiece piece, PumpLever lever, Transform fxPoint)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PumpObserver.PumpObserver(owner={owner}, nview={nview}, piece={piece}, lever={lever}, fxPoint={fxPoint})");
         _owner = owner; _nview = nview; _piece = piece; _lever = lever; _fxPoint = fxPoint;
     }
 
@@ -30,13 +33,14 @@ internal sealed class PumpObserver
 
     public void Update()
     {
-        if (PieceSetup.Headless) return;                    // dedicated server: nothing to show (mount arbitration is the RPC)
+        if (RuleLog.IsOn()) ModLog.Every("PumpObserver.Update", 2d, $"PumpObserver.Update: headless={PieceSetup.Headless}, remote={(Remote != null)}");
+        if (PieceSetup.Headless) { if (RuleLog.IsOn()) ModLog.Every("PumpObserver.Update:37", 2d, $"PumpObserver.Update: returns (line 37) - when PieceSetup.Headless: PieceSetup.Headless={(PieceSetup.Headless)}"); return; }                    // dedicated server: nothing to show (mount arbitration is the RPC)
         var z = _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
-        if (z == null) return;
+        if (z == null) { if (RuleLog.IsOn()) ModLog.Every("PumpObserver.Update:39", 2d, $"PumpObserver.Update: returns (line 39) - when z == null: z={(z)}"); return; }
         long uid = z.GetLong(PumpZdo.User, 0L);
         var me = Player.m_localPlayer;
         bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
-        if (!occupied) { if (Remote != null || _seenPhaseSeq != -1 || _owner.IsActive) End(); return; }
+        if (!occupied) { if (Remote != null || _seenPhaseSeq != -1 || _owner.IsActive) End(); { if (RuleLog.IsOn()) ModLog.Every("PumpObserver.Update:43", 2d, $"PumpObserver.Update: returns (line 43) - when Remote != null || _seenPhaseSeq != -1 || _owner.IsActive: Remote={(Remote)}, _seenPhaseSeq={(_seenPhaseSeq)}, _owner.IsActive={(_owner.IsActive)}"); return; } }
 
         var pl = Player.GetPlayer(uid);
         if (pl != Remote) { if (Remote != null) PlayerPumpAnimations.Release(Remote); Remote = pl; _seenPhaseSeq = -1; }
@@ -82,6 +86,7 @@ internal sealed class PumpObserver
 
     void End()
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpObserver.End", 2d, $"PumpObserver.End: remote={(Remote != null)}");
         if (Remote != null) PlayerPumpAnimations.Release(Remote);
         Remote = null; _seenPhaseSeq = -1; _seenPumpSeq = -1; _seenStrokes = -1; _seenSplash = -1; RemotePhase = PumpPhase.None;
         _owner.ResetIkWeight();

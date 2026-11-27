@@ -1,7 +1,8 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using DrainTarPit.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Bootstrap;
 
@@ -35,7 +36,7 @@ internal sealed class ModInstaller
             }
         }
 
-        return page && added && Refresh();
+        { var returnedAt39 = page && added && Refresh(); if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Install: returns {returnedAt39} (line 39)"); return returnedAt39; }
     }
 
     internal bool Refresh()
@@ -50,11 +51,12 @@ internal sealed class ModInstaller
             ModLog.Verbose("ModInstaller: refresh - " + r);
         }
 
-        return r.IsSuccess;
+        { var returnedAt54 = r.IsSuccess; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Refresh: returns {returnedAt54} (line 54)"); return returnedAt54; }
     }
 
     internal bool Uninstall()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: this is the current installer={(Current == this)}");
         OperationResponse<int> r = Features.StopAll();
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this)
@@ -62,6 +64,6 @@ internal sealed class ModInstaller
             Current = null;
         }
 
-        return r.IsSuccess && gone;
+        { var returnedAt67 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 }

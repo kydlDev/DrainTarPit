@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using DrainTarPit.Core;
 
 namespace DrainTarPit;
 
@@ -22,7 +23,7 @@ internal static class ModSettingsCommaFix
     internal static string[] Capture(ConfigFile c)
     {
         // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns null as well (same result)
-        try { return c != null && !string.IsNullOrEmpty(c.ConfigFilePath) && File.Exists(c.ConfigFilePath) ? File.ReadAllLines(c.ConfigFilePath) : null; }
+        try { { var returnedAt26 = c != null && !string.IsNullOrEmpty(c.ConfigFilePath) && File.Exists(c.ConfigFilePath) ? File.ReadAllLines(c.ConfigFilePath) : null; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettingsCommaFix.Capture: returns {returnedAt26} (line 26)"); return returnedAt26; } }
         catch (System.Exception e) { ModLog.Warn("Config comma check skipped: " + e.Message); return null; }
     }
 
@@ -31,7 +32,7 @@ internal static class ModSettingsCommaFix
         try
         {
             // Stryker disable once all : without this guard the null case throws into the catch below, which only adds a log line
-            if (c == null || lines == null) return;
+            if (c == null || lines == null) { if (RuleLog.IsOn()) ModLog.Every("ModSettingsCommaFix.Apply:35", 2d, $"ModSettingsCommaFix.Apply: returns (line 35) - inputs (c={c}, lines={lines})"); return; }
             // Stryker disable once String : the name used before the first [section] header can never match a bound entry
             string section = "";
             // Stryker disable Statement : every skip below is repeated by a later check (ContainsKey / entry type / TryParse) that rejects the same line

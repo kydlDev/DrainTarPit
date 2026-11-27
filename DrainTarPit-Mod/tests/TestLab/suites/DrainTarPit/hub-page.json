@@ -52,8 +52,12 @@
                                     "expect":  false
                                 },
                       "timeout":  5
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

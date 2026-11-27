@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
@@ -45,7 +46,7 @@ internal static class PumpHandIK
         var a = PlayerPumpAnimations.AnimatorOf(p);
         if (a == null || !a.isHuman)
         {
-            if (!_warned) { _warned = true; ModLog.Warn("Pump hand IK: player animator is not humanoid - hands will not be pinned to the lever."); }
+            if (!_warned) { _warned = true; ModLog.Warn($"Pump hand IK: player animator is not humanoid - hands will not be pinned to the lever (player {p.GetPlayerName()})."); }
             return 0f;
         }
 
@@ -61,12 +62,13 @@ internal static class PumpHandIK
 
         float r = Hand(a, true, rightGrip, handle, weight);
         float l = Hand(a, false, leftGrip, handle, weight);
-        return Mathf.Max(r, l);
+        { var returnedAt65 = Mathf.Max(r, l); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Apply:65", 2d, $"PumpHandIK.Apply: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 
     /// Puts every bone we touched back to its original pose (called when the IK has blended out).
     public static void Release(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Release", 2d, $"PumpHandIK.Release(p={p})");
         if (p != null) Pinned.Remove(p);
         if (Poles.Count > 0) { var dead = new List<Transform>(); foreach (var kv in Poles) if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead.Add(kv.Key); foreach (var t in dead) Poles.Remove(t); }
         PumpFingers.Release(p);
@@ -76,10 +78,11 @@ internal static class PumpHandIK
 
     static float Hand(Animator a, bool isRight, Vector3 palmTarget, Transform handle, float w)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand", 2d, $"PumpHandIK.Hand(a={a}, isRight={isRight}, palmTarget={palmTarget}, handle={handle}, w={w})");
         var A = a.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
         var B = a.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
         var C = a.GetBoneTransform(isRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-        if (A == null || B == null || C == null) return 0f;
+        if (A == null || B == null || C == null) { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:85", 2d, $"PumpHandIK.Hand: returns 0f (line 85) - inputs (a={a}, isRight={isRight}, palmTarget={palmTarget}, handle={handle}, w={w})"); return 0f; }
 
         // desired hand frame: fingers along the lever (towards the pump column), palm facing down onto the bar
         Quaternion want = Quaternion.LookRotation(handle.forward, -handle.up);
@@ -98,7 +101,7 @@ internal static class PumpHandIK
 
         // 2) arm
         float short_ = Arm(A, B, C, wrist, w, a.transform.right, isRight);
-        if (!frame) return short_;
+        if (!frame) { var returnedAt104 = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:104", 2d, $"PumpHandIK.Hand: returns {returnedAt104} (line 104)"); return returnedAt104; }
 
         // 3) hand roll: the forearm takes part of it, the hand bone the rest
         if (HandFrame(a, C, isRight, out f, out n, out palm))
@@ -126,47 +129,50 @@ internal static class PumpHandIK
         float tc = ModSettings.ThumbCurl.Value * w, ts = ModSettings.ThumbSpread.Value * w;
         if ((tc > 0.001f || ts > 0.001f) && HandFrame(a, C, isRight, out f, out n, out palm))
             PumpFingers.Thumb(a, isRight, f, n, tc, ts);
-        return short_;
+        { var returnedAt132 = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:132", 2d, $"PumpHandIK.Hand: returns {returnedAt132} (line 132)"); return returnedAt132; }
     }
 
     /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the humanoid
     /// finger bones. false when the rig has no finger bones.
     static bool HandFrame(Animator a, Transform hand, bool isRight, out Vector3 f, out Vector3 n, out Vector3 palm)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.HandFrame", 2d, $"PumpHandIK.HandFrame(a={a}, hand={hand}, isRight={isRight})");
         f = n = Vector3.zero; palm = hand.position;
         var mid = a.GetBoneTransform(isRight ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
         var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
         var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
-        if (mid == null || idx == null || lit == null) return false;
+        if (mid == null || idx == null || lit == null) { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.HandFrame:144", 2d, $"PumpHandIK.HandFrame: returns false (line 144) - inputs (a={a}, hand={hand}, isRight={isRight})"); return false; }
 
         Vector3 toMid = mid.position - hand.position;
-        if (toMid.sqrMagnitude < 1e-6f) return false;
+        if (toMid.sqrMagnitude < 1e-6f) { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.HandFrame:147", 2d, $"PumpHandIK.HandFrame: returns false (line 147) - inputs (a={a}, hand={hand}, isRight={isRight})"); return false; }
         f = toMid.normalized;
         Vector3 across = idx.position - lit.position;                 // little finger -> index finger
         n = Vector3.Cross(f, across);                                 // right hand: out of the palm; the left hand is mirrored
-        if (n.sqrMagnitude < 1e-8f) return false;
+        if (n.sqrMagnitude < 1e-8f) { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.HandFrame:151", 2d, $"PumpHandIK.HandFrame: returns false (line 151) - inputs (a={a}, hand={hand}, isRight={isRight})"); return false; }
         n.Normalize();
         if (!isRight) n = -n;
         palm = hand.position + toMid * PalmCentre;
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.HandFrame:155", 2d, $"PumpHandIK.HandFrame: returns true (line 155) - inputs (a={a}, hand={hand}, isRight={isRight})"); return true; }
     }
 
     /// The part of rotation q that turns around `axis` (swing-twist split).
     static Quaternion TwistAround(Quaternion q, Vector3 axis)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround", 2d, $"PumpHandIK.TwistAround(q={q}, axis={axis})");
         Vector3 r = new Vector3(q.x, q.y, q.z);
         Vector3 proj = Vector3.Project(r, axis);
         float m = Mathf.Sqrt(proj.x * proj.x + proj.y * proj.y + proj.z * proj.z + q.w * q.w);
-        if (m < 1e-6f) return Quaternion.identity;
-        return new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m);
+        if (m < 1e-6f) { var returnedAt165 = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:165", 2d, $"PumpHandIK.TwistAround: returns {returnedAt165} (line 165)"); return returnedAt165; }
+        { var returnedAt166 = new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:166", 2d, $"PumpHandIK.TwistAround: returns {returnedAt166} (line 166)"); return returnedAt166; }
     }
 
     /// Two-bone IK: swings the upper arm and forearm so the wrist (hand bone) ends up on `wrist`.
     static float Arm(Transform A, Transform B, Transform C, Vector3 wristTarget, float w, Vector3 side, bool isRight)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Arm", 2d, $"PumpHandIK.Arm(A={A}, B={B}, C={C}, wristTarget={wristTarget}, w={w}, side={side}, isRight={isRight})");
         Vector3 pa = A.position, pb = B.position, pc = C.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < 0.01f || l2 < 0.01f) return 0f;
+        if (l1 < 0.01f || l2 < 0.01f) { if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Arm:175", 2d, $"PumpHandIK.Arm: returns 0f (line 175) - inputs (A={A}, B={B}, C={C}, wristTarget={wristTarget}, w={w}, side={side}, isRight={isRight})"); return 0f; }
 
         Vector3 toT = wristTarget - pa;
         float shortfall = Mathf.Max(0f, toT.magnitude - (l1 + l2) * ReachComfort);
@@ -206,6 +212,6 @@ internal static class PumpHandIK
         Vector3 b2 = B.position;
         Quaternion r2 = Quaternion.FromToRotation(C.position - b2, wrist - b2);
         B.rotation = Quaternion.Slerp(Quaternion.identity, r2, w) * B.rotation;
-        return shortfall;
+        { var returnedAt215 = shortfall; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Arm:215", 2d, $"PumpHandIK.Arm: returns {returnedAt215} (line 215)"); return returnedAt215; }
     }
 }

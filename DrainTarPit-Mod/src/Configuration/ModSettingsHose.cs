@@ -3,6 +3,7 @@ using BepInEx.Configuration;
 using DrainTarPit.Visuals;
 using KydlCore.Common;
 using static DrainTarPit.ModSettings;
+using DrainTarPit.Core;
 
 namespace DrainTarPit;
 
@@ -19,6 +20,7 @@ internal static class ModSettingsHose
 
     public static void Bind(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettingsHose.Bind(c={c})");
         WorldHoseEnable = c.Bind("General", "Enable World Hose Visuals", ModSettings.Old(c, WorldSection, "Enable"),
             "Use the settings below for the hoses already built in the world. Off = every hose shows the look it was built with.");
         WorldHoseStyle = c.Bind(WorldSection, "World Hose Style", WorldHoseStyleOption.Default,

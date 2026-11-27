@@ -4,6 +4,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using static DrainTarPit.Drain.TarPits;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -17,14 +18,15 @@ internal static class TarPitTracking
     /// true when this volume's LiquidSurface(s) currently track `who` (a Character) as being inside it
     public static bool Tracks(LiquidVolume v, object who)
     {
-        if (v == null || FInWater == null) return false;
+        if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Tracks(v={v}, who={who})");
+        if (v == null || FInWater == null) { if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Tracks: returns false (line 22) - inputs (v={v}, who={who})"); return false; }
         foreach (var ls in v.GetComponentsInChildren<LiquidSurface>(true))
         {
             var list = FInWater.GetValue(ls) as System.Collections.IEnumerable;
             if (list == null) continue;
-            foreach (var o in list) if (ReferenceEquals(o, who)) return true;
+            foreach (var o in list) if (ReferenceEquals(o, who)) { if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Tracks: returns true (line 27) - inputs (v={v}, who={who})"); return true; }
         }
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Tracks: returns false (line 29) - inputs (v={v}, who={who})"); return false; }
     }
 
     // --- stale liquid tracking ------------------------------------------------------------------------------------------
@@ -38,8 +40,9 @@ internal static class TarPitTracking
 
     static bool NearGrid(LiquidVolume v, Vector3 p, float margin)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.NearGrid", 2d, $"TarPitTracking.NearGrid(v={v}, p={p}, margin={margin})");
         var g = ToGrid(v, p); float m = margin / v.m_scale;
-        return g.x >= -m && g.y >= -m && g.x <= v.m_width + m && g.y <= v.m_width + m;
+        { var returnedAt45 = g.x >= -m && g.y >= -m && g.x <= v.m_width + m && g.y <= v.m_width + m; if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.NearGrid:45", 2d, $"TarPitTracking.NearGrid: returns {returnedAt45} (line 45)"); return returnedAt45; }
     }
 
     // --- the game's liquid counter (read from the IL of the AssetRipper copy, 2026-10-20) ------------------------------------
@@ -55,8 +58,9 @@ internal static class TarPitTracking
 
     static IWaterInteractable Of(Collider col)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.Of", 2d, $"TarPitTracking.Of(col={col})");
         var rb = col != null ? col.attachedRigidbody : null;
-        return rb != null ? rb.GetComponent<IWaterInteractable>() : null;
+        { var returnedAt63 = rb != null ? rb.GetComponent<IWaterInteractable>() : null; if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.Of:63", 2d, $"TarPitTracking.Of: returns {returnedAt63} (line 63)"); return returnedAt63; }
     }
 
     static bool Ours(LiquidSurface ls) { return ls != null && FLiquid != null && IsLiquid(FLiquid.GetValue(ls) as LiquidVolume); }
@@ -64,32 +68,35 @@ internal static class TarPitTracking
     /// OnTriggerEnter prefix: false = skip the game's enter (this collider is already counted).
     internal static bool AllowEnter(LiquidSurface ls, Collider col)
     {
-        if (!Ours(ls)) return true;
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowEnter", 2d, $"TarPitTracking.AllowEnter(ls={ls}, col={col})");
+        if (!Ours(ls)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowEnter:72", 2d, $"TarPitTracking.AllowEnter: returns true (line 72) - inputs (ls={ls}, col={col})"); return true; }
         var w = Of(col);
-        if (w == null) return true;
+        if (w == null) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowEnter:74", 2d, $"TarPitTracking.AllowEnter: returns true (line 74) - inputs (ls={ls}, col={col})"); return true; }
         Dictionary<IWaterInteractable, HashSet<Collider>> map;
         if (!Inside.TryGetValue(ls, out map)) Inside[ls] = map = new Dictionary<IWaterInteractable, HashSet<Collider>>();
         HashSet<Collider> cols;
         if (!map.TryGetValue(w, out cols)) map[w] = cols = new HashSet<Collider>();
-        return cols.Add(col);
+        { var returnedAt79 = cols.Add(col); if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowEnter:79", 2d, $"TarPitTracking.AllowEnter: returns {returnedAt79} (line 79)"); return returnedAt79; }
     }
 
     /// OnTriggerExit prefix: false = skip the game's exit (this collider was never counted or was already released).
     internal static bool AllowExit(LiquidSurface ls, Collider col)
     {
-        if (!Ours(ls)) return true;
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowExit", 2d, $"TarPitTracking.AllowExit(ls={ls}, col={col})");
+        if (!Ours(ls)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowExit:86", 2d, $"TarPitTracking.AllowExit: returns true (line 86) - inputs (ls={ls}, col={col})"); return true; }
         var w = Of(col);
-        if (w == null) return true;
+        if (w == null) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowExit:88", 2d, $"TarPitTracking.AllowExit: returns true (line 88) - inputs (ls={ls}, col={col})"); return true; }
         Dictionary<IWaterInteractable, HashSet<Collider>> map; HashSet<Collider> cols;
-        if (!Inside.TryGetValue(ls, out map) || !map.TryGetValue(w, out cols) || !cols.Remove(col)) return false;
+        if (!Inside.TryGetValue(ls, out map) || !map.TryGetValue(w, out cols) || !cols.Remove(col)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowExit:90", 2d, $"TarPitTracking.AllowExit: returns false (line 90) - inputs (ls={ls}, col={col})"); return false; }
         if (cols.Count == 0) map.Remove(w);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AllowExit:92", 2d, $"TarPitTracking.AllowExit: returns true (line 92) - inputs (ls={ls}, col={col})"); return true; }
     }
 
     /// The game's exit for `w` once per collider it has inside `ls`; the counter is brought back to 0 if it was already below (an earlier
     /// session's imbalance). Returns the counter after the exit.
     static int Release(LiquidSurface ls, IWaterInteractable w, LiquidType type)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.Release", 2d, $"TarPitTracking.Release(ls={ls}, w={w}, type={type})");
         int n = 1;
         Dictionary<IWaterInteractable, HashSet<Collider>> map; HashSet<Collider> cols;
         if (Inside.TryGetValue(ls, out map) && map.TryGetValue(w, out cols)) { n = Mathf.Max(1, cols.Count); map.Remove(w); }
@@ -97,7 +104,7 @@ internal static class TarPitTracking
         for (int i = 0; i < n; i++) left = w.Decrement(type);
         while (left < 0) left = w.Increment(type);
         if (left == 0) w.SetLiquidLevel(-10000f, type, ls);
-        return left;
+        { var returnedAt107 = left; if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.Release:107", 2d, $"TarPitTracking.Release: returns {returnedAt107} (line 107)"); return returnedAt107; }
     }
 
     /// LiquidSurface.OnDestroy prefix: the bookkeeping of a destroyed surface goes with it (the game's own OnDestroy does the exits).
@@ -114,11 +121,11 @@ internal static class TarPitTracking
 
     internal static void AdoptSubmerged(LiquidSurface ls)
     {
-        if (!Ours(ls) || FInWater == null) return;
+        if (!Ours(ls) || FInWater == null) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AdoptSubmerged:124", 2d, $"TarPitTracking.AdoptSubmerged: returns (line 124) - inputs (ls={ls})"); return; }
         var v = FLiquid.GetValue(ls) as LiquidVolume;
-        if (!IsPumpPool(v)) return;
+        if (!IsPumpPool(v)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AdoptSubmerged:126", 2d, $"TarPitTracking.AdoptSubmerged: returns (line 126) - inputs (ls={ls})"); return; }
         var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
-        if (list == null) return;
+        if (list == null) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.AdoptSubmerged:128", 2d, $"TarPitTracking.AdoptSubmerged: returns (line 128) - inputs (ls={ls})"); return; }
         foreach (var c in Character.GetAllCharacters())
         {
             if (c == null) continue;
@@ -135,11 +142,11 @@ internal static class TarPitTracking
 
     internal static void PurgeStale(LiquidSurface ls)
     {
-        if (ls == null || FInWater == null || FLiquid == null) return;
+        if (ls == null || FInWater == null || FLiquid == null) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.PurgeStale:145", 2d, $"TarPitTracking.PurgeStale: returns (line 145) - inputs (ls={ls})"); return; }
         var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
-        if (list == null || list.Count == 0) return;
+        if (list == null || list.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.PurgeStale:147", 2d, $"TarPitTracking.PurgeStale: returns (line 147) - inputs (ls={ls})"); return; }
         var v = FLiquid.GetValue(ls) as LiquidVolume;
-        if (!IsLiquid(v)) return;
+        if (!IsLiquid(v)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.PurgeStale:149", 2d, $"TarPitTracking.PurgeStale: returns (line 149) - inputs (ls={ls})"); return; }
         int purged = 0;
         for (int i = list.Count - 1; i >= 0; i--)
         {
@@ -160,17 +167,19 @@ internal static class TarPitTracking
     /// finds empty lists and nothing is counted twice. Returns one line per released object (for the test report).
     internal static List<string> ReleaseAll(LiquidVolume v)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.ReleaseAll(v={v})");
         var lines = new List<string>();
-        if (v == null) return lines;
+        if (v == null) { var returnedAt172 = lines; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.ReleaseAll: returns {returnedAt172} (line 172)"); return returnedAt172; }
         foreach (var ls in v.GetComponentsInChildren<LiquidSurface>(true)) ReleaseSurface(ls, lines);
-        return lines;
+        { var returnedAt174 = lines; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.ReleaseAll: returns {returnedAt174} (line 174)"); return returnedAt174; }
     }
 
     /// The exits of every object `ls` tracks (per counted collider), then its list and bookkeeping are emptied. Also runs as the prefix of the
     /// game's LiquidSurface.OnDestroy, which would decrement only once per object.
     internal static void ReleaseSurface(LiquidSurface ls, List<string> lines)
     {
-        if (ls == null || FInWater == null || !Ours(ls)) return;
+        if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.ReleaseSurface", 2d, $"TarPitTracking.ReleaseSurface(ls={ls}, lines={lines})");
+        if (ls == null || FInWater == null || !Ours(ls)) { if (RuleLog.IsOn()) ModLog.Every("TarPitTracking.ReleaseSurface:182", 2d, $"TarPitTracking.ReleaseSurface: returns (line 182) - inputs (ls={ls}, lines={lines})"); return; }
         var v = FLiquid.GetValue(ls) as LiquidVolume;
         var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
         if (list != null)
@@ -194,18 +203,20 @@ internal static class TarPitTracking
 
     static string Counters(Character p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Counters(p={p})");
         var a = FLiquids != null ? FLiquids.GetValue(p) as int[] : null;
-        if (a == null) return "";
+        if (a == null) { if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Counters: returns \"\" (line 208) - inputs (p={p})"); return ""; }
         int w = (int)LiquidType.Water, t = (int)LiquidType.Tar;
-        return " counters water " + (w < a.Length ? a[w].ToString() : "?") + " tar " + (t < a.Length ? a[t].ToString() : "?") + " (must be 0 on dry ground)";
+        { var returnedAt210 = " counters water " + (w < a.Length ? a[w].ToString() : "?") + " tar " + (t < a.Length ? a[t].ToString() : "?") + " (must be 0 on dry ground)"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.Counters: returns {returnedAt210} (line 210)"); return returnedAt210; }
     }
 
     /// The local player's water / tar level and feet height (test report: is a destroyed pool still felt?).
     internal static string PlayerLiquidLine()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.PlayerLiquidLine: local player={(Player.m_localPlayer != null)}");
         var p = Player.m_localPlayer;
-        if (p == null) return "no local player";
-        string Lv(FieldInfo f) { var o = f != null ? f.GetValue(p) : null; return o is float x ? x.ToString("0.00") : "n/a"; }
-        return "player waterLevel " + Lv(FWaterLevel) + " tarLevel " + Lv(FTarLevel) + " feet y " + p.transform.position.y.ToString("0.00") + (p.IsSwimming() ? " SWIMMING" : "") + Counters(p);
+        if (p == null) { if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.PlayerLiquidLine: returns \"no local player\" (line 218) - player={(p != null)}"); return "no local player"; }
+        string Lv(FieldInfo f) { var o = f != null ? f.GetValue(p) : null; { var returnedAt219 = o is float x ? x.ToString("0.00") : "n/a"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.PlayerLiquidLine: returns {returnedAt219} (line 219)"); return returnedAt219; } }
+        { var returnedAt220 = "player waterLevel " + Lv(FWaterLevel) + " tarLevel " + Lv(FTarLevel) + " feet y " + p.transform.position.y.ToString("0.00") + (p.IsSwimming() ? " SWIMMING" : "") + Counters(p); if (RuleLog.IsOn()) ModLog.Verbose($"TarPitTracking.PlayerLiquidLine: returns {returnedAt220} (line 220)"); return returnedAt220; }
     }
 }

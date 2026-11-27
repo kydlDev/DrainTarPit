@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -29,13 +30,14 @@ internal sealed class SenderThrottle
     /// an allowed request is remembered as the sender's latest (so the returned value equals "the table now holds `now` for him").
     internal bool Allow(long sender, float now)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow", 2d, $"SenderThrottle.Allow(sender={sender}, now={now})");
         float last;
         bool seen = _last.TryGetValue(sender, out last);
         bool tooSoon = seen && now - last >= 0f && now - last < _minGap;
         if (tooSoon)
         {
             LastReason = "sender " + sender + " asked again after " + (now - last).ToString("0.000") + " s (< " + _minGap.ToString("0.00") + " s): refused";
-            return !tooSoon;
+            { var returnedAt40 = !tooSoon; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:40", 2d, $"SenderThrottle.Allow: returns {returnedAt40} (line 40)"); return returnedAt40; }
         }
         _last[sender] = now;
         int pruned = _last.Count > PruneAbove ? Prune(now) : 0;
@@ -43,12 +45,13 @@ internal sealed class SenderThrottle
             (pruned > 0 ? ", " + pruned + " idle senders dropped" : "");
         float stored;
         // Stryker disable once all : self-check of the invariant above (the entry was just written), cannot be false
-        return _last.TryGetValue(sender, out stored) && System.Math.Abs(stored - now) < 1e-6f;
+        { var returnedAt48 = _last.TryGetValue(sender, out stored) && System.Math.Abs(stored - now) < 1e-6f; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:48", 2d, $"SenderThrottle.Allow: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     /// Drops every sender idle for PruneAfter seconds or more. Expected outcome: the number dropped equals the shrink of the table.
     internal int Prune(float now)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Prune", 2d, $"SenderThrottle.Prune(now={now})");
         int before = _last.Count;
         var idle = (from kv in _last where now - kv.Value >= PruneAfter select kv.Key).ToList();
         foreach (long k in idle)
@@ -58,6 +61,6 @@ internal sealed class SenderThrottle
 
         int dropped = before - _last.Count;
         // Stryker disable once all : self-check of the invariant (every idle key is removed exactly once), the -1 branch cannot happen
-        return dropped == idle.Count ? dropped : -1;
+        { var returnedAt64 = dropped == idle.Count ? dropped : -1; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Prune:64", 2d, $"SenderThrottle.Prune: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 }

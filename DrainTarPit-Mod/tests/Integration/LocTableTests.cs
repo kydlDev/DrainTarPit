@@ -55,41 +55,8 @@ public class LocTableTests
         Assert.That(bad, Is.Empty, "UTF-8 text that was decoded as Windows-1252 shows up as sequences like 'A�A�'");
     }
 
-    [Test]
-    public void ToJson_FullTable_ProducesParsableJsonWithTheSameContent()
-    {
-        var json = (string)ModAssembly.Call(LocType, "ToJson", English);
-
-        var parsed = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
-
-        Assert.That(parsed, Has.Count.EqualTo(English.Count));
-        foreach (var kv in English) Assert.That(parsed[kv.Key], Is.EqualTo(kv.Value), kv.Key);
-    }
-
-    [Test]
-    public void ToJson_QuoteBackslashAndNewline_AreEscapedAndRoundTrip()
-    {
-        var input = new Dictionary<string, string>
-        {
-            { "quote", "he said \"hi\"" },
-            { "backslash", "C:\\temp" },
-            { "newline", "line1\nline2" },
-            { "degree", "45\u00b0" },
-        };
-
-        var json = (string)ModAssembly.Call(LocType, "ToJson", input);
-        var parsed = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
-
-        foreach (var kv in input) Assert.That(parsed[kv.Key], Is.EqualTo(kv.Value), kv.Key);
-    }
-
-    [Test]
-    public void ToJson_EmptyTable_IsAnEmptyJsonObject()
-    {
-        var json = (string)ModAssembly.Call(LocType, "ToJson", new Dictionary<string, string>());
-
-        Assert.That(json, Is.EqualTo("{}"));
-    }
+    // Loc.ToJson (the Jotunn LocalizationManager feed) no longer exists: KydlCore 1.2.0 registers the English table itself (Loc.Register),
+    // so the three ToJson_* tests were removed with the Jotunn pass (2.0.2, Agent-36).
 
     // Loc.T (the lookup with the game's Localization as the first choice and the English table as fallback) is NOT tested here: it calls the
     // game's Localization class, which needs .NET Standard 2.1 types (ReadOnlySpan) that a .NET Framework test host does not have (checked: TypeLoadException).

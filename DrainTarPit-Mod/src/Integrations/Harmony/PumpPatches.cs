@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection;
 using DrainTarPit.Building;
 using DrainTarPit.Drain;
@@ -6,6 +6,7 @@ using DrainTarPit.Effects;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
@@ -15,12 +16,14 @@ static class Patch_PlayerAttachStop
 {
     static bool Prefix(Player __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Prefix", 2d, $"Patch_PlayerAttachStop.Prefix(__instance={__instance})");
         var c = PumpController.For(__instance);
-        return c == null || c.AllowAttachStop();
+        { var returnedAt21 = c == null || c.AllowAttachStop(); if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Prefix:21", 2d, $"Patch_PlayerAttachStop.Prefix: returns {returnedAt21} (line 21)"); return returnedAt21; }
     }
 
     static void Postfix(Player __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Postfix", 2d, $"Patch_PlayerAttachStop.Postfix(__instance={__instance})");
         var c = PumpController.For(__instance);
         if (c != null && !__instance.IsAttached()) c.OnDetached();
     }
@@ -32,6 +35,7 @@ static class Patch_PumpUserDamaged
 {
     static void Postfix(Player __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Patch_PumpUserDamaged.Postfix", 2d, $"Patch_PumpUserDamaged.Postfix(__instance={__instance})");
         var c = PumpController.For(__instance);
         if (c != null) c.OnUserDamaged();
     }
@@ -50,8 +54,9 @@ static class Patch_NoLookIkOnPump
 
     static bool Prefix(CharacterAnimEvent __instance)
     {
-        if (PumpHandIK.Pinned.Count == 0) return true;
+        if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix", 2d, $"Patch_NoLookIkOnPump.Prefix(__instance={__instance})");
+        if (PumpHandIK.Pinned.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix:58", 2d, $"Patch_NoLookIkOnPump.Prefix: returns true (line 58) - inputs (__instance={__instance})"); return true; }
         var p = FChar.GetValue(__instance) as Player;
-        return !PumpHandIK.IsPinned(p);
+        { var returnedAt60 = !PumpHandIK.IsPinned(p); if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix:60", 2d, $"Patch_NoLookIkOnPump.Prefix: returns {returnedAt60} (line 60)"); return returnedAt60; }
     }
 }

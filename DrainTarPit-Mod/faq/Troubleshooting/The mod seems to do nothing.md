@@ -1,0 +1,3 @@
+The mod seems to do nothing, what do I check?
+
+First check that `Enable Mod` in the `[General]` section is on (F6 hub or `com.kydldev.DrainTarPit.cfg`) and that KydlCore 1.2.0 or newer is installed, because the mod does not start without it. Then look for the pump in the Hammer's KY-Items category: the pump and the hoses only appear after you have collected tar and have iron. If the pieces are there but nothing pumps, see the entry about the pump that does not pump.

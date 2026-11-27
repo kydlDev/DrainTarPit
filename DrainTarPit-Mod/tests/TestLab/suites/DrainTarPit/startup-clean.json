@@ -19,8 +19,12 @@
                       "label":  "InGameTests",
                       "notContains":  "FAIL",
                       "contains":  "PASS"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

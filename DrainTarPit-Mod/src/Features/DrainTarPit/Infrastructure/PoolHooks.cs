@@ -55,9 +55,9 @@ internal static class PoolHooks
 
     internal static WaterColour ColourFor(DtpPiece pump, Vector3? source, Vector3? dest)
     {
-        if (WaterColourFor == null) { ModLog.Verbose("PoolHooks: water colour = the fixed blue (WaterAndTarPools not installed)"); return WaterColour.Game; }
-        try { return WaterColourFor(pump, source, dest); }
-        catch (MissingReferenceException e) { ModLog.VerboseWarn("PoolHooks: water colour lookup hit a removed object (" + e.Message + "), fixed blue used"); return WaterColour.Game; }
+        if (WaterColourFor == null) { ModLog.Verbose($"PoolHooks.ColourFor: returns {WaterColour.Game} (line 58) - water colour = the fixed blue (WaterAndTarPools not installed), pump={(pump != null)}"); return WaterColour.Game; }
+        try { var colour = WaterColourFor(pump, source, dest); ModLog.Verbose($"PoolHooks.ColourFor: returns {colour} (line 59) - asked WaterAndTarPools"); return colour; }
+        catch (MissingReferenceException e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn($"PoolHooks.ColourFor: returns {WaterColour.Game} (line 60) - water colour lookup hit a removed object ({e.GetType().FullName}: {e.Message}), fixed blue used"); return WaterColour.Game; }
     }
 
     internal static int RaiseRegister(LiquidVolume v, ZNetView nv) { var h = VolumeRegister; if (h == null) return 0; h(v, nv); return h.GetInvocationList().Length; }

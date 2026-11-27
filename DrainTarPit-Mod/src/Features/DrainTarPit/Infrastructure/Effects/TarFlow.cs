@@ -5,6 +5,7 @@ using DrainTarPit.Visuals;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Effects;
 
@@ -31,10 +32,11 @@ internal static class TarFlow
         public float Length;
         public void Add(Vector3 p)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Path.Add", 2d, $"Path.Add(p={p})");
             if (Pts.Count > 0)
             {
                 float d = Vector3.Distance(Pts[Pts.Count - 1], p);
-                if (d < 0.002f) return;
+                if (d < 0.002f) { if (RuleLog.IsOn()) ModLog.Every("Path.Add:39", 2d, $"Path.Add: returns (line 39) - inputs (p={p})"); return; }
                 Length += d;
             }
             Pts.Add(p); Cum.Add(Length);
@@ -59,7 +61,8 @@ internal static class TarFlow
 
     static void EnsureHost()
     {
-        if (_host != null) return;
+        if (RuleLog.IsOn()) ModLog.Every("Slug.EnsureHost", 2d, $"Slug.EnsureHost: host exists={(_host != null)}");
+        if (_host != null) { if (RuleLog.IsOn()) ModLog.Every("Slug.EnsureHost:65", 2d, $"Slug.EnsureHost: returns (line 65) - when _host != null: _host={(_host)}"); return; }
         _host = new GameObject("DTP_TarFlow");
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<TarFlowRunner>();
@@ -74,7 +77,7 @@ internal static class TarFlow
     /// marks that slug as taken. -1 = no slug to follow (TarFlow off, none in flight): the caller should not wait.
     public static float ClaimArrival(DtpPiece pump)
     {
-        if (pump == null) { ModLog.Verbose("TarFlow: pour not matched, no pump"); return -1f; }
+        if (pump == null) { ModLog.Verbose($"TarFlow: pour not matched, no pump (pump={(pump != null)})"); return -1f; }
         float speed = Mathf.Max(0.1f, ModSettings.LiquidFlowSpeed.Value), now = Time.time;
         int stale = 0;
         for (int i = 0; i < Slugs.Count; i++)
@@ -87,7 +90,7 @@ internal static class TarFlow
             float wait = Mathf.Max(0f, s.T0 + travel - now);          // same formula as Tick: the head is at the nozzle when (now - T0) * speed >= Total
             ModLog.Verbose("TarFlow: pour matched to a slug started " + (now - s.T0).ToString("0.00") + " s ago (travel " + travel.ToString("0.00") + " s), waits " + wait.ToString("0.00") + " s" +
                 (stale > 0 ? ", " + stale + " older slugs too old to match" : ""));
-            return wait;
+            { var returnedAt93 = wait; if (RuleLog.IsOn()) ModLog.Every("Slug.ClaimArrival:93", 2d, $"Slug.ClaimArrival: returns {returnedAt93} (line 93)"); return returnedAt93; }
         }
         ModLog.Verbose("TarFlow: pour not matched (no unclaimed slug of this pump" + (stale > 0 ? "; " + stale + " too old" : "") + "), it plays at once");
         return -1f;
@@ -100,7 +103,8 @@ internal static class TarFlow
     /// Runs `what` after `delay` seconds, on the same clock (Time.time) and in the same frame step as the slug animation.
     public static void Schedule(float delay, System.Action what)
     {
-        if (what == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Schedule", 2d, $"Timed.Schedule(delay={delay}, what={what})");
+        if (what == null) { if (RuleLog.IsOn()) ModLog.Every("Timed.Schedule:107", 2d, $"Timed.Schedule: returns (line 107) - inputs (delay={delay}, what={what})"); return; }
         EnsureHost();
         Pending.Add(new Timed { At = Time.time + delay, Do = what });
     }
@@ -136,7 +140,7 @@ internal static class TarFlow
         {
             var intake = Trace(pump, "intake");
             var outlet = Trace(pump, "outlet");
-            if (intake == null && outlet == null) { ModLog.Verbose("TarFlow: stroke not shown, neither the intake nor the outlet chain is complete"); return; }
+            if (intake == null && outlet == null) { ModLog.Verbose($"TarFlow: stroke not shown, neither the intake nor the outlet chain is complete (intake={(intake != null)}, outlet={(outlet != null)})"); return; }
             if (intake != null) intake = Reverse(intake);           // strainer tip -> pump
             EnsureHost();
             int dropped = 0;
@@ -164,7 +168,7 @@ internal static class TarFlow
         {
             // a hose / the pump was removed while its chain was traced (hammer, destroyed piece): only this stroke is skipped, the effect stays on
             DropHalfMade(go, mesh);
-            ModLog.VerboseWarn("TarFlow: stroke skipped, a piece of the chain was removed while tracing it: " + e.Message);
+            if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("TarFlow: stroke skipped, a piece of the chain was removed while tracing it: " + e.Message);
         }
         catch (System.Exception e)
         {
@@ -176,15 +180,17 @@ internal static class TarFlow
 
     static void DropHalfMade(GameObject go, Mesh mesh)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.DropHalfMade", 2d, $"Timed.DropHalfMade(go={go}, mesh={mesh})");
         bool tracked = false;
         for (int i = 0; i < Slugs.Count; i++) if (Slugs[i].Go == go && go != null) tracked = true;
-        if (tracked) return;                                            // it made it into the list: Tick / Remove clean it up
+        if (tracked) { if (RuleLog.IsOn()) ModLog.Every("Timed.DropHalfMade:186", 2d, $"Timed.DropHalfMade: returns (line 186) - inputs (go={go}, mesh={mesh})"); return; }                                            // it made it into the list: Tick / Remove clean it up
         if (mesh != null) Object.Destroy(mesh);
         if (go != null) Object.Destroy(go);
     }
 
     static void Remove(int i)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Remove", 2d, $"Timed.Remove(i={i})");
         var s = Slugs[i];
         if (s.Mesh != null) Object.Destroy(s.Mesh);
         if (s.Go != null) Object.Destroy(s.Go);
@@ -193,15 +199,16 @@ internal static class TarFlow
 
     static Material Mat(PumpLiquid liquid = PumpLiquid.Tar)
     {
-        if (liquid == PumpLiquid.Water) return WaterMat(PoolHooks.ColourFor(null, null, null));
-        if (_mat != null) return _mat;
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Mat", 2d, $"Timed.Mat(liquid={liquid})");
+        if (liquid == PumpLiquid.Water) { var returnedAt203 = WaterMat(PoolHooks.ColourFor(null, null, null)); if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:203", 2d, $"Timed.Mat: returns {returnedAt203} (line 203)"); return returnedAt203; }
+        if (_mat != null) { var returnedAt204 = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:204", 2d, $"Timed.Mat: returns {returnedAt204} (line 204)"); return returnedAt204; }
         Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
         _mat = new Material(sh) { name = "DTP_TarLiquid" };
         var c = new Color(0.035f, 0.028f, 0.02f, 1f);
         _mat.color = c;
         if (_mat.HasProperty("_Glossiness")) _mat.SetFloat("_Glossiness", 0.9f);
         if (_mat.HasProperty("_Metallic")) _mat.SetFloat("_Metallic", 0.1f);
-        return _mat;
+        { var returnedAt211 = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:211", 2d, $"Timed.Mat: returns {returnedAt211} (line 211)"); return returnedAt211; }
     }
 
     // water in the hoses: lighter and glossy so it reads as water against the dark tar. T-053 (user: blue hose water next to a red Ashlands pool):
@@ -227,7 +234,7 @@ internal static class TarFlow
         Color col, glow;
         col = look.Body; glow = look.Glow; var from = look.Key;
         string key = from + " " + col + " " + glow, was;
-        if (WaterLookKeys.TryGetValue(style, out was) && was == key) return m;
+        if (WaterLookKeys.TryGetValue(style, out was) && was == key) { var returnedAt237 = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:237", 2d, $"Timed.WaterMat: returns {returnedAt237} (line 237)"); return returnedAt237; }
         WaterLookKeys[style] = key;
         m.color = col;
         if (m.HasProperty("_EmissionColor"))
@@ -238,7 +245,7 @@ internal static class TarFlow
         }
         ModLog.Verbose("TarFlow: hose water colour set from the " + from + " water style" +
             ": colour " + col + ", glow " + glow);
-        return m;
+        { var returnedAt248 = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:248", 2d, $"Timed.WaterMat: returns {returnedAt248} (line 248)"); return returnedAt248; }
     }
 
     // --- path tracing -------------------------------------------------------------------------------------------------
@@ -246,8 +253,9 @@ internal static class TarFlow
     /// (HoseNetwork.Walk), so what is drawn is exactly what is validated.
     static Path Trace(DtpPiece pump, string snapKey)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Trace", 2d, $"Timed.Trace(pump={pump}, snapKey={snapKey})");
         var w = HoseNetwork.Walk(pump, snapKey, snapKey.Contains("intake") ? DtpKind.Strainer : DtpKind.Nozzle);
-        if (!w.Ok) return null;
+        if (!w.Ok) { if (RuleLog.IsOn()) ModLog.Every("Timed.Trace:258", 2d, $"Timed.Trace: returns null (line 258) - inputs (pump={pump}, snapKey={snapKey})"); return null; }
         var path = new Path();
         path.Add(w.Start.position);
         foreach (var l in w.Links)
@@ -257,12 +265,13 @@ internal static class TarFlow
         }
         path.Add(w.TerminalEntry.position);
         path.Add(w.Terminal.Kind == DtpKind.Strainer ? w.Terminal.StrainerTip : w.Terminal.NozzleTip);
-        return path;
+        { var returnedAt268 = path; if (RuleLog.IsOn()) ModLog.Every("Timed.Trace:268", 2d, $"Timed.Trace: returns {returnedAt268} (line 268)"); return returnedAt268; }
     }
 
     /// Centre line of the elbow tube: stub, quarter circle of BendRadius, stub (same as the Blender model).
     static void AddElbow(Path path, DtpPiece elbow, Vector3 a, Vector3 b)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.AddElbow", 2d, $"Timed.AddElbow(path={path}, elbow={elbow}, a={a}, b={b})");
         Vector3 c = elbow.transform.TransformPoint(ElbowCorner);
         Vector3 u = (a - c).normalized, w = (b - c).normalized;
         float r = BendRadius;
@@ -275,21 +284,23 @@ internal static class TarFlow
 
     static Path Reverse(Path p)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Reverse", 2d, $"Timed.Reverse(p={p})");
         var r = new Path();
         for (int i = p.Pts.Count - 1; i >= 0; i--) r.Add(p.Pts[i]);
-        return r;
+        { var returnedAt290 = r; if (RuleLog.IsOn()) ModLog.Every("Timed.Reverse:290", 2d, $"Timed.Reverse: returns {returnedAt290} (line 290)"); return returnedAt290; }
     }
 
     // --- geometry -------------------------------------------------------------------------------------------------------
     static Vector3 At(Path p, float s)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.At", 2d, $"Timed.At(p={p}, s={s})");
         s = Mathf.Clamp(s, 0f, p.Length);
         int i = p.Cum.BinarySearch(s);
         if (i < 0) i = ~i;
         i = Mathf.Clamp(i, 1, p.Pts.Count - 1);
         float seg = p.Cum[i] - p.Cum[i - 1];
         float t = seg > 1e-5f ? (s - p.Cum[i - 1]) / seg : 0f;
-        return Vector3.Lerp(p.Pts[i - 1], p.Pts[i], t);
+        { var returnedAt303 = Vector3.Lerp(p.Pts[i - 1], p.Pts[i], t); if (RuleLog.IsOn()) ModLog.Every("Timed.At:303", 2d, $"Timed.At: returns {returnedAt303} (line 303)"); return returnedAt303; }
     }
 
     static readonly List<Vector3> Verts = new();
@@ -298,9 +309,10 @@ internal static class TarFlow
     /// Appends a tube for path distance [s0, s1] (clipped to the path).
     static void AddTube(Path p, float s0, float s1, float radius)
     {
-        if (p == null || p.Pts.Count < 2) return;
+        if (RuleLog.IsOn()) ModLog.Every("Timed.AddTube", 2d, $"Timed.AddTube(p={p}, s0={s0}, s1={s1}, radius={radius})");
+        if (p == null || p.Pts.Count < 2) { if (RuleLog.IsOn()) ModLog.Every("Timed.AddTube:313", 2d, $"Timed.AddTube: returns (line 313) - inputs (p={p}, s0={s0}, s1={s1}, radius={radius})"); return; }
         s0 = Mathf.Max(s0, 0f); s1 = Mathf.Min(s1, p.Length);
-        if (s1 - s0 < 0.02f) return;
+        if (s1 - s0 < 0.02f) { if (RuleLog.IsOn()) ModLog.Every("Timed.AddTube:315", 2d, $"Timed.AddTube: returns (line 315) - inputs (p={p}, s0={s0}, s1={s1}, radius={radius})"); return; }
 
         int rings = Mathf.Max(2, Mathf.CeilToInt((s1 - s0) / Step) + 1);
         int first = Verts.Count;
@@ -347,6 +359,7 @@ internal static class TarFlow
 
     internal static void Tick()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Timed.Tick", 2d, $"Timed.Tick: {Pending.Count} pending pour(s)");
         if (Pending.Count > 0) RunDue();                                // before the meshes: the pour starts in the frame the head reaches the nozzle
         float speed = ModSettings.LiquidFlowSpeed.Value, len = ModSettings.TarSlugLength.Value;
         const float radius = 0.042f;                                    // bore radius is 0.048

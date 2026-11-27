@@ -3,6 +3,7 @@ using DrainTarPit.Drain;
 using DrainTarPit.Visuals;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -27,6 +28,7 @@ public class DtpPiece : MonoBehaviour
 
     void Awake()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.Awake: piece {name}");
         Kind = KindOf(name);
         foreach (Transform t in transform)
             if (t.name.StartsWith("snappoint")) Snaps.Add(t);
@@ -41,6 +43,7 @@ public class DtpPiece : MonoBehaviour
 
     void Start()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.Start: piece {name}, kind={Kind}");
         var nv = GetComponent<ZNetView>();
         if (nv != null && nv.IsValid() && !All.Contains(this))
         {
@@ -68,14 +71,14 @@ public class DtpPiece : MonoBehaviour
             }
             ShowHoseLook();
         }
-        catch (System.Exception e) { ModLog.VerboseWarn("KeepHoseLook: " + e.Message); }
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("KeepHoseLook: " + e.Message); }
     }
 
     /// Shows this hose as [World Hose Visuals] says: Default = the look stored at build time, Transparent / Solid = that for every hose (World Hose
     /// Opacity). Reads the stamp only, never writes it. Expected outcome: the look that was asked for was resolved (false = nothing to show yet).
     internal bool ShowHoseLook()
     {
-        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow) return Kind == DtpKind.Hose || Kind == DtpKind.Elbow;
+        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow) { var returnedAt81 = Kind == DtpKind.Hose || Kind == DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowHoseLook:81", 2d, $"DtpPiece.ShowHoseLook: returns {returnedAt81} (line 81)"); return returnedAt81; }
         var nv = GetComponent<ZNetView>();
         var z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
         int stamped = z != null ? z.GetInt(ZHoseStyle, -1) : -1;
@@ -101,9 +104,9 @@ public class DtpPiece : MonoBehaviour
         {
             if (p == null || (p.Kind != DtpKind.Hose && p.Kind != DtpKind.Elbow)) continue;
             try { if (p.ShowHoseLook()) n++; }
-            catch (System.Exception e) { ModLog.VerboseWarn("ShowHoseLook " + p.name + ": " + e.Message); }
+            catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("ShowHoseLook " + p.name + ": " + e.Message); }
         }
-        return n;
+        { var returnedAt109 = n; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowAllHoseLooks:109", 2d, $"DtpPiece.ShowAllHoseLooks: returns {returnedAt109} (line 109)"); return returnedAt109; }
     }
 
     /// The liquid this strainer is locked to (strainers only). None = not locked yet: it was built on dry ground / before the water update.
@@ -120,12 +123,12 @@ public class DtpPiece : MonoBehaviour
     /// Locks the strainer to `liquid` for good (the first lock wins; later calls do nothing). Writes the owner's ZDO, so ownership is taken when needed.
     public bool LockLiquid(PumpLiquid liquid)
     {
-        if (liquid == PumpLiquid.None) return false;
+        if (liquid == PumpLiquid.None) { if (RuleLog.IsOn()) ModLog.Every("DtpPiece.LockLiquid:126", 2d, $"DtpPiece.LockLiquid: returns false (line 126) - inputs (liquid={liquid})"); return false; }
         var nv = GetComponent<ZNetView>();
-        if (nv == null || !nv.IsValid()) return false;
+        if (nv == null || !nv.IsValid()) { if (RuleLog.IsOn()) ModLog.Every("DtpPiece.LockLiquid:128", 2d, $"DtpPiece.LockLiquid: returns false (line 128) - inputs (liquid={liquid})"); return false; }
         if (!nv.IsOwner()) nv.ClaimOwnership();
         var z = nv.GetZDO();
-        if (z == null || ZdoKeys.Int(z, ZLiquid, ZLiquidOld) != 0) return false;
+        if (z == null || ZdoKeys.Int(z, ZLiquid, ZLiquidOld) != 0) { if (RuleLog.IsOn()) ModLog.Every("DtpPiece.LockLiquid:131", 2d, $"DtpPiece.LockLiquid: returns false (line 131) - inputs (liquid={liquid})"); return false; }
         z.Set(ZLiquid, (int)liquid);
         ModLog.Verbose("Strainer " + name + " locked to " + liquid);
         return true;
@@ -138,25 +141,26 @@ public class DtpPiece : MonoBehaviour
     {
         try
         {
-            if (!nv.IsOwner()) return;
+            if (!nv.IsOwner()) { if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.LockAtBuild: returns (line 144) - inputs (nv={nv})"); return; }
             var z = nv.GetZDO();
-            if (z == null || ZdoKeys.Int(z, ZLiquid, ZLiquidOld) != 0) return;
+            if (z == null || ZdoKeys.Int(z, ZLiquid, ZLiquidOld) != 0) { if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.LockAtBuild: returns (line 146) - inputs (nv={nv})"); return; }
             var found = Liquids.Detect(StrainerTip);
             if (found != PumpLiquid.None) LockLiquid(found);
         }
-        catch (System.Exception e) { ModLog.VerboseWarn("LockAtBuild: " + e.Message); }
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("LockAtBuild: " + e.Message); }
     }
 
     void OnDestroy() { All.Remove(this); }
 
     public static DtpKind KindOf(string n)
     {
-        if (n.Contains("Pump")) return DtpKind.Pump;
-        if (n.Contains("IntakeStrainer")) return DtpKind.Strainer;
-        if (n.Contains("OutletNozzle")) return DtpKind.Nozzle;
-        if (n.Contains("Elbow")) return DtpKind.Elbow;
-        if (n.Contains("Hose")) return DtpKind.Hose;
-        return DtpKind.Other;
+        if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf(n={n})");
+        if (n.Contains("Pump")) { var returnedAt158 = DtpKind.Pump; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt158} (line 158)"); return returnedAt158; }
+        if (n.Contains("IntakeStrainer")) { var returnedAt159 = DtpKind.Strainer; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt159} (line 159)"); return returnedAt159; }
+        if (n.Contains("OutletNozzle")) { var returnedAt160 = DtpKind.Nozzle; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt160} (line 160)"); return returnedAt160; }
+        if (n.Contains("Elbow")) { var returnedAt161 = DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt161} (line 161)"); return returnedAt161; }
+        if (n.Contains("Hose")) { var returnedAt162 = DtpKind.Hose; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt162} (line 162)"); return returnedAt162; }
+        { var returnedAt163 = DtpKind.Other; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt163} (line 163)"); return returnedAt163; }
     }
 
     /// World position of the end of the strainer that has to be under the tar.

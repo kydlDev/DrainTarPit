@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -32,8 +33,9 @@ internal static class PieceTilt
 
     public static bool IsDtpGhost(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.IsDtpGhost(p={p})");
         var ghost = GhostField.GetValue(p) as GameObject;
-        return ghost != null && ghost.name.StartsWith("DTP_");
+        { var returnedAt38 = ghost != null && ghost.name.StartsWith("DTP_"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.IsDtpGhost: returns {returnedAt38} (line 38)"); return returnedAt38; }
     }
 
     public static int GetPlaceRotation(Player p) { return (int)PlaceRotField.GetValue(p); }
@@ -41,8 +43,9 @@ internal static class PieceTilt
     /// Replacement for Quaternion.Euler(x, y, z) inside UpdatePlacementGhost.
     public static Quaternion Euler(float x, float y, float z)
     {
-        if (!GhostIsDtp) return Quaternion.Euler(x, y, z);
-        return Quaternion.Euler(x + Pitch, y, z + Roll);
+        if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler", 2d, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
+        if (!GhostIsDtp) { var returnedAt47 = Quaternion.Euler(x, y, z); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:47", 2d, $"PieceTilt.Euler: returns {returnedAt47} (line 47)"); return returnedAt47; }
+        { var returnedAt48 = Quaternion.Euler(x + Pitch, y, z + Roll); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:48", 2d, $"PieceTilt.Euler: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     public static void HandleInput(Player p, bool takeInput, int rotationBefore)
@@ -59,12 +62,12 @@ internal static class PieceTilt
         {
             Pitch = 0f; Roll = 0f;
             Show(p);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 65) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
         }
-        if (!input.GetKey(ModSettings.TiltKey.Value)) return;
+        if (!input.GetKey(ModSettings.TiltKey.Value)) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 67) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
 
         int now = GetPlaceRotation(p);
-        if (now == rotationBefore) return;
+        if (now == rotationBefore) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 70) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
         PlaceRotField.SetValue(p, rotationBefore);                 // undo vanilla's yaw step
         int dir = now > rotationBefore ? 1 : -1;
         float step = ModSettings.TiltStep.Value;
@@ -76,6 +79,7 @@ internal static class PieceTilt
 
     static void Show(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.Show(p={p})");
         p.Message(MessageHud.MessageType.TopLeft, Loc.T("dtp_tilt_hud", Mathf.RoundToInt(Pitch).ToString(), Mathf.RoundToInt(Roll).ToString()));
     }
 
@@ -83,14 +87,16 @@ internal static class PieceTilt
     /// Tilt belongs to the piece being placed: it is cleared when the ghost changes (other piece, hammer put away).
     public static void TrackGhost(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.TrackGhost(p={p})");
         var g = GhostField.GetValue(p) as GameObject;
-        if (g == _lastGhost) return;
+        if (g == _lastGhost) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.TrackGhost: returns (line 92) - inputs (p={p})"); return; }
         _lastGhost = g;
         Pitch = 0f; Roll = 0f;
     }
 
     public static string HelpText()
     {
-        return "\n\n" + Loc.Token("dtp_tilt_help");     // key names are filled in when the tokens are registered (Loc.Register)
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HelpText: tilt key={ModSettings.TiltKey.Value}");
+        { var returnedAt100 = "\n\n" + Loc.Token("dtp_tilt_help"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HelpText: returns {returnedAt100} (line 100)"); return returnedAt100; }     // key names are filled in when the tokens are registered (Loc.Register)
     }
 }

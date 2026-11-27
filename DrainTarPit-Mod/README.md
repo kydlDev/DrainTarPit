@@ -46,7 +46,7 @@ Chain the hoses with their snap points. Tilt a held piece with **Alt + scroll** 
 
 ## Requirements
 
-KydlCore (the F6 hub and the shared UI), BepInEx and Jotunn. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English only.
+KydlCore 1.2.0 or newer (the F6 hub, the shared UI and the version check; it replaces Jotunn, which is no longer needed) and BepInEx. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English only.
 
 ## Known limits
 

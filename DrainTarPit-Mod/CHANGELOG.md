@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2
+
+- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+- Docs: the FAQ has FAQCOUNT questions.
+
 ## 2.0.1
 
 - Changed: needs KydlCore 1.1.1 or newer (the KY hub shows every settings category of the mod as its own tab).

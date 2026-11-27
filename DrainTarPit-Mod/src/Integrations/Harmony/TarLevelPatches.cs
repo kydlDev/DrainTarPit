@@ -1,7 +1,8 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -13,23 +14,24 @@ internal static partial class TarLevel
         // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game versions, so they are read by position)
         static bool Prefix(Character __instance, object[] __args)
         {
-            if (__instance == null || __args == null || __args.Length < 2) return true;
-            if (!(__args[0] is float) || !(__args[1] is LiquidType)) return true;
+            if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix", 2d, $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
+            if (__instance == null || __args == null || __args.Length < 2) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:18", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 18) - inputs (__instance={__instance}, __args={__args})"); return true; }
+            if (!(__args[0] is float) || !(__args[1] is LiquidType)) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:19", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 19) - inputs (__instance={__instance}, __args={__args})"); return true; }
             var type = (LiquidType)__args[1];
-            if (type != LiquidType.Tar && type != LiquidType.Water) return true;           // water pools write m_waterLevel the same way (and compete with the ocean's WaterVolume)
+            if (type != LiquidType.Tar && type != LiquidType.Water) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:21", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 21) - inputs (__instance={__instance}, __args={__args})"); return true; }           // water pools write m_waterLevel the same way (and compete with the ocean's WaterVolume)
             bool water = type == LiquidType.Water;
             float level = (float)__args[0];
             var st = Stamps.GetOrCreateValue(__instance);
             if (!_inUpdate && level <= ExitLevel)       // a real exit: nothing tracks the character any more
             {
                 if (water) { st.WaterTime = -1f; st.WaterLevel = level; } else { st.Time = -1f; st.Level = level; }
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:28", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 28) - inputs (__instance={__instance}, __args={__args})"); return true; }
             }
             float now = Time.fixedTime;
             float lastTime = water ? st.WaterTime : st.Time, lastLevel = water ? st.WaterLevel : st.Level;
-            if (Mathf.Approximately(lastTime, now) && lastLevel > level) return false;      // another volume already gave a higher level in this step
+            if (Mathf.Approximately(lastTime, now) && lastLevel > level) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:32", 2d, $"Patch_SetLiquidLevel.Prefix: returns false (line 32) - inputs (__instance={__instance}, __args={__args})"); return false; }      // another volume already gave a higher level in this step
             if (water) { st.WaterTime = now; st.WaterLevel = level; } else { st.Time = now; st.Level = level; }
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:34", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 34) - inputs (__instance={__instance}, __args={__args})"); return true; }
         }
     }
 
@@ -39,9 +41,10 @@ internal static partial class TarLevel
     {
         static void Prefix(LiquidSurface __instance)
         {
+            if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Every("Patch_LiquidSurfaceUpdate.Prefix", 2d, $"Patch_LiquidSurfaceUpdate.Prefix: purging stale entries of surface={__instance}");
             _inUpdate = false;                                  // the purge replays OnTriggerExit: its -10000 is an exit
             try { TarPitTracking.PurgeStale(__instance); TarPitTracking.AdoptSubmerged(__instance); }
-            catch (System.Exception e) { ModLog.VerboseWarn("PurgeStale: " + e.Message); }
+            catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("PurgeStale: " + e.Message); }
             _inUpdate = true;
         }
 
@@ -55,8 +58,9 @@ internal static partial class TarLevel
     {
         static bool Prefix(LiquidSurface __instance, object[] __args)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix", 2d, $"Patch_OnTriggerEnter.Prefix(__instance={__instance}, __args={__args})");
             var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            return TarPitTracking.AllowEnter(__instance, col);
+            { var returnedAt62 = TarPitTracking.AllowEnter(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d, $"Patch_OnTriggerEnter.Prefix: returns {returnedAt62} (line 62)"); return returnedAt62; }
         }
     }
 
@@ -65,8 +69,9 @@ internal static partial class TarLevel
     {
         static bool Prefix(LiquidSurface __instance, object[] __args)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix", 2d, $"Patch_OnTriggerExit.Prefix(__instance={__instance}, __args={__args})");
             var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            return TarPitTracking.AllowExit(__instance, col);
+            { var returnedAt73 = TarPitTracking.AllowExit(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d, $"Patch_OnTriggerExit.Prefix: returns {returnedAt73} (line 73)"); return returnedAt73; }
         }
     }
 
@@ -76,8 +81,9 @@ internal static partial class TarLevel
         // the game's OnDestroy decrements once per tracked object; ours does it per counted collider and empties the list first
         static void Prefix(LiquidSurface __instance)
         {
+            if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Verbose($"Patch_LiquidSurfaceDestroy.Prefix: releasing surface={__instance}");
             try { TarPitTracking.ReleaseSurface(__instance, null); }
-            catch (System.Exception e) { ModLog.VerboseWarn("ReleaseSurface: " + e.Message); TarPitTracking.Forget(__instance); }
+            catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("ReleaseSurface: " + e.Message); TarPitTracking.Forget(__instance); }
         }
     }
 

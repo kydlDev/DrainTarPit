@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
@@ -18,7 +19,7 @@ internal sealed class PumpLever
 
     public void Set(string param, bool value)
     {
-        if (_anim == null || _anim.runtimeAnimatorController == null) return;
+        if (_anim == null || _anim.runtimeAnimatorController == null) { if (RuleLog.IsOn()) ModLog.Every("PumpLever.Set:22", 2d, $"PumpLever.Set: returns (line 22) - inputs (param={param}, value={value})"); return; }
         if (_paramsFor != _anim.runtimeAnimatorController)
         {
             _paramsFor = _anim.runtimeAnimatorController;
@@ -33,16 +34,17 @@ internal sealed class PumpLever
                 if (value) _anim.SetTrigger(param); else _anim.ResetTrigger(param);
             }
             else _anim.SetBool(param, value);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("PumpLever.Set:37", 2d, $"PumpLever.Set: returns (line 37) - inputs (param={param}, value={value})"); return; }
         }
         if (_paramWarned.Add(param)) ModLog.Warn("Pump animator has no parameter '" + param + "'");
     }
 
     public string Describe()
     {
-        if (_anim == null) return "no Animator";
+        if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: animator={(_anim != null)}");
+        if (_anim == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: returns \"no Animator\" (line 45) - animator={(_anim != null)}"); return "no Animator"; }
         var s = _anim.runtimeAnimatorController == null ? "no controller" : _anim.runtimeAnimatorController.name;
         foreach (var p in _anim.parameters) s += " [" + p.name + ":" + p.type + "]";
-        return s;
+        { var returnedAt48 = s; if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 }

@@ -1,4 +1,6 @@
 using HarmonyLib;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Building;
 
@@ -8,9 +10,10 @@ internal static class Player_HaveRequirements_Unlock
 {
     private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Player_HaveRequirements_Unlock.Postfix", 2d, $"Player_HaveRequirements_Unlock.Postfix(__instance={__instance}, piece={piece}, mode={mode}, __result={__result})");
         if (mode != Player.RequirementMode.IsKnown || piece == null)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Player_HaveRequirements_Unlock.Postfix:16", 2d, $"Player_HaveRequirements_Unlock.Postfix: returns (line 16) - inputs (__instance={__instance}, piece={piece}, mode={mode}, __result={__result})"); return; }
         }
 
         string name = piece.gameObject.name;

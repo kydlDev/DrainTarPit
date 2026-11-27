@@ -1,5 +1,6 @@
-﻿using KydlCore.Common;
+using KydlCore.Common;
 using KydlCore.Core;
+using DrainTarPit.Core;
 
 namespace DrainTarPit;
 
@@ -19,24 +20,25 @@ internal sealed class DrainTarPitFeature : IFeature
 
     public bool IsEnabled()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.IsEnabled: enable mod={(ModSettings.EnableMod != null && ModSettings.EnableMod.Value)}");
         bool all = ModSettings.EnableMod != null && ModSettings.EnableMod.Value;
         bool any = (ModSettings.BuildingEnable != null && ModSettings.BuildingEnable.Value)
             || (ModSettings.DrainEnable != null && ModSettings.DrainEnable.Value)
             || (ModSettings.EffectsEnable != null && ModSettings.EffectsEnable.Value);
-        return Functions.IsOn(all, any);
+        { var returnedAt28 = Functions.IsOn(all, any); if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.IsEnabled: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("DrainTarPitFeature: started");
-        return Running;
+        ModLog.Verbose($"DrainTarPitFeature: started (running={Running})");
+        { var running = Running; if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.Start: returns {running} (line 35)"); return running; }
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("DrainTarPitFeature: stopped");
-        return !Running;
+        ModLog.Verbose($"DrainTarPitFeature: stopped (running={Running})");
+        { var stopped = !Running; if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.Stop: returns {stopped} (line 42)"); return stopped; }
     }
 }

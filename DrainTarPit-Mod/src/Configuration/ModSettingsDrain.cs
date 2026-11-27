@@ -1,4 +1,6 @@
 using BepInEx.Configuration;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit;
 
@@ -7,6 +9,7 @@ internal static partial class ModSettings
 {
     static void BindDrain(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindDrain(c={c})");
         DrainEnable = c.Bind("General", "Enable Drain", Old(c, "Drain", "Enable"),
             "Pumping liquid out of pits and pools. Off = a stroke moves nothing (the pump and the hoses can still be built and used).");
         VolumePerStroke = c.Bind("Drain", "VolumePerStroke", 6f,

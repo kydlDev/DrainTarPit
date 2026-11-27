@@ -6,6 +6,7 @@ using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
@@ -58,12 +59,13 @@ internal static class PlayerPumpAnimations
 
     public static AnimationClip Get(string name)
     {
-        if (Plugin.Bundle == null) return null;
+        if (RuleLog.IsOn()) ModLog.Every("G.Get", 2d, $"G.Get(name={name})");
+        if (Plugin.Bundle == null) { if (RuleLog.IsOn()) ModLog.Every("G.Get:63", 2d, $"G.Get: returns null (line 63) - inputs (name={name})"); return null; }
         AnimationClip c;
-        if (Cache.TryGetValue(name, out c)) return c;
+        if (Cache.TryGetValue(name, out c)) { var returnedAt65 = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:65", 2d, $"G.Get: returns {returnedAt65} (line 65)"); return returnedAt65; }
         c = Plugin.Bundle.LoadAsset<AnimationClip>("assets/animation/player/dtp_player_" + name.ToLowerInvariant() + ".anim");
         Cache[name] = c;
-        return c;
+        { var returnedAt68 = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:68", 2d, $"G.Get: returns {returnedAt68} (line 68)"); return returnedAt68; }
     }
 
     public static Animator AnimatorOf(Player p) { return p == null ? null : FAnimator.GetValue(p) as Animator; }
@@ -72,6 +74,7 @@ internal static class PlayerPumpAnimations
     // builds the graph with every clip already connected (the topology never changes after this)
     static G CreateGraph(Animator a)
     {
+        if (RuleLog.IsOn()) ModLog.Every("G.CreateGraph", 2d, $"G.CreateGraph(a={a})");
         int n = ClipNames.Length;
         var g = new G { Anim = a, Graph = PlayableGraph.Create("DTP_Pump") };
         g.Graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -90,13 +93,14 @@ internal static class PlayerPumpAnimations
             g.Mixer.SetInputWeight(i, 0f);
             g.Clips[i] = cp; g.Has[i] = true;
         }
-        return g;
+        { var returnedAt96 = g; if (RuleLog.IsOn()) ModLog.Every("G.CreateGraph:96", 2d, $"G.CreateGraph: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     // weights of the cross-fade: every input moves from its weight at the start of the fade (W0) to 1 (the current clip) or 0
     // (all others), so the weights always add up to 1 - also when a new clip starts while a fade is still running
     static void ApplyWeights(G g)
     {
+        if (RuleLog.IsOn()) ModLog.Every("G.ApplyWeights", 2d, $"G.ApplyWeights(g={g})");
         float s = g.Blend >= 1f ? 1f : g.Blend * g.Blend * (3f - 2f * g.Blend);     // smoothstep
         for (int i = 0; i < g.W.Length; i++)
         {
@@ -110,7 +114,7 @@ internal static class PlayerPumpAnimations
     public static void Play(Player p, string clipName)
     {
         var a = AnimatorOf(p); var clip = Get(clipName);
-        if (p == null || a == null) return;
+        if (p == null || a == null) { if (RuleLog.IsOn()) ModLog.Every("G.Play:117", 2d, $"G.Play: returns (line 117) - inputs (p={p}, clipName={clipName})"); return; }
         if (clip == null) { ModLog.Warn("Missing player clip: " + clipName); return; }
         int idx = IndexOf(clipName);
         if (idx < 0) { ModLog.Warn("Unknown player clip: " + clipName); return; }
@@ -148,20 +152,23 @@ internal static class PlayerPumpAnimations
     /// Stops the pump clips on this player; the vanilla animator controller takes over again.
     public static void Release(Player p)
     {
-        if (p == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("G.Release", 2d, $"G.Release(p={p})");
+        if (p == null) { if (RuleLog.IsOn()) ModLog.Every("G.Release:156", 2d, $"G.Release: returns (line 156) - inputs (p={p})"); return; }
         G g;
         if (Graphs.TryGetValue(p, out g)) { Kill(g); Graphs.Remove(p); }
     }
 
     static void Kill(G g)
     {
-        try { if (g.Graph.IsValid()) g.Graph.Destroy(); } catch { }
+        if (RuleLog.IsOn()) ModLog.Every("G.Kill", 2d, $"G.Kill(g={g})");
+        try { if (g.Graph.IsValid()) g.Graph.Destroy(); } catch (System.Exception ex) { ModLog.Verbose($"G.Kill: {ex.GetType().FullName}: {ex.Message} while destroying the animation graph - left to the game"); }
     }
 
     // keeps looping clips (Idle, Cycle) looping, runs the cross-fades and drops graphs of players that are gone
     static void Tick()
     {
-        if (Graphs.Count == 0) return;
+        if (RuleLog.IsOn()) ModLog.Every("G.Tick", 2d, $"G.Tick: {Graphs.Count} animation graph(s)");
+        if (Graphs.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("G.Tick:171", 2d, $"G.Tick: returns (line 171) - when Graphs.Count == 0: Graphs.Count={(Graphs.Count)}"); return; }
         List<Player> gone = null;
         foreach (var kv in Graphs)
         {
@@ -186,7 +193,8 @@ internal static class PlayerPumpAnimations
 
     static void EnsureRunner()
     {
-        if (_host != null) return;
+        if (RuleLog.IsOn()) ModLog.Every("Runner.EnsureRunner", 2d, $"Runner.EnsureRunner: host exists={(_host != null)}");
+        if (_host != null) { if (RuleLog.IsOn()) ModLog.Every("Runner.EnsureRunner:197", 2d, $"Runner.EnsureRunner: returns (line 197) - when _host != null: _host={(_host)}"); return; }
         _host = new GameObject("DTP_PumpAnimRunner");
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<Runner>();
@@ -194,18 +202,20 @@ internal static class PlayerPumpAnimations
 
     public static string Describe(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Runner.Describe(p={p})");
         var a = AnimatorOf(p);
-        if (a == null) return "no animator";
+        if (a == null) { if (RuleLog.IsOn()) ModLog.Verbose($"Runner.Describe: returns \"no animator\" (line 207) - inputs (p={p})"); return "no animator"; }
         G g; bool has = Graphs.TryGetValue(p, out g) && g.Graph.IsValid();
         var sb = new StringBuilder();
         sb.Append("humanoid=" + a.isHuman + "; pump clips in bundle=" + Ready + "; graph=" + (has ? "playing '" + (g.Clip != null ? g.Clip.name : "?") + "'" : "none"));
         sb.Append("; " + ModSettings.AttachBool.Value + "=" + HasParam(a, ModSettings.AttachBool.Value));
-        return sb.ToString();
+        { var returnedAt212 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.Describe: returns {returnedAt212} (line 212)"); return returnedAt212; }
     }
 
     static string HasParam(Animator a, string n)
     {
-        foreach (var p in a.parameters) if (p.name == n) return a.GetBool(n).ToString();
-        return "param missing";
+        if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam(a={a}, n={n})");
+        foreach (var p in a.parameters) if (p.name == n) { var returnedAt218 = a.GetBool(n).ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam: returns {returnedAt218} (line 218)"); return returnedAt218; }
+        { if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam: returns \"param missing\" (line 219) - inputs (a={a}, n={n})"); return "param missing"; }
     }
 }

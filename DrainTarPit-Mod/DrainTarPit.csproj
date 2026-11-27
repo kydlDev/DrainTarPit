@@ -16,6 +16,8 @@
     <BundleName>draintarpit</BundleName>
     <!-- spec layout (MIGRATION_DECISIONS A8): the DLL goes to assets\ only, no build\ folder -->
     <KydlBuildFolder>false</KydlBuildFolder>
+    <!-- KydlCore 1.2.0: built without Jotunn.dll; the network check comes from src\Configuration\ModSync.cs (KyNetwork) -->
+    <KydlNoJotunn>true</KydlNoJotunn>
   </PropertyGroup>
 
   <ItemGroup>

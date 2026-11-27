@@ -1,4 +1,6 @@
 using UnityEngine;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Pump;
 
@@ -7,16 +9,17 @@ internal static class PumpClips
 {
     public static string ClipOf(PumpPhase p)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf", 2d, $"PumpClips.ClipOf(p={p})");
         switch (p)
         {
-            case PumpPhase.Enter: return "pumpenter";
-            case PumpPhase.Idle: return "pumpidle";
-            case PumpPhase.Push: return "pumppush";
-            case PumpPhase.Pull: return "pumppull";
-            case PumpPhase.Cycle: return "pumpcycle";
-            case PumpPhase.Exit: return "pumpexit";
+            case PumpPhase.Enter: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:15", 2d, $"PumpClips.ClipOf: returns \"pumpenter\" (line 15) - inputs (p={p})"); return "pumpenter"; }
+            case PumpPhase.Idle: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:16", 2d, $"PumpClips.ClipOf: returns \"pumpidle\" (line 16) - inputs (p={p})"); return "pumpidle"; }
+            case PumpPhase.Push: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:17", 2d, $"PumpClips.ClipOf: returns \"pumppush\" (line 17) - inputs (p={p})"); return "pumppush"; }
+            case PumpPhase.Pull: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:18", 2d, $"PumpClips.ClipOf: returns \"pumppull\" (line 18) - inputs (p={p})"); return "pumppull"; }
+            case PumpPhase.Cycle: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:19", 2d, $"PumpClips.ClipOf: returns \"pumpcycle\" (line 19) - inputs (p={p})"); return "pumpcycle"; }
+            case PumpPhase.Exit: { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:20", 2d, $"PumpClips.ClipOf: returns \"pumpexit\" (line 20) - inputs (p={p})"); return "pumpexit"; }
         }
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("PumpClips.ClipOf:22", 2d, $"PumpClips.ClipOf: returns null (line 22) - inputs (p={p})"); return null; }
     }
 
     public static float StrokeLength() { return Mathf.Max(0.1f, PlayerPumpAnimations.Length("pumppush") + PlayerPumpAnimations.Length("pumppull")); }

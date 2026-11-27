@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit;
 
@@ -69,9 +71,10 @@ internal static class DtpText
     /// The table with the configured tilt keys filled into the tilt help (the game localizes piece descriptions itself, so it cannot be done at display time).
     internal static Dictionary<string, string> WithKeys()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: tilt key={ModSettings.TiltKey.Value}, roll key={ModSettings.RollKey.Value}, reset key={ModSettings.TiltResetKey.Value}");
         var d = new Dictionary<string, string>(En);
         d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Value.ToString())
             .Replace("{1}", ModSettings.RollKey.Value.ToString()).Replace("{2}", ModSettings.TiltResetKey.Value.ToString());
-        return d;
+        { var returnedAt78 = d; if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: returns {returnedAt78} (line 78)"); return returnedAt78; }
     }
 }

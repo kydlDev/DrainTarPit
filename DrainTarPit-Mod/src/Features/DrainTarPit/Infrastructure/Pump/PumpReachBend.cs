@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
@@ -25,12 +26,14 @@ internal static class PumpReachBend
 
     static float OutOfReach(Transform A, Transform B, Transform C, Vector3 grip)
     {
+        if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach", 2d, $"HipRefState.OutOfReach(A={A}, B={B}, C={C}, grip={grip})");
         float l1 = (B.position - A.position).magnitude, l2 = (C.position - B.position).magnitude;
-        return (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist);
+        { var returnedAt31 = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist); if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach:31", 2d, $"HipRefState.OutOfReach: returns {returnedAt31} (line 31)"); return returnedAt31; }
     }
 
     static void BendPose(Transform hips, Vector3 hipsLocal, Vector3 axis, float degrees, float drop)
     {
+        if (RuleLog.IsOn()) ModLog.Every("HipRefState.BendPose", 2d, $"HipRefState.BendPose(hips={hips}, hipsLocal={hipsLocal}, axis={axis}, degrees={degrees}, drop={drop})");
         hips.localPosition = hipsLocal;
         hips.localRotation = _hipsRot;
         if (drop > 0f) hips.position -= Vector3.up * drop;
@@ -45,9 +48,9 @@ internal static class PumpReachBend
         BB[0] = a.GetBoneTransform(HumanBodyBones.Spine); BB[1] = a.GetBoneTransform(HumanBodyBones.Chest); BB[2] = a.GetBoneTransform(HumanBodyBones.UpperChest);
         var rA = a.GetBoneTransform(HumanBodyBones.RightUpperArm); var rB = a.GetBoneTransform(HumanBodyBones.RightLowerArm); var rC = a.GetBoneTransform(HumanBodyBones.RightHand);
         var lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm); var lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm); var lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
-        if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null || lC == null) return;
+        if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null || lC == null) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Apply:51", 2d, $"HipRefState.Apply: returns (line 51) - inputs (p={p}, a={a}, rightGrip={rightGrip}, leftGrip={leftGrip}, w={w})"); return; }
         float maxDeg = ModSettings.MaxBackBend.Value, maxDrop = ModSettings.MaxKneeBend.Value, hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
-        if (maxDeg <= 0.01f && maxDrop <= 0.001f && hipLock <= 0.001f) return;
+        if (maxDeg <= 0.01f && maxDrop <= 0.001f && hipLock <= 0.001f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Apply:53", 2d, $"HipRefState.Apply: returns (line 53) - inputs (p={p}, a={a}, rightGrip={rightGrip}, leftGrip={leftGrip}, w={w})"); return; }
 
         // legs: remember where the feet are before anything moves
         var uL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var kL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var fL = a.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -161,14 +164,15 @@ internal static class PumpReachBend
     /// Two-bone leg IK: the hips have sunk, so thigh and shin swing (knee forward) to keep the foot where it was.
     static void Leg(Transform U, Transform L, Transform F, Vector3 foot, Quaternion footRot, Vector3 kneeDir)
     {
+        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg", 2d, $"HipRefState.Leg(U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})");
         Vector3 pa = U.position, pb = L.position, pc = F.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < 0.01f || l2 < 0.01f) return;
+        if (l1 < 0.01f || l2 < 0.01f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg:170", 2d, $"HipRefState.Leg: returns (line 170) - inputs (U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})"); return; }
         Vector3 toT = foot - pa;
         float d = Mathf.Clamp(toT.magnitude, 0.05f, (l1 + l2) * 0.999f);
         Vector3 dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : (pc - pa).normalized;
         Vector3 pole = Vector3.ProjectOnPlane(kneeDir, dir);
-        if (pole.sqrMagnitude < 1e-6f) return;
+        if (pole.sqrMagnitude < 1e-6f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg:175", 2d, $"HipRefState.Leg: returns (line 175) - inputs (U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})"); return; }
         pole.Normalize();
         float cosA = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f);
         float sinA = Mathf.Sqrt(1f - cosA * cosA);
@@ -183,9 +187,10 @@ internal static class PumpReachBend
     /// Forgets the bend state of player p (or all of it when p is null) and puts the hips back where the animator had them.
     public static void Release(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Release", 2d, $"HipRefState.Release(p={p})");
         Prune(BendState, p);
         Prune(HipRef, p);
-        if (HipPos.Count == 0) return;
+        if (HipPos.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Release:193", 2d, $"HipRefState.Release: returns (line 193) - inputs (p={p})"); return; }
         var dead = new List<Transform>();
         foreach (var kv in HipPos)
         {
@@ -200,7 +205,8 @@ internal static class PumpReachBend
 
     static void Prune<T>(Dictionary<Animator, T> map, Player p)
     {
-        if (map.Count == 0) return;
+        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Prune", 2d, $"HipRefState.Prune(map={map}, p={p})");
+        if (map.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Prune:209", 2d, $"HipRefState.Prune: returns (line 209) - inputs (map={map}, p={p})"); return; }
         var dead = new List<Animator>();
         foreach (var kv in map) if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform))) dead.Add(kv.Key);
         foreach (var k in dead) map.Remove(k);

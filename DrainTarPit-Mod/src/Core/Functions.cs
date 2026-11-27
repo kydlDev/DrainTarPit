@@ -1,4 +1,5 @@
-﻿namespace DrainTarPit;
+using DrainTarPit.Core;
+namespace DrainTarPit;
 
 /// <summary>Pure rules that need no game types (unit-tested).</summary>
 internal static class Functions
@@ -9,6 +10,7 @@ internal static class Functions
     /// <returns>True when the functionality should run.</returns>
     internal static bool IsOn(bool enableAll, bool own)
     {
-        return enableAll && own;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn(enableAll={enableAll}, own={own})");
+        { var returnedAt14 = enableAll && own; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn: returns {returnedAt14} (line 14)"); return returnedAt14; }
     }
 }

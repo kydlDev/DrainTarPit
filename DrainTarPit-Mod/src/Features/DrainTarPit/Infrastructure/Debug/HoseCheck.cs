@@ -3,6 +3,7 @@ using DrainTarPit.Building;
 using DrainTarPit.Visuals;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Debug;
 
@@ -20,7 +21,7 @@ internal static class HoseCheck
     internal static string Run()
     {
         var p = Player.m_localPlayer;
-        if (p == null || GameCamera.instance == null) return "hosecheck: no local player / camera";
+        if (p == null || GameCamera.instance == null) { if (RuleLog.IsOn()) ModLog.Verbose($"HoseCheck.Run: returns \"hosecheck: no local player / camera\" (line 24) - player={(p != null)}, camera={(GameCamera.instance != null)}"); return "hosecheck: no local player / camera"; }
         DtpPiece piece = null;
         var cam = GameCamera.instance.transform;
         RaycastHit hit;
@@ -37,7 +38,7 @@ internal static class HoseCheck
                 if (dist < best) { best = dist; piece = d; }
             }
         }
-        if (piece == null) return "hosecheck: no hose at the crosshair or within " + Reach + " m";
+        if (piece == null) { var returnedAt41 = "hosecheck: no hose at the crosshair or within " + Reach + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"HoseCheck.Run: returns {returnedAt41} (line 41)"); return returnedAt41; }
 
         var sb = new StringBuilder();
         var nv = piece.GetComponent<ZNetView>();

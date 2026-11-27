@@ -16,6 +16,7 @@ internal static class TarPitSettle
     /// woken up so they settle on the ground as the liquid under them goes away instead of hanging on a sleeping body.
     internal static void WakeItems(Vector3 center, float radius)
     {
+        if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Verbose($"TarPitSettle.WakeItems: centre={center}, radius={radius}");
         try
         {
             foreach (var col in Physics.OverlapSphere(center, radius + 1.5f, ~0, QueryTriggerInteraction.Ignore))
@@ -26,7 +27,7 @@ internal static class TarPitSettle
                 if (rb != null && !rb.isKinematic) rb.WakeUp();
             }
         }
-        catch (System.Exception e) { ModLog.VerboseWarn("WakeItems: " + e.Message); }
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("WakeItems: " + e.Message); }
     }
 
     // --- floating items --------------------------------------------------------------------------------------------
@@ -41,6 +42,7 @@ internal static class TarPitSettle
 
     internal static void SettleFloaters(LiquidVolume v)
     {
+        if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Verbose($"TarPitSettle.SettleFloaters: volume={v}");
         try
         {
             foreach (var mu in Floating.Instances)
@@ -60,6 +62,6 @@ internal static class TarPitSettle
                 rb.WakeUp();
             }
         }
-        catch (System.Exception e) { ModLog.VerboseWarn("SettleFloaters: " + e.Message); }
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("SettleFloaters: " + e.Message); }
     }
 }
