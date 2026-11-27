@@ -225,6 +225,7 @@
                         ],
     "resetBetweenTests":  true,
     "tests":  [
+    "visual-icons",
                   "startup-clean",
                   "hub-page",
                   "feature-toggle"
