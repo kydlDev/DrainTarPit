@@ -1,0 +1,37 @@
+using UnityEngine;
+using KydlCore.Common;
+using DrainTarPit.Building;
+using DrainTarPit.Drain;
+using DrainTarPit.Effects;
+using DrainTarPit.Core;
+
+namespace DrainTarPit.Pump
+{
+    /// <summary>One pump stroke (split out of PumpController, release gate G04): stamina, hose + pit check, the tar request, the counter and the effects.</summary>
+    internal static class PumpStroke
+    {
+        /// <summary>false = nothing happened (no stamina / invalid setup, the reason is shown); lastDry is set by the stroke that was made.</summary>
+        internal static bool Try(DtpPiece piece, ZNetView nview, Transform fxPoint, Humanoid user, PumpFx.StrokeTiming soundTiming, ref bool lastDry)
+        {
+            if (piece == null || nview == null || !nview.IsValid()) { ModLog.Verbose($"Pump: stroke not validated (piece={(piece != null)}, view={(nview != null)})"); return piece == null || nview == null || !nview.IsValid(); }   // nothing to validate (should not happen): goes ahead
+            var player = user as Player;
+            float cost = ModSettings.StaminaPerStroke.Value;
+            if (player != null && cost > 0f && !player.HaveStamina(cost)) { PumpController.Tell(user, Loc.T("dtp_msg_tired")); ModLog.Verbose($"Pump: stroke refused, not enough stamina (cost={cost})"); return player.HaveStamina(cost); }
+
+            if (!nview.IsOwner()) nview.ClaimOwnership();          // the stroke counter + nozzle pour live in the pump's ZDO
+            var r = DrainService.Stroke(piece, nview);
+            lastDry = false;
+            if (!r.Valid) { PumpController.Tell(user, r.Message); ModLog.Verbose("Pump: stroke refused: " + r.Message); return r.Valid; }
+
+            if (player != null && cost > 0f) player.UseStamina(cost);
+            var zdo = nview.GetZDO();
+            if (zdo != null) zdo.Set(PumpZdo.Strokes, zdo.GetInt(PumpZdo.Strokes, 0) + 1);
+            lastDry = r.Dry;
+            PumpFx.Stroke(fxPoint, soundTiming);
+            if (!r.SlugStarted) TarFlow.Stroke(piece, false);      // dry stroke: the slug is shown, no pour follows it (a stroke that takes tar started its slug in DrainService.Stroke)
+            if (r.Dry) PumpController.Tell(user, r.Message);
+            ModLog.Verbose("Pump: stroke counted (" + (r.Dry ? "dry" : "takes liquid") + "), sound " + soundTiming);
+            return r.Valid;
+        }
+    }
+}

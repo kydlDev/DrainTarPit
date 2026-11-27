@@ -34,7 +34,6 @@ namespace DrainTarPit.Pump
 
         static readonly Dictionary<Player, PumpController> Users = new();
         static readonly FieldInfo FAttachPoint = AccessTools.Field(typeof(Player), "m_attachPoint");
-        static readonly MethodInfo MTakeInput = AccessTools.Method(typeof(Player), "TakeInput");
         public static PumpController For(Player p) { PumpController c; return p != null && Users.TryGetValue(p, out c) ? c : null; }
 
         PumpLever _lever;
@@ -73,9 +72,9 @@ namespace DrainTarPit.Pump
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Awake: pump {name}");
             _nview = GetComponent<ZNetView>();
             _piece = GetComponent<DtpPiece>();
-            StandPoint = FindDeep(transform, "stand_point");
-            InteractPoint = FindDeep(transform, "interact_point");
-            _fxPoint = FindDeep(transform, "fx_outlet") ?? transform;
+            StandPoint = PumpUtil.FindDeep(transform, "stand_point");
+            InteractPoint = PumpUtil.FindDeep(transform, "interact_point");
+            _fxPoint = PumpUtil.FindDeep(transform, "fx_outlet") ?? transform;
             _lever = new PumpLever(GetComponentInChildren<Animator>(true));
             _stand = new PumpStand(StandPoint, InteractPoint);
             _net = new PumpMountNet(this, _nview);
@@ -103,7 +102,7 @@ namespace DrainTarPit.Pump
         public string DescribeState()
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.DescribeState: pump {name}");
-            var z = Zdo; if (z == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.DescribeState: returns \"no ZDO\" (line 106) - pump {name}, zdo={(z != null)}"); return "no ZDO"; }
+            var z = Zdo; if (z == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.DescribeState: returns \"no ZDO\" (line 105) - pump {name}, zdo={(z != null)}"); return "no ZDO"; }
             return "user=" + z.GetLong(PumpZdo.User, 0L) + " (" + z.GetString(PumpZdo.UserName, "") + ") owner=" + _nview.IsOwner() +
                    " phase=" + (PumpPhase)z.GetInt(PumpZdo.Phase, 0) + "#" + z.GetInt(PumpZdo.PhaseSeq, 0) +
                    " active=" + z.GetBool(PumpZdo.Active, false) + " pumping=" + z.GetBool(PumpZdo.Pumping, false) + " strokes=" + z.GetInt(PumpZdo.Strokes, 0) +
@@ -119,24 +118,12 @@ namespace DrainTarPit.Pump
         public string GetHoverText()
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.GetHoverText: pump {name}, has user={_hasUser}");
-            string use;
-            const string key = "\n[<color=yellow><b>$KEY_Use</b></color>] ", alt = "\n[<color=yellow><b>Shift + $KEY_Use</b></color>] ";
-            string other = _net.OccupiedByOther(Player.m_localPlayer);
-            if (StandPoint == null) use = _active ? key + Loc.T("dtp_pump") + alt + Loc.T("dtp_stop") : key + Loc.T("dtp_prime");
-            else if (InUse && _user == Player.m_localPlayer) use = key + Loc.T("dtp_pump_hold") + alt + Loc.T("dtp_step_away");
-            else if (_net.Pending) use = "\n...";
-            else if (other != null) use = "\n" + Loc.T("dtp_in_use_by", other);
-            else use = key + Loc.T("dtp_operate");
-            string strokes = "";
-            if (_nview != null && _nview.IsValid()) { int n = _nview.GetZDO().GetInt(PumpZdo.Strokes, 0); if (n > 0) strokes = "\n" + Loc.T("dtp_strokes", n.ToString()); }
-            // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
-            if (_piece != null && (_hoverDesc == null || Time.unscaledTime - _hoverDescAt > 0.25f)) { _hoverDesc = DrainService.Describe(_piece); _hoverDescAt = Time.unscaledTime; }
-            { var returnedAt134 = Localization.instance.Localize(Loc.T("dtp_hand_pump") + use + strokes + (_piece != null ? "\n" + _hoverDesc : "")); if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.GetHoverText: returns {returnedAt134} (line 134)"); return returnedAt134; }
+            { var returnedAt = PumpHover.Text(_active, StandPoint, InUse && _user == Player.m_localPlayer, _net.Pending, _net.OccupiedByOther(Player.m_localPlayer), _nview, _piece, ref _hoverDesc, ref _hoverDescAt); return returnedAt; }
         }
 
         public bool Interact(Humanoid user, bool hold, bool alt)
         {
-            if (hold) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns false (line 139) - inputs (user={user}, hold={hold}, alt={alt})"); return false; }          // continuous pumping reads the button itself (Update), not Interact(hold)
+            if (hold) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns false (line 126) - inputs (user={user}, hold={hold}, alt={alt})"); return false; }          // continuous pumping reads the button itself (Update), not Interact(hold)
             var p = user as Player;
             if (!ModSettings.On) { if (p != null) p.Message(MessageHud.MessageType.Center, Loc.T("dtp_mod_off")); ModLog.Verbose($"Pump: E ignored, [General] Enable Mod is off (mod on={ModSettings.On})"); return false; }   // T-068: inert
             if (StandPoint == null || p == null)       // no stand point in the prefab: old behaviour, no mounting
@@ -145,20 +132,20 @@ namespace DrainTarPit.Pump
                 if (alt) { if (_active) SetActive(false); }
                 else if (!_active) SetActive(true);
                 else if (TryStroke(user)) Stroke();
-                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 148) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
+                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 135) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
             }
             if (!InUse)
             {
-                if (alt || _net.Pending) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 152) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
+                if (alt || _net.Pending) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 139) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
                 var other = _net.OccupiedByOther(p);
-                if (other != null) { Tell(p, Loc.T("dtp_msg_in_use_by", other)); { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 154) - inputs (user={user}, hold={hold}, alt={alt})"); return true; } }
+                if (other != null) { Tell(p, Loc.T("dtp_msg_in_use_by", other)); { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 141) - inputs (user={user}, hold={hold}, alt={alt})"); return true; } }
                 _net.RequestMount(p);
-                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 156) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
+                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 143) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
             }
-            if (p != _user) { Tell(user, Loc.T("dtp_msg_in_use")); { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 158) - inputs (user={user}, hold={hold}, alt={alt})"); return true; } }
-            if (Time.frameCount <= _mountFrame + 1) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 159) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }     // the press that mounted must not also pump
+            if (p != _user) { Tell(user, Loc.T("dtp_msg_in_use")); { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 145) - inputs (user={user}, hold={hold}, alt={alt})"); return true; } }
+            if (Time.frameCount <= _mountFrame + 1) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 146) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }     // the press that mounted must not also pump
             if (alt) RequestExit(); else OnUsePressed();
-            { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 161) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
+            { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.Interact: returns true (line 148) - inputs (user={user}, hold={hold}, alt={alt})"); return true; }
         }
 
         public bool UseItem(Humanoid user, ItemDrop.ItemData item) { return false; }
@@ -189,18 +176,18 @@ namespace DrainTarPit.Pump
         /// Called by the Player.AttachStop patch. false = swallow it (the Exit clip plays first, then we call it again).
         public bool AllowAttachStop()
         {
-            if (_forceStop || !_hasUser || _destroying) { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:192", 2d, $"PumpController.AllowAttachStop: returns true (line 192) - when _forceStop || !_hasUser || _destroying: _forceStop={(_forceStop)}, _hasUser={(_hasUser)}, _destroying={(_destroying)}"); return true; }
-            if (_user == null || _user.IsDead()) { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:193", 2d, $"PumpController.AllowAttachStop: returns true (line 193) - when _user == null || _user.IsDead(): _user={(_user)}"); return true; }                 // death etc.: leave immediately
+            if (_forceStop || !_hasUser || _destroying) { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:179", 2d, $"PumpController.AllowAttachStop: returns true (line 179) - when _forceStop || !_hasUser || _destroying: _forceStop={(_forceStop)}, _hasUser={(_hasUser)}, _destroying={(_destroying)}"); return true; }
+            if (_user == null || _user.IsDead()) { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:180", 2d, $"PumpController.AllowAttachStop: returns true (line 180) - when _user == null || _user.IsDead(): _user={(_user)}"); return true; }                 // death etc.: leave immediately
             if (!PlayerPumpAnimations.Ready) { ModLog.Info($"Pump: stepping off without the Exit clip (attach clip was never detected, clips ready={PlayerPumpAnimations.Ready})"); return true; }
             RequestExit();
-            { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:196", 2d, $"PumpController.AllowAttachStop: returns false (line 196) - phase={_phase}, exit requested={_exitRequested}"); return false; }
+            { if (RuleLog.IsOn()) ModLog.Every("PumpController.AllowAttachStop:183", 2d, $"PumpController.AllowAttachStop: returns false (line 183) - phase={_phase}, exit requested={_exitRequested}"); return false; }
         }
 
         /// Called after the player really left the stand point.
         public void OnDetached()
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.OnDetached", 2d, $"PumpController.OnDetached: has user={_hasUser}, phase={_phase}");
-            if (!_hasUser) { if (RuleLog.IsOn()) ModLog.Every("PumpController.OnDetached:203", 2d, $"PumpController.OnDetached: returns (line 203) - when !_hasUser: _hasUser={(_hasUser)}"); return; }
+            if (!_hasUser) { if (RuleLog.IsOn()) ModLog.Every("PumpController.OnDetached:190", 2d, $"PumpController.OnDetached: returns (line 190) - when !_hasUser: _hasUser={(_hasUser)}"); return; }
             var p = _user;
             _hasUser = false; _user = null; _phase = PumpPhase.None; _phaseStarted = false;
             _exitRequested = false; _wantCycle = false; _cycleStopping = false; _ikWeight = 0f; _holdStart = -1f;
@@ -224,7 +211,7 @@ namespace DrainTarPit.Pump
         /// The mounted player got hurt: step off right away.
         public void OnUserDamaged()
         {
-            if (!_hasUser) { if (RuleLog.IsOn()) ModLog.Every("PumpController.OnUserDamaged:227", 2d, $"PumpController.OnUserDamaged: returns (line 227) - when !_hasUser: _hasUser={(_hasUser)}"); return; }
+            if (!_hasUser) { if (RuleLog.IsOn()) ModLog.Every("PumpController.OnUserDamaged:214", 2d, $"PumpController.OnUserDamaged: returns (line 214) - when !_hasUser: _hasUser={(_hasUser)}"); return; }
             ModLog.Info($"Pump: player was hit - stepping off (phase={_phase})");
             FinishExit();
         }
@@ -249,30 +236,22 @@ namespace DrainTarPit.Pump
         void OnUsePressed()
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: phase={_phase}, exit requested={_exitRequested}");
-            if (_exitRequested || _phase == PumpPhase.Exit || _phase == PumpPhase.Cycle) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 252) - when _exitRequested || _phase == PumpPhase.Exit || _phase == PumpPhase.Cycle: _exitRequested={(_exitRequested)}, _phase={(_phase)}, PumpPhase.Exit={(PumpPhase.Exit)}, PumpPhase.Cycle={(PumpPhase.Cycle)}"); return; }
+            if (_exitRequested || _phase == PumpPhase.Exit || _phase == PumpPhase.Cycle) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 239) - when _exitRequested || _phase == PumpPhase.Exit || _phase == PumpPhase.Cycle: _exitRequested={(_exitRequested)}, _phase={(_phase)}, PumpPhase.Exit={(PumpPhase.Exit)}, PumpPhase.Cycle={(PumpPhase.Cycle)}"); return; }
             if (!PlayerPumpAnimations.Ready)           // clips not detected: still pump, the lever animator alone cannot overlap itself
             {
-                if (Time.time < _noClipStrokeReadyAt) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 255) - when Time.time < _noClipStrokeReadyAt: Time.time={(Time.time)}, _noClipStrokeReadyAt={(_noClipStrokeReadyAt)}"); return; }
+                if (Time.time < _noClipStrokeReadyAt) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 242) - when Time.time < _noClipStrokeReadyAt: Time.time={(Time.time)}, _noClipStrokeReadyAt={(_noClipStrokeReadyAt)}"); return; }
                 if (TryStroke(_user)) { Stroke(); _noClipStrokeReadyAt = Time.time + PumpClips.StrokeLength(); }
-                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 257) - phase={_phase}, exit requested={_exitRequested}"); return; }
+                { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.OnUsePressed: returns (line 244) - phase={_phase}, exit requested={_exitRequested}"); return; }
             }
             if (_phase == PumpPhase.Idle) { if (TryStroke(_user)) SetPhase(PumpPhase.Push); }
             else _queuedUntil = Time.time + 0.6f;      // Enter / Push / Pull still running
-        }
-
-        static bool InputAllowed(Player p)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("PumpController.InputAllowed", 2d, $"PumpController.InputAllowed(p={p})");
-            if (p == null) { if (RuleLog.IsOn()) ModLog.Every("PumpController.InputAllowed:266", 2d, $"PumpController.InputAllowed: returns false (line 266) - inputs (p={p})"); return false; }
-            if (MTakeInput == null) { if (RuleLog.IsOn()) ModLog.Every("PumpController.InputAllowed:267", 2d, $"PumpController.InputAllowed: returns true (line 267) - inputs (p={p})"); return true; }
-            try { return (bool)MTakeInput.Invoke(p, null); } catch (System.Exception ex) { ModLog.Verbose($"PumpController.InputAllowed: returns true (line 268) - {ex.GetType().FullName}: {ex.Message} while asking the player for input permission"); return true; }
         }
 
         // hold E = continuous pumping. Only the local player's button is read.
         void ReadHold()
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.ReadHold", 2d, $"PumpController.ReadHold: hold started at {_holdStart}, wants cycle={_wantCycle}");
-            if (_user != Player.m_localPlayer || !InputAllowed(_user)) { _holdStart = -1f; _wantCycle = false; { if (RuleLog.IsOn()) ModLog.Every("PumpController.ReadHold:275", 2d, $"PumpController.ReadHold: returns (line 275) - when _user != Player.m_localPlayer || !InputAllowed(_user): _user={(_user)}, Player.m_localPlayer={(Player.m_localPlayer)}"); return; } }
+            if (_user != Player.m_localPlayer || !PumpUtil.InputAllowed(_user)) { _holdStart = -1f; _wantCycle = false; { if (RuleLog.IsOn()) ModLog.Every("PumpController.ReadHold:254", 2d, $"PumpController.ReadHold: returns (line 254) - when _user != Player.m_localPlayer || !PumpUtil.InputAllowed(_user): _user={(_user)}, Player.m_localPlayer={(Player.m_localPlayer)}"); return; } }
             bool down = ZInput.GetButton("Use") || ZInput.GetButton("JoyUse");
             if (down && !_exitRequested)
             {
@@ -320,7 +299,7 @@ namespace DrainTarPit.Pump
         void Update()
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.Update", 2d, $"PumpController.Update: has user={_hasUser}, phase={_phase}");
-            if (_hasUser) { UserUpdate(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.Update:323", 2d, $"PumpController.Update: returns (line 323) - when _hasUser: _hasUser={(_hasUser)}"); return; } }
+            if (_hasUser) { UserUpdate(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.Update:302", 2d, $"PumpController.Update: returns (line 302) - when _hasUser: _hasUser={(_hasUser)}"); return; } }
             if (_net.TimedOut()) Tell(Player.m_localPlayer, Loc.T("dtp_msg_no_answer"));
             _observer.Update();
         }
@@ -331,13 +310,13 @@ namespace DrainTarPit.Pump
             {   // left by some other route (teleport, another attach, destroyed, logout)
                 ModLog.Info("Pump: player is no longer attached to the pump (dead=" + (_user != null && _user.IsDead()) + ", attached=" + (_user != null && _user.IsAttached()) + ")");
                 OnDetached();
-                { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:334", 2d, $"PumpController.UserUpdate: returns (line 334) - phase={_phase}"); return; }
+                { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:313", 2d, $"PumpController.UserUpdate: returns (line 313) - phase={_phase}"); return; }
             }
             if (StandPoint != null && Vector3.Distance(_user.transform.position, StandPoint.position) > ModSettings.MaxPumpDistance.Value)
             {   // pushed / pulled away from the pump
                 ModLog.Info($"Pump: player is too far from the stand point - stepping off (phase={_phase})");
                 FinishExit();
-                { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:340", 2d, $"PumpController.UserUpdate: returns (line 340) - phase={_phase}"); return; }
+                { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:319", 2d, $"PumpController.UserUpdate: returns (line 319) - phase={_phase}"); return; }
             }
 
             ReadHold();
@@ -345,7 +324,7 @@ namespace DrainTarPit.Pump
             if (!PlayerPumpAnimations.Ready)
             {
                 PlayerPumpAnimations.TryDetect(_user);
-                if (!PlayerPumpAnimations.Ready) { if (_exitRequested) FinishExit(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:348", 2d, $"PumpController.UserUpdate: returns (line 348) - when _exitRequested: _exitRequested={(_exitRequested)}"); return; } }
+                if (!PlayerPumpAnimations.Ready) { if (_exitRequested) FinishExit(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:327", 2d, $"PumpController.UserUpdate: returns (line 327) - when _exitRequested: _exitRequested={(_exitRequested)}"); return; } }
             }
 
             // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends,
@@ -362,7 +341,7 @@ namespace DrainTarPit.Pump
             {
                 switch (_phase)
                 {
-                    case PumpPhase.Exit: FinishExit(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:365", 2d, $"PumpController.UserUpdate: returns (line 365) - phase={_phase}"); return; }
+                    case PumpPhase.Exit: FinishExit(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.UserUpdate:344", 2d, $"PumpController.UserUpdate: returns (line 344) - phase={_phase}"); return; }
                     case PumpPhase.Push: SetPhase(PumpPhase.Pull); break;            // the lever goes Push -> Pull on its own
                     default: SetPhase(PumpPhase.Idle); break;                        // Enter / Pull / Cycle finished
                 }
@@ -381,11 +360,11 @@ namespace DrainTarPit.Pump
         void LateUpdate()
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.LateUpdate", 2d, $"PumpController.LateUpdate: has user={_hasUser}, ik weight={_ikWeight}");
-            if (InteractPoint == null || !ModSettings.HandIK.Value) { ReleaseIk(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.LateUpdate:384", 2d, $"PumpController.LateUpdate: returns (line 384) - when InteractPoint == null || !ModSettings.HandIK.Value: InteractPoint={(InteractPoint)}, ModSettings.HandIK.Value={(ModSettings.HandIK.Value)}"); return; } }
+            if (InteractPoint == null || !ModSettings.HandIK.Value) { ReleaseIk(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.LateUpdate:363", 2d, $"PumpController.LateUpdate: returns (line 363) - when InteractPoint == null || !ModSettings.HandIK.Value: InteractPoint={(InteractPoint)}, ModSettings.HandIK.Value={(ModSettings.HandIK.Value)}"); return; } }
             Player who; PumpPhase ph;
             if (_hasUser && _user != null) { who = _user; ph = _phase; }
             else if (_observer.Remote != null) { who = _observer.Remote; ph = _observer.RemotePhase; }
-            else { _ikWeight = 0f; ReleaseIk(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.LateUpdate:388", 2d, $"PumpController.LateUpdate: returns (line 388) - ik weight={_ikWeight}"); return; } }
+            else { _ikWeight = 0f; ReleaseIk(); { if (RuleLog.IsOn()) ModLog.Every("PumpController.LateUpdate:367", 2d, $"PumpController.LateUpdate: returns (line 367) - ik weight={_ikWeight}"); return; } }
             float target = (ph == PumpPhase.None || ph == PumpPhase.Exit) ? 0f : 1f;
             _ikWeight = Mathf.MoveTowards(_ikWeight, target, Time.deltaTime / Mathf.Max(0.05f, ModSettings.HandIKBlendSeconds.Value));
             if (_ikWeight > 0.001f)
@@ -400,7 +379,7 @@ namespace DrainTarPit.Pump
         void ReleaseIk()
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.ReleaseIk", 2d, $"PumpController.ReleaseIk: ik player={(_ikPlayer != null)}");
-            if (_ikPlayer == null) { if (RuleLog.IsOn()) ModLog.Every("PumpController.ReleaseIk:403", 2d, $"PumpController.ReleaseIk: returns (line 403) - when _ikPlayer == null: _ikPlayer={(_ikPlayer)}"); return; }
+            if (_ikPlayer == null) { if (RuleLog.IsOn()) ModLog.Every("PumpController.ReleaseIk:382", 2d, $"PumpController.ReleaseIk: returns (line 382) - when _ikPlayer == null: _ikPlayer={(_ikPlayer)}"); return; }
             PumpHandIK.Release(_ikPlayer);
             _ikPlayer = null;
         }
@@ -412,25 +391,8 @@ namespace DrainTarPit.Pump
 
         bool TryStroke(Humanoid user, PumpFx.StrokeTiming soundTiming)
         {
-            if (_piece == null || _nview == null || !_nview.IsValid()) { ModLog.Verbose($"Pump: stroke not validated (piece={(_piece != null)}, view={(_nview != null)})"); return _piece == null || _nview == null || !_nview.IsValid(); }   // nothing to validate (should not happen): goes ahead
-            var player = user as Player;
-            float cost = ModSettings.StaminaPerStroke.Value;
-            if (player != null && cost > 0f && !player.HaveStamina(cost)) { Tell(user, Loc.T("dtp_msg_tired")); ModLog.Verbose($"Pump: stroke refused, not enough stamina (cost={cost})"); return player.HaveStamina(cost); }
-
-            if (!_nview.IsOwner()) _nview.ClaimOwnership();          // the stroke counter + nozzle pour live in the pump's ZDO
-            var r = DrainService.Stroke(_piece, _nview);
-            _lastDry = false;
-            if (!r.Valid) { Tell(user, r.Message); ModLog.Verbose("Pump: stroke refused: " + r.Message); return r.Valid; }
-
-            if (player != null && cost > 0f) player.UseStamina(cost);
-            var zdo = _nview.GetZDO();
-            if (zdo != null) zdo.Set(PumpZdo.Strokes, zdo.GetInt(PumpZdo.Strokes, 0) + 1);
-            _lastDry = r.Dry;
-            PumpFx.Stroke(_fxPoint, soundTiming);
-            if (!r.SlugStarted) TarFlow.Stroke(_piece, false);      // dry stroke: the slug is shown, no pour follows it (a stroke that takes tar started its slug in DrainService.Stroke)
-            if (r.Dry) Tell(user, r.Message);
-            ModLog.Verbose("Pump: stroke counted (" + (r.Dry ? "dry" : "takes liquid") + "), sound " + soundTiming);
-            return r.Valid;
+            if (RuleLog.IsOn()) ModLog.Every("PumpController.TryStroke", 2d, $"PumpController.TryStroke(user={user}, soundTiming={soundTiming})");
+            { var returnedAt395 = PumpStroke.Try(_piece, _nview, _fxPoint, user, soundTiming, ref _lastDry); if (RuleLog.IsOn()) ModLog.Every("PumpController.TryStroke:395", 2d, $"PumpController.TryStroke: returns {returnedAt395} (line 395)"); return returnedAt395; }
         }
 
         internal static void Tell(Humanoid user, string msg)
@@ -438,16 +400,6 @@ namespace DrainTarPit.Pump
             if (RuleLog.IsOn()) ModLog.Every("PumpController.Tell", 2d, $"PumpController.Tell(user={user}, msg={msg})");
             if (user != null && !string.IsNullOrEmpty(msg)) user.Message(MessageHud.MessageType.Center, msg);
         }
-
-        static Transform FindDeep(Transform root, string n)
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.FindDeep(root={root}, n={n})");
-            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) { var returnedAt445 = t; if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.FindDeep: returns {returnedAt445} (line 445)"); return returnedAt445; }
-            { if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.FindDeep: returns null (line 446) - inputs (root={root}, n={n})"); return null; }
-        }
     }
 }
 
-namespace DrainTarPit.Pump
-{
-}
