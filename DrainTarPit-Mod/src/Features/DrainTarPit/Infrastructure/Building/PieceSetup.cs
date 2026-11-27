@@ -1,6 +1,6 @@
-using Jotunn.Managers;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -14,7 +14,7 @@ internal static class PieceSetup
         if (nv == null) nv = prefab.AddComponent<ZNetView>();
         nv.m_persistent = true;
 
-        // Piece component (Jotunn's PieceConfig fills the rest)
+        // Piece component (the name, description and requirements are filled in by PieceRegistrar / KydlCore's KyItems.Contribute)
         if (prefab.GetComponent<Piece>() == null) prefab.AddComponent<Piece>();
         prefab.GetComponent<Piece>().m_canRotate = true;   // scroll yaw + tilt (PieceTilt) need this
         if (prefab.GetComponent<DtpPiece>() == null) prefab.AddComponent<DtpPiece>();   // kind + snap registry
@@ -51,7 +51,8 @@ internal static class PieceSetup
     /// broke the moment it was placed.
     static void AddWear(GameObject prefab)
     {
-        if (prefab.GetComponent<WearNTear>() != null) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.AddWear(prefab={prefab})");
+        if (prefab.GetComponent<WearNTear>() != null) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.AddWear: returns (line 55) - inputs (prefab={prefab})"); return; }
         var w = prefab.AddComponent<WearNTear>();
         w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? 2f : 1f);
         w.m_materialType = WearNTear.MaterialType.Wood;
@@ -69,11 +70,11 @@ internal static class PieceSetup
         var list = new System.Collections.Generic.List<EffectList.EffectData>();
         foreach (var n in names)
         {
-            var p = PrefabManager.Cache.GetPrefab<GameObject>(n);
+            var p = KyPrefabs.Get(n);
             if (p != null) list.Add(new EffectList.EffectData { m_prefab = p });
             else ModLog.Verbose("Vanilla effect prefab '" + n + "' not found - skipped.");
         }
-        return new EffectList { m_effectPrefabs = list.ToArray() };
+        { var returnedAt77 = new EffectList { m_effectPrefabs = list.ToArray() }; if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Fx: returns {returnedAt77} (line 77)"); return returnedAt77; }
     }
 
     /// No renderer / audio on a dedicated server or with -nographics.
@@ -102,7 +103,7 @@ internal static class PieceSetup
                 cap.radius = Mathf.Max(b.extents.x, b.extents.y);
                 cap.height = b.size.z;
             }
-            try { Object.DestroyImmediate(mc, true); } catch { mc.enabled = false; }
+            try { Object.DestroyImmediate(mc, true); } catch (System.Exception ex) { mc.enabled = false; ModLog.Verbose($"PieceSetup: {ex.GetType().FullName}: {ex.Message} while destroying a MeshCollider on {prefab.name} - disabled it instead"); }
             ModLog.Verbose("Replaced MeshCollider on " + prefab.name + " with a " +
                 "primitive collider.");
         }
@@ -115,25 +116,26 @@ internal static class PieceSetup
     // T-200 (user, 2026-11-03): the icons are NOT drawn to scale against each other. Every piece fills its own icon box (the renderer frames the
     // piece by its own size, DistanceMultiplier stays 1), so a short nozzle is as clearly visible as the 2 m hose.
     // Rotation angles: edit the two Quaternion.Euler lines below (pitch, yaw, roll in degrees).
-    static void ApplyIconView(GameObject prefab, RenderManager.RenderRequest req)
+    static void ApplyIconView(GameObject prefab, KyIconRequest req)
     {
         var kind = DtpPiece.KindOf(prefab.name);
-        if (kind == DtpKind.Pump || kind == DtpKind.Other) return;
+        if (kind == DtpKind.Pump || kind == DtpKind.Other) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.ApplyIconView: returns (line 122) - inputs (prefab={prefab}, req={req})"); return; }
         req.Rotation = kind == DtpKind.Elbow ? Quaternion.Euler(45f, 0f, 0f)      // both legs of the bend visible
                                              : Quaternion.Euler(20f, 90f, 0f);     // straight pieces side-on
         req.DistanceMultiplier = 1f;
         ModLog.Verbose("Icon view " + prefab.name + ": fills its own icon box");
     }
 
-    /// Jotunn rejects a piece without m_icon, so an icon must exist BEFORE PieceManager.AddPiece.
+    /// A piece shows a placeholder icon until the real one is rendered (the build menu needs an m_icon from the start).
     public static Sprite Placeholder()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: creating the 64x64 placeholder icon (headless={Headless})");
         var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
         var px = new Color32[64 * 64];
         for (int i = 0; i < px.Length; i++) px[i] = new Color32(70, 55, 40, 255);
         tex.SetPixels32(px);
         tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+        { var returnedAt138 = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f)); if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: returns {returnedAt138} (line 138)"); return returnedAt138; }
     }
 
     /// Renders the real icon. Called a few seconds after a world is entered (textures resident, lighting ready);
@@ -142,9 +144,9 @@ internal static class PieceSetup
     {
         try
         {
-            var req = new RenderManager.RenderRequest(prefab) { Width = 128, Height = 128, UseCache = false };
+            var req = new KyIconRequest(prefab) { Width = 128, Height = 128 };
             ApplyIconView(prefab, req);
-            var sprite = RenderManager.Instance.Render(req);
+            var sprite = KyIcons.Render(req);
             if (sprite == null) ModLog.Warn("Icon render returned null for " + prefab.name);
             return sprite;
         }

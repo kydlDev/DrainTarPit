@@ -11,6 +11,7 @@ using UnityEngine.Networking;
 using UnityEngine.Rendering;
 using static DrainTarPit.Effects.PumpFxSound;
 using static DrainTarPit.Effects.PumpFxStream;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Effects;
 
@@ -59,25 +60,25 @@ internal static class PumpFx
             var pos = at.position;
             if (!ModSettings.ScratchSounds.Value)
             {
-                ModLog.Verbose("Pump sound: single pump_up recording (ScratchSounds off)");
+                ModLog.Verbose($"Pump sound: single pump_up recording (ScratchSounds={ModSettings.ScratchSounds.Value})");
                 RunAfter(timing.StartIn, () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value));
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.Stroke:65", 2d, $"StrokeTiming.Stroke: returns (line 65) - inputs (at={at}, timing={timing})"); return; }
             }
             ModLog.Verbose("Pump sound: stroke " + timing);
             Scratch(pos, ScratchUp, timing.StartIn, timing.Up);
             Scratch(pos, ScratchDown, timing.StartIn + timing.Up, timing.Down);
             float peak = clip != null ? PeakTime(clip) : -1f;
-            if (clip == null) { ModLog.Verbose("Pump sound: pump_up not loaded yet, no hit this stroke"); return; }
+            if (clip == null) { ModLog.Verbose($"Pump sound: pump_up not loaded yet, no hit this stroke (clip={(clip != null)})"); return; }
             if (peak < 0f)
             {   // loudest moment unknown (synthesised fallback / unreadable clip): start it at the bottom
                 RunAfter(timing.BottomAt, () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value));
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.Stroke:75", 2d, $"StrokeTiming.Stroke: returns (line 75) - inputs (at={at}, timing={timing})"); return; }
             }
             float from = Mathf.Max(0f, peak - HitLead);
             var span = Span.Whole; span.StartAt = from;
             RunAfter(Mathf.Max(0f, timing.BottomAt - (peak - from)), () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value, false, span));
         }
-        catch (System.Exception e) { Fail(e); }
+        catch (System.Exception e) { ModLog.Warn($"PumpFx: {e.GetType().FullName}: {e.Message} - effects are switched off"); Fail(e); }
     }
 
     /// One half of the scratching recording, fitted into `seconds`: sped up / slowed down within MinSpeed..MaxSpeed, the rest faded out at the end.
@@ -98,6 +99,7 @@ internal static class PumpFx
     /// Plays right now; PourWhenArrives is the version that waits for the tar to get through the hoses.
     public static void Pour(Vector3 pos, Vector3 dir, float volume, Drain.PumpLiquid liquid = Drain.PumpLiquid.Tar)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"StrokeTiming.Pour(pos={pos}, dir={dir}, volume={volume}, liquid={liquid})");
         PourVisual(pos, dir, volume, liquid);
         PourSound(pos, liquid);
     }
@@ -119,28 +121,29 @@ internal static class PumpFx
 
     static void RunAfter(float seconds, System.Action what)
     {
+        if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.RunAfter", 2d, $"StrokeTiming.RunAfter(seconds={seconds}, what={what})");
         if (seconds <= 0.001f) what(); else TarFlow.Schedule(seconds, what);
     }
 
     static void PourVisual(Vector3 pos, Vector3 dir, float volume, Drain.PumpLiquid liquid, WaterColour? style = null)
     {
-        if (!Enabled) return;
+        if (!Enabled) { if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.PourVisual:130", 2d, $"StrokeTiming.PourVisual: returns (line 130) - inputs (pos={pos}, dir={dir}, volume={volume}, liquid={liquid}, style={style})"); return; }
         try
         {
             float frac = Mathf.Clamp01(volume / Mathf.Max(0.01f, ModSettings.VolumePerStroke.Value));
             float amount = ModSettings.NozzleFlowAmount.Value;
-            if (amount <= 0.001f) { ModLog.Verbose("Pour: NozzleFlowAmount is 0, no stream (and no splash)"); return; }
+            if (amount <= 0.001f) { ModLog.Verbose($"Pour: NozzleFlowAmount is 0, no stream (and no splash), amount={amount}"); return; }
             Stream(pos, dir, frac, amount, liquid, out StreamLanding landing, style);
             if (liquid == Drain.PumpLiquid.Water) WaterSplashAt(landing.Point, landing.FallSeconds, frac);
         }
-        catch (System.Exception e) { Fail(e); }
+        catch (System.Exception e) { ModLog.Warn($"PumpFx: {e.GetType().FullName}: {e.Message} - effects are switched off"); Fail(e); }
     }
 
     // User, 2026-10-20: the recorded water splash when the water out of the nozzle hits something (the pool, the ground, a wall), played where
     // and when the first droplets come down. It replaces the silence of water pours; the synthesised splash stays removed. Tar keeps oil_pumped.
     static void WaterSplashAt(Vector3 land, float fall, float frac)
     {
-        if (!ModSettings.WaterSplashSound.Value) { ModLog.Verbose("Pour: water splash off ([Effects] WaterSplashSound)"); return; }
+        if (!ModSettings.WaterSplashSound.Value) { ModLog.Verbose($"Pour: water splash off ([Effects] WaterSplashSound={ModSettings.WaterSplashSound.Value})"); return; }
         var clip = Clip(WaterSplash);
         if (clip == null) { ModLog.Verbose("Pour: water_splash " + (Loading(WaterSplash) ? "still loading" : "not available") + ", no splash sound"); return; }
         float gain = Mathf.Lerp(0.6f, 1f, frac);                    // a stroke that brought up less water splashes a bit softer
@@ -152,24 +155,25 @@ internal static class PumpFx
 
     static void PourSound(Vector3 pos, Drain.PumpLiquid liquid)
     {
-        if (!Enabled) return;
+        if (!Enabled) { if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.PourSound:158", 2d, $"StrokeTiming.PourSound: returns (line 158) - inputs (pos={pos}, liquid={liquid})"); return; }
         try
         {
             // No sound AT THE NOZZLE for water: its sound is the recorded water_splash where the stream lands (WaterSplashAt, user 2026-10-20).
             // The synthesised splash that used to play here (and as the oil fallback) was removed on purpose - never bring it back.
-            if (liquid == Drain.PumpLiquid.Water) { ModLog.Verbose("Pour: no nozzle sound for water (the splash plays where it lands)"); return; }
-            if (!ModSettings.TarSplashSound.Value) { ModLog.Verbose("Pour: tar pour sound off ([Effects] TarSplashSound)"); return; }
+            if (liquid == Drain.PumpLiquid.Water) { ModLog.Verbose($"Pour: no nozzle sound for water (the splash plays where it lands), liquid={liquid}"); return; }
+            if (!ModSettings.TarSplashSound.Value) { ModLog.Verbose($"Pour: tar pour sound off ([Effects] TarSplashSound={ModSettings.TarSplashSound.Value})"); return; }
             var clip = Clip(OilPumped);            // oil_pumped: the liquid coming out of the outlet pipe
-            if (clip == null) return;              // no recording available: no sound (there is no synthesised fallback)
+            if (clip == null) { if (RuleLog.IsOn()) ModLog.Every("StrokeTiming.PourSound:166", 2d, $"StrokeTiming.PourSound: returns (line 166) - inputs (pos={pos}, liquid={liquid})"); return; }              // no recording available: no sound (there is no synthesised fallback)
             Sound(pos, clip, 1f, 0f, true);
         }
-        catch (System.Exception e) { Fail(e); }
+        catch (System.Exception e) { ModLog.Warn($"PumpFx: {e.GetType().FullName}: {e.Message} - effects are switched off"); Fail(e); }
     }
 
     /// Loads the sounds at startup so the first stroke is not silent (no-op on a dedicated server / effects off).
     public static void Preload()
     {
-        if (!Enabled) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"StrokeTiming.Preload: enabled={Enabled}");
+        if (!Enabled) { if (RuleLog.IsOn()) ModLog.Verbose($"StrokeTiming.Preload: returns (line 176) - when !Enabled: Enabled={(Enabled)}"); return; }
         Clip(PumpUp); Clip(OilPumped); Clip(ScratchUp); Clip(ScratchDown); Clip(WaterSplash);
     }
 

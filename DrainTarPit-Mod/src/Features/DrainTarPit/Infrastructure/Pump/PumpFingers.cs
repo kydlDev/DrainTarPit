@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Pump;
 
@@ -32,6 +34,7 @@ internal static class PumpFingers
     /// Curls the four fingers about the knuckle axis (finger direction f x palm normal n).
     public static void Curl(Animator a, bool isRight, Vector3 f, Vector3 n, float curl)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpFingers.Curl", 2d, $"PumpFingers.Curl(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl})");
         Vector3 axis = Vector3.Cross(f, n).normalized;       // rotating by + about this axis swings the fingertips towards the palm side
         var chains = isRight ? RightFingers : LeftFingers;
         for (int i = 0; i < chains.Length; i++)
@@ -46,8 +49,9 @@ internal static class PumpFingers
     /// curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
     public static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpFingers.Thumb", 2d, $"PumpFingers.Thumb(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl}, spread={spread})");
         var chain = isRight ? RightThumb : LeftThumb;
-        var b0 = a.GetBoneTransform(chain[0]); if (b0 == null) return;
+        var b0 = a.GetBoneTransform(chain[0]); if (b0 == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFingers.Thumb:54", 2d, $"PumpFingers.Thumb: returns (line 54) - inputs (a={a}, isRight={isRight}, f={f}, n={n}, curl={curl}, spread={spread})"); return; }
         var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
         var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
         Vector3 axis = Vector3.Cross(f, n).normalized;
@@ -77,7 +81,8 @@ internal static class PumpFingers
     /// Forgets the thumb decisions of player p (or all of them when p is null).
     public static void Release(Player p)
     {
-        if (ThumbSign.Count == 0) return;
+        if (RuleLog.IsOn()) ModLog.Every("PumpFingers.Release", 2d, $"PumpFingers.Release(p={p})");
+        if (ThumbSign.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("PumpFingers.Release:85", 2d, $"PumpFingers.Release: returns (line 85) - inputs (p={p})"); return; }
         var dead = new List<Transform>();
         foreach (var kv in ThumbSign) if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead.Add(kv.Key);
         foreach (var t in dead) ThumbSign.Remove(t);

@@ -1,4 +1,6 @@
 using UnityEngine;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Pump;
 
@@ -16,19 +18,22 @@ internal sealed class PumpStand
 
     public PumpStand(Transform point, Transform lever)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PumpStand.PumpStand(point={point}, lever={lever})");
         _point = point; _lever = lever;
         if (point != null) { _baseLocal = point.localPosition; _baseKnown = true; }
     }
 
     Vector3 BaseWorld()
     {
-        if (_point == null) return Vector3.zero;
-        return _point.parent != null && _baseKnown ? _point.parent.TransformPoint(_baseLocal) : _point.position;
+        if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld", 2d, $"PumpStand.BaseWorld: point={(_point != null)}, base known={_baseKnown}");
+        if (_point == null) { var returnedAt29 = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:29", 2d, $"PumpStand.BaseWorld: returns {returnedAt29} (line 29)"); return returnedAt29; }
+        { var returnedAt30 = _point.parent != null && _baseKnown ? _point.parent.TransformPoint(_baseLocal) : _point.position; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:30", 2d, $"PumpStand.BaseWorld: returns {returnedAt30} (line 30)"); return returnedAt30; }
     }
 
     /// Turns the stand point towards the lever, forgets the old AutoReach shift and moves it to the configured spot.
     public void Begin()
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpStand.Begin", 2d, $"PumpStand.Begin: point={(_point != null)}, face pump={ModSettings.FacePump.Value}");
         if (ModSettings.FacePump.Value && _lever != null)
         {
             var dir = _lever.position - _point.position; dir.y = 0f;
@@ -51,12 +56,14 @@ internal sealed class PumpStand
 
     public void Restore()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PumpStand.Restore: point={(_point != null)}, base known={_baseKnown}");
         if (_point != null && _baseKnown) _point.localPosition = _baseLocal;
     }
 
     void Apply()
     {
-        if (_point == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("PumpStand.Apply", 2d, $"PumpStand.Apply: point={(_point != null)}, auto raise={_autoRaise}");
+        if (_point == null) { if (RuleLog.IsOn()) ModLog.Every("PumpStand.Apply:66", 2d, $"PumpStand.Apply: returns (line 66) - when _point == null: _point={(_point)}"); return; }
         Vector3 side = Vector3.Cross(Vector3.up, _fwd);       // the player's right while facing the lever
         float up = ModSettings.StandHeight.Value + _autoRaise;
         _point.position = BaseWorld() + Vector3.up * up + _fwd * (ModSettings.StandForward.Value + _autoStep) + side * ModSettings.StandSide.Value;
@@ -67,20 +74,21 @@ internal sealed class PumpStand
     /// is only remembered and applied in the calm Enter / Idle phases, so after a stroke or two nothing moves any more.
     public void AutoReach(float need, PumpPhase phase)
     {
-        if (!ModSettings.AutoReach.Value || _point == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach", 2d, $"PumpStand.AutoReach(need={need}, phase={phase})");
+        if (!ModSettings.AutoReach.Value || _point == null) { if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach:78", 2d, $"PumpStand.AutoReach: returns (line 78) - inputs (need={need}, phase={phase})"); return; }
         if (phase == PumpPhase.Push || phase == PumpPhase.Pull || phase == PumpPhase.Cycle)
         {
             if (need > _pendingNeed) _pendingNeed = need;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach:82", 2d, $"PumpStand.AutoReach: returns (line 82) - inputs (need={need}, phase={phase})"); return; }
         }
-        if (phase == PumpPhase.Exit) return;
+        if (phase == PumpPhase.Exit) { if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach:84", 2d, $"PumpStand.AutoReach: returns (line 84) - inputs (need={need}, phase={phase})"); return; }
         need = Mathf.Max(need, _pendingNeed);
-        if (need <= 0.005f) { _pendingNeed = 0f; return; }
+        if (need <= 0.005f) { _pendingNeed = 0f; { if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach:86", 2d, $"PumpStand.AutoReach: returns (line 86) - inputs (need={need}, phase={phase})"); return; } }
         float d = Mathf.Min(need, 0.5f * Time.deltaTime);              // smooth, at most 0.5 m/s
         float stepRoom = ModSettings.MaxAutoStep.Value - _autoStep, raiseRoom = ModSettings.MaxAutoRaise.Value - _autoRaise;
         if (stepRoom > 0.001f) _autoStep += Mathf.Min(d, stepRoom);
         else if (raiseRoom > 0.001f) _autoRaise += Mathf.Min(d, raiseRoom);
-        else { _pendingNeed = 0f; return; }                            // limits reached: nothing more to do
+        else { _pendingNeed = 0f; { if (RuleLog.IsOn()) ModLog.Every("PumpStand.AutoReach:91", 2d, $"PumpStand.AutoReach: returns (line 91) - inputs (need={need}, phase={phase})"); return; } }                            // limits reached: nothing more to do
         _pendingNeed = Mathf.Max(0f, _pendingNeed - d);
         Apply();
     }

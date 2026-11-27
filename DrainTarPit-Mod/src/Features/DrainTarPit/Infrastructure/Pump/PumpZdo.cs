@@ -1,3 +1,5 @@
+using DrainTarPit.Core;
+using KydlCore.Common;
 namespace DrainTarPit.Pump;
 
 /// The pump's ZDO keys and RPC names: who is mounted, the player-clip phase, the lever animator state, the stroke count and the
@@ -13,7 +15,8 @@ internal static class PumpZdo
 
     public static bool IsAlive(long playerId)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PumpZdo.IsAlive", 2d, $"PumpZdo.IsAlive(playerId={playerId})");
         var pl = Player.GetPlayer(playerId);
-        return pl != null && !pl.IsDead();
+        { var returnedAt20 = pl != null && !pl.IsDead(); if (RuleLog.IsOn()) ModLog.Every("PumpZdo.IsAlive:20", 2d, $"PumpZdo.IsAlive: returns {returnedAt20} (line 20)"); return returnedAt20; }
     }
 }

@@ -3,6 +3,7 @@ using DrainTarPit.Building;
 using DrainTarPit.Effects;
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -34,11 +35,12 @@ internal static class DrainService
 
     static Check Evaluate(DtpPiece pump)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Check.Evaluate", 2d, $"Check.Evaluate(pump={pump})");
         var c = new Check();
         c.Intake = HoseNetwork.Trace(pump, "intake", DtpKind.Strainer);
         c.Outlet = HoseNetwork.Trace(pump, "outlet", DtpKind.Nozzle);
-        if (!c.Intake.Ok) { c.Problem = c.Intake.Reason; return c; }
-        if (!c.Outlet.Ok) { c.Problem = c.Outlet.Reason; return c; }
+        if (!c.Intake.Ok) { c.Problem = c.Intake.Reason; { var returnedAt42 = c; if (RuleLog.IsOn()) ModLog.Every("Check.Evaluate:42", 2d, $"Check.Evaluate: returns {returnedAt42} (line 42)"); return returnedAt42; } }
+        if (!c.Outlet.Ok) { c.Problem = c.Outlet.Reason; { var returnedAt43 = c; if (RuleLog.IsOn()) ModLog.Every("Check.Evaluate:43", 2d, $"Check.Evaluate: returns {returnedAt43} (line 43)"); return returnedAt43; } }
 
         c.Strainer = c.Intake.Terminal;
         c.Tip = c.Strainer.StrainerTip;
@@ -50,31 +52,33 @@ internal static class DrainService
             c.Liquid = Liquids.Detect(c.Tip);
             c.NeedsLock = c.Liquid != PumpLiquid.None;
         }
-        if (c.Liquid == PumpLiquid.None) { c.Problem = Loc.T("dtp_err_not_in_liquid"); return c; }
-        return c.Liquid == PumpLiquid.Water ? CheckWater(c) : CheckTar(c);
+        if (c.Liquid == PumpLiquid.None) { c.Problem = Loc.T("dtp_err_not_in_liquid"); { var returnedAt55 = c; if (RuleLog.IsOn()) ModLog.Every("Check.Evaluate:55", 2d, $"Check.Evaluate: returns {returnedAt55} (line 55)"); return returnedAt55; } }
+        { var returnedAt56 = c.Liquid == PumpLiquid.Water ? CheckWater(c) : CheckTar(c); if (RuleLog.IsOn()) ModLog.Every("Check.Evaluate:56", 2d, $"Check.Evaluate: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     static Check CheckTar(Check c)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Check.CheckTar", 2d, $"Check.CheckTar(c={c})");
         Vector3 at;
         if (!TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth, out c.Surface, out at) || c.Depth < ModSettings.MinTarDepth.Value)
-        { c.Problem = Loc.T("dtp_err_not_in_tar"); return c; }
-        if (c.Tip.y > c.Surface + ModSettings.StrainerReach.Value) { c.Problem = Loc.T("dtp_err_above_tar"); return c; }
+        { c.Problem = Loc.T("dtp_err_not_in_tar"); { var returnedAt64 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckTar:64", 2d, $"Check.CheckTar: returns {returnedAt64} (line 64)"); return returnedAt64; } }
+        if (c.Tip.y > c.Surface + ModSettings.StrainerReach.Value) { c.Problem = Loc.T("dtp_err_above_tar"); { var returnedAt65 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckTar:65", 2d, $"Check.CheckTar: returns {returnedAt65} (line 65)"); return returnedAt65; } }
         c.Center = new Vector3(at.x, c.Tip.y, at.z);        // pull from the deepest tar next to the tip
 
         LiquidVolume np; float nd, ns;
         // only when the tip is really BELOW the tar surface: a nozzle hanging above / beside a pit (the grid is a 2D area, depth is read
         // straight under the tip) is not in the tar
         if (TarPits.TrySample(c.Nozzle, out np, out nd, out ns) && nd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ns + 0.05f)
-        { c.Problem = Loc.T("dtp_err_nozzle_in_tar"); return c; }
-        return c;
+        { c.Problem = Loc.T("dtp_err_nozzle_in_tar"); { var returnedAt72 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckTar:72", 2d, $"Check.CheckTar: returns {returnedAt72} (line 72)"); return returnedAt72; } }
+        { var returnedAt73 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckTar:73", 2d, $"Check.CheckTar: returns {returnedAt73} (line 73)"); return returnedAt73; }
     }
 
     // Water comes from a water pool (a finite LiquidVolume this mod filled: c.Pit is set and the stroke is a normal drain) or, when the tip is not in a pool, from the
     // world's water plane, which cannot be lowered or emptied and only has to be under the tip.
     static Check CheckWater(Check c)
     {
-        if (!ModSettings.AllowWater.Value) { c.Problem = Loc.T("dtp_err_water_off"); return c; }
+        if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater", 2d, $"Check.CheckWater(c={c})");
+        if (!ModSettings.AllowWater.Value) { c.Problem = Loc.T("dtp_err_water_off"); { var returnedAt81 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:81", 2d, $"Check.CheckWater: returns {returnedAt81} (line 81)"); return returnedAt81; } }
         Vector3 at;
         if (TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth, out c.Surface, out at, LiquidType.Water)
             && c.Depth >= ModSettings.MinTarDepth.Value && c.Tip.y <= c.Surface + ModSettings.StrainerReach.Value)
@@ -82,28 +86,29 @@ internal static class DrainService
             c.Center = new Vector3(at.x, c.Tip.y, at.z);        // pull from the deepest water next to the tip
             LiquidVolume wp; float wd, ws;
             if (TarPits.TrySample(c.Nozzle, out wp, out wd, out ws, LiquidType.Water) && wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + 0.05f)
-            { c.Problem = Loc.T("dtp_err_nozzle_in_water"); return c; }
+            { c.Problem = Loc.T("dtp_err_nozzle_in_water"); { var returnedAt89 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:89", 2d, $"Check.CheckWater: returns {returnedAt89} (line 89)"); return returnedAt89; } }
             float gd, gs;
-            if (Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + 0.05f) { c.Problem = Loc.T("dtp_err_nozzle_in_water"); return c; }
-            return c;
+            if (Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + 0.05f) { c.Problem = Loc.T("dtp_err_nozzle_in_water"); { var returnedAt91 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:91", 2d, $"Check.CheckWater: returns {returnedAt91} (line 91)"); return returnedAt91; } }
+            { var returnedAt92 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:92", 2d, $"Check.CheckWater: returns {returnedAt92} (line 92)"); return returnedAt92; }
         }
         c.Pit = null;
 
         float depth, surface;
-        if (!Liquids.WaterDepthAt(c.Tip, out depth, out surface)) { c.Problem = Loc.T("dtp_err_not_in_water"); return c; }
-        if (c.Tip.y > surface + ModSettings.StrainerReach.Value) { c.Problem = Loc.T("dtp_err_above_water"); return c; }
+        if (!Liquids.WaterDepthAt(c.Tip, out depth, out surface)) { c.Problem = Loc.T("dtp_err_not_in_water"); { var returnedAt97 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:97", 2d, $"Check.CheckWater: returns {returnedAt97} (line 97)"); return returnedAt97; } }
+        if (c.Tip.y > surface + ModSettings.StrainerReach.Value) { c.Problem = Loc.T("dtp_err_above_water"); { var returnedAt98 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:98", 2d, $"Check.CheckWater: returns {returnedAt98} (line 98)"); return returnedAt98; } }
         c.Depth = depth; c.Surface = surface;
         c.Center = c.Tip;
 
         float nd, ns;
         if (Liquids.WaterDepthAt(c.Nozzle, out nd, out ns) && c.Nozzle.y <= ns + 0.05f)
-        { c.Problem = Loc.T("dtp_err_nozzle_in_water"); return c; }
-        return c;
+        { c.Problem = Loc.T("dtp_err_nozzle_in_water"); { var returnedAt104 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:104", 2d, $"Check.CheckWater: returns {returnedAt104} (line 104)"); return returnedAt104; } }
+        { var returnedAt105 = c; if (RuleLog.IsOn()) ModLog.Every("Check.CheckWater:105", 2d, $"Check.CheckWater: returns {returnedAt105} (line 105)"); return returnedAt105; }
     }
 
     /// Multi-line status shown in the pump hover text.
     public static string Describe(DtpPiece pump)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Check.Describe(pump={pump})");
         var c = Evaluate(pump);
         var sb = new StringBuilder();
         sb.Append(c.Intake.Ok ? "<color=#9be28b>" + Loc.T("dtp_intake_ok") + "</color>" : "<color=#e8a05a>" + Loc.T("dtp_intake_bad", c.Intake.Reason) + "</color>");
@@ -116,7 +121,7 @@ internal static class DrainService
                 ? "<color=#9be28b>" + Loc.T("dtp_ready_liquid", Liquids.Name(c.Liquid)) + "</color>"
                 : "<color=#e8a05a>" + c.Problem + "</color>");
         }
-        return sb.ToString();
+        { var returnedAt124 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Check.Describe: returns {returnedAt124} (line 124)"); return returnedAt124; }
     }
 
     public static StrokeResult Stroke(DtpPiece pump, ZNetView pumpView)
@@ -124,18 +129,18 @@ internal static class DrainService
         var r = new StrokeResult();
         if (!ModSettings.DrainOn) { r.Message = Loc.T(ModSettings.On ? "dtp_drain_off" : "dtp_mod_off"); ModLog.Verbose("Stroke refused: " + (ModSettings.On ? "[Drain] Enable is off" : "[General] Enable Mod is off")); return r; }   // T-068: inert
         var c = Evaluate(pump);
-        if (c.Problem != null) { r.Message = c.Problem; return r; }
+        if (c.Problem != null) { r.Message = c.Problem; { var returnedAt132 = r; if (RuleLog.IsOn()) ModLog.Every("Check.Stroke:132", 2d, $"Check.Stroke: returns {returnedAt132} (line 132)"); return returnedAt132; } }
         r.Valid = true;
         r.NozzleTip = c.Nozzle;
         r.Liquid = c.Liquid;
 
         if (c.NeedsLock && c.Strainer != null) c.Strainer.LockLiquid(c.Liquid);      // the first real stroke fixes what this pipe system moves
         MarkLiquid(pumpView, c.Liquid);                                              // other clients tint the slug / pour with it
-        if (c.Liquid == PumpLiquid.Water && c.Pit == null) return StrokeWater(pump, pumpView, c, r);     // the sea: no pit to ask
+        if (c.Liquid == PumpLiquid.Water && c.Pit == null) { var returnedAt139 = StrokeWater(pump, pumpView, c, r); if (RuleLog.IsOn()) ModLog.Every("Check.Stroke:139", 2d, $"Check.Stroke: returns {returnedAt139} (line 139)"); return returnedAt139; }     // the sea: no pit to ask
 
         float radius = ModSettings.DrainRadius.Value;
         float avail = TarPitDrain.Available(c.Pit, c.Center, radius);
-        if (avail < 0.01f) { r.Dry = true; r.Message = Loc.T("dtp_err_air"); return r; }
+        if (avail < 0.01f) { r.Dry = true; r.Message = Loc.T("dtp_err_air"); { var returnedAt143 = r; if (RuleLog.IsOn()) ModLog.Every("Check.Stroke:143", 2d, $"Check.Stroke: returns {returnedAt143} (line 143)"); return returnedAt143; } }
 
         r.Volume = Mathf.Min(ModSettings.VolumePerStroke.Value, avail);
         var pumpId = pumpView != null && pumpView.IsValid() ? pumpView.GetZDO().m_uid : ZDOID.None;
@@ -144,24 +149,26 @@ internal static class DrainService
         TarFlow.Stroke(pump, true, c.Liquid);
         r.SlugStarted = true;
         TarPitDrain.RequestDrain(c.Pit, c.Center, radius, r.Volume, c.Nozzle, pumpId);   // the pit owner answers -> TarPitDrain.OnDrained -> Poured
-        return r;
+        { var returnedAt152 = r; if (RuleLog.IsOn()) ModLog.Every("Check.Stroke:152", 2d, $"Check.Stroke: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
 
     // The sea has no pit to ask: the source is the world's water plane and never runs dry, so the stroke pours its full volume at once (the pour itself
     // still waits for the slug to reach the nozzle, see Poured).
     static StrokeResult StrokeWater(DtpPiece pump, ZNetView pumpView, Check c, StrokeResult r)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Check.StrokeWater", 2d, $"Check.StrokeWater(pump={pump}, pumpView={pumpView}, c={c}, r={r})");
         r.Volume = ModSettings.VolumePerStroke.Value;
         TarFlow.Stroke(pump, true, PumpLiquid.Water);
         r.SlugStarted = true;
         Poured(pumpView, c.Nozzle, r.Volume, PumpLiquid.Water);
-        return r;
+        { var returnedAt164 = r; if (RuleLog.IsOn()) ModLog.Every("Check.StrokeWater:164", 2d, $"Check.StrokeWater: returns {returnedAt164} (line 164)"); return returnedAt164; }
     }
 
     /// The pump's ZDO carries what the pump is moving, so every client that sees the pump colours the slug and the pour the same way.
     static void MarkLiquid(ZNetView pumpView, PumpLiquid liquid)
     {
-        if (pumpView == null || !pumpView.IsValid() || !pumpView.IsOwner()) return;
+        if (RuleLog.IsOn()) ModLog.Every("Check.MarkLiquid", 2d, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
+        if (pumpView == null || !pumpView.IsValid() || !pumpView.IsOwner()) { if (RuleLog.IsOn()) ModLog.Every("Check.MarkLiquid:171", 2d, $"Check.MarkLiquid: returns (line 171) - inputs (pumpView={pumpView}, liquid={liquid})"); return; }
         var zdo = pumpView.GetZDO();
         if (zdo != null && zdo.GetInt(Pump.PumpZdo.Liquid, 0) != (int)liquid) zdo.Set(Pump.PumpZdo.Liquid, (int)liquid);
     }
@@ -174,7 +181,7 @@ internal static class DrainService
     /// (PumpObserver.Update). With WaterAndTarPools the liquid is deposited into a real pool where the stream lands (PoolHooks.Deposit).
     public static void Poured(ZNetView pumpView, Vector3 nozzleTip, float volume, PumpLiquid liquid = PumpLiquid.Tar)
     {
-        if (volume <= 0f) return;
+        if (volume <= 0f) { if (RuleLog.IsOn()) ModLog.Every("Check.Poured:184", 2d, $"Check.Poured: returns (line 184) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, volume={volume}, liquid={liquid})"); return; }
         Vector3 dir = Vector3.down;                              // fallback when the nozzle cannot be found
         var piece = pumpView != null && pumpView.IsValid() ? pumpView.GetComponent<DtpPiece>() : null;
         if (piece != null)
@@ -189,8 +196,8 @@ internal static class DrainService
         if (PoolHooks.Deposit != null && (liquid == PumpLiquid.Tar || liquid == PumpLiquid.Water)) deposit = () => PoolHooks.Deposit(at, dir, volume, liquid);
         else ModLog.Verbose("Pour: " + volume.ToString("0.00") + " m3 of " + liquid + " pours out visually only (" + (PoolHooks.Deposit == null ? "WaterAndTarPools not installed" : "nothing to deposit") + ")");
         PumpFx.PourWhenArrives(piece, at, dir, volume, deposit, liquid);
-        if (pumpView == null || !pumpView.IsValid()) return;
-        if (!pumpView.IsOwner()) return;                        // someone else took over the pump meanwhile; they cannot hear this stroke
+        if (pumpView == null || !pumpView.IsValid()) { if (RuleLog.IsOn()) ModLog.Every("Check.Poured:199", 2d, $"Check.Poured: returns (line 199) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, volume={volume}, liquid={liquid})"); return; }
+        if (!pumpView.IsOwner()) { if (RuleLog.IsOn()) ModLog.Every("Check.Poured:200", 2d, $"Check.Poured: returns (line 200) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, volume={volume}, liquid={liquid})"); return; }                        // someone else took over the pump meanwhile; they cannot hear this stroke
         var zdo = pumpView.GetZDO();
         zdo.Set(Pump.PumpZdo.Liquid, (int)liquid);
         zdo.Set(Pump.PumpZdo.Nozzle, at);

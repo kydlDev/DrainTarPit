@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using DrainTarPit.Core;
+using KydlCore.Common;
 
 namespace DrainTarPit.Pump;
 
@@ -14,6 +16,7 @@ internal static class PumpBones
     /// Puts a bone back to the animator's pose when it still holds exactly what we set last frame (the animator did not rewrite it).
     public static void Begin(Transform t)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Saved.Begin", 2d, $"Saved.Begin(t={t})");
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
@@ -27,6 +30,7 @@ internal static class PumpBones
     /// Rotates a bone by a world-space delta on top of the animator's pose.
     public static void ApplyDelta(Transform t, Quaternion worldDelta)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Saved.ApplyDelta", 2d, $"Saved.ApplyDelta(t={t}, worldDelta={worldDelta})");
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
@@ -41,7 +45,8 @@ internal static class PumpBones
     /// Puts every bone we touched back to its original pose (the bones of player p, or all of them when p is null).
     public static void Release(Player p)
     {
-        if (Memo.Count == 0) return;
+        if (RuleLog.IsOn()) ModLog.Every("Saved.Release", 2d, $"Saved.Release(p={p})");
+        if (Memo.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Saved.Release:49", 2d, $"Saved.Release: returns (line 49) - inputs (p={p})"); return; }
         var gone = new List<Transform>();
         foreach (var kv in Memo)
         {

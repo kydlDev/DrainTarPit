@@ -4,6 +4,7 @@ using UnityEngine;
 using static DrainTarPit.Drain.TarPitFlow;
 using static DrainTarPit.Drain.TarPits;
 using static DrainTarPit.Drain.TarPitSettle;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -17,26 +18,30 @@ internal static class TarPitDrain
     /// Tar (m3) one stroke could pull from within radius of world point c (the pull is weighted, see Weight).
     public static float Available(LiquidVolume v, Vector3 c, float radius)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Available", 2d, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
         float sum = 0f;
         ForCells(v, c, radius, (i, depth, w) => sum += depth * w);
-        return sum * v.m_scale * v.m_scale;
+        { var returnedAt24 = sum * v.m_scale * v.m_scale; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Available:24", 2d, $"TarPitDrain.Available: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 
     // Suction strength at a cell: 1 at the strainer, 0.2 at the edge of the radius (t = distance / radius, squared) - the pit
     // gets a funnel around the strainer instead of a flat-bottomed hole.
     static float Weight(float distSqOverRadiusSq)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Weight", 2d, $"TarPitDrain.Weight(distSqOverRadiusSq={distSqOverRadiusSq})");
         float t = Mathf.Clamp01(1f - distSqOverRadiusSq);
-        return 0.2f + 0.8f * t * t;
+        { var returnedAt33 = 0.2f + 0.8f * t * t; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Weight:33", 2d, $"TarPitDrain.Weight: returns {returnedAt33} (line 33)"); return returnedAt33; }
     }
 
     static void ForCells(LiquidVolume v, Vector3 c, float radius, System.Action<int, float, float> f)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.ForCells", 2d, $"TarPitDrain.ForCells(v={v}, c={c}, radius={radius}, f={f})");
         using (Hold(v)) ForCellsLocked(v, c, radius, f);
     }
 
     static void ForCellsLocked(LiquidVolume v, Vector3 c, float radius, System.Action<int, float, float> f)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.ForCellsLocked", 2d, $"TarPitDrain.ForCellsLocked(v={v}, c={c}, radius={radius}, f={f})");
         var d = Depths(v); int stride = v.m_width + 1;
         var g = ToGrid(v, c);
         float r = radius / v.m_scale;
@@ -58,8 +63,9 @@ internal static class TarPitDrain
     /// requesting client - the one standing at the pump - shows exactly what was removed pouring out at the nozzle.
     public static void RequestDrain(LiquidVolume v, Vector3 center, float radius, float volume, Vector3 nozzleTip, ZDOID pumpId)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RequestDrain", 2d, $"TarPitDrain.RequestDrain(v={v}, center={center}, radius={radius}, volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})");
         var nv = Nview(v);
-        if (nv == null || !nv.IsValid()) return;
+        if (nv == null || !nv.IsValid()) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RequestDrain:68", 2d, $"TarPitDrain.RequestDrain: returns (line 68) - inputs (v={v}, center={center}, radius={radius}, volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})"); return; }
         var pkg = new ZPackage();
         pkg.Write(center); pkg.Write(radius); pkg.Write(volume); pkg.Write(nozzleTip); pkg.Write(pumpId);
         nv.InvokeRPC(RpcDrain, pkg);
@@ -91,7 +97,7 @@ internal static class TarPitDrain
         if (!allowed) return;
 
         float removed = DrainLocal(v, center, radius, volume);
-        if (removed <= 0f) return;
+        if (removed <= 0f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.OnDrainRequest:100", 2d, $"TarPitDrain.OnDrainRequest: returns (line 100) - inputs (v={v}, sender={sender}, pkg={pkg})"); return; }
         var reply = new ZPackage();
         reply.Write(removed); reply.Write(nozzle); reply.Write(pumpId);
         Nview(v).InvokeRPC(sender, RpcDrained, reply);
@@ -100,6 +106,7 @@ internal static class TarPitDrain
     // runs on the client that pumped; `v` is this machine's copy of the pit that answered, which says what came out (tar or water)
     internal static void OnDrained(LiquidVolume v, long sender, ZPackage pkg)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.OnDrained", 2d, $"TarPitDrain.OnDrained(v={v}, sender={sender}, pkg={pkg})");
         float removed = pkg.ReadSingle(); var nozzle = pkg.ReadVector3(); var pumpId = pkg.ReadZDOID();
         var go = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(pumpId) : null;
         DrainService.Poured(go != null ? go.GetComponent<ZNetView>() : null, nozzle, removed, LiquidOf(v));
@@ -111,7 +118,7 @@ internal static class TarPitDrain
     public static float DrainLocal(LiquidVolume v, Vector3 center, float radius, float volume)
     {
         var nv = Nview(v);
-        if (nv == null || !nv.IsValid() || !nv.IsOwner()) return 0f;
+        if (nv == null || !nv.IsValid() || !nv.IsOwner()) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.DrainLocal:121", 2d, $"TarPitDrain.DrainLocal: returns 0f (line 121) - inputs (v={v}, center={center}, radius={radius}, volume={volume})"); return 0f; }
         var d = Depths(v);
         float removed = 0f;
         using (Hold(v))
@@ -119,7 +126,7 @@ internal static class TarPitDrain
             float scale2 = v.m_scale * v.m_scale;
             float availableDepthSum = 0f;          // weighted: what a full-strength pull (fraction 1) would take
             ForCells(v, center, radius, (i, depth, w) => availableDepthSum += depth * w);
-            if (availableDepthSum <= 0f) return 0f;
+            if (availableDepthSum <= 0f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.DrainLocal:129", 2d, $"TarPitDrain.DrainLocal: returns 0f (line 129) - inputs (v={v}, center={center}, radius={radius}, volume={volume})"); return 0f; }
 
             // remember the full volume the first time, so a refill knows where to stop
             var zdo = nv.GetZDO();
@@ -149,19 +156,20 @@ internal static class TarPitDrain
 
     internal static void RefillTick(LiquidVolume v, float dt)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick", 2d, $"TarPitDrain.RefillTick(v={v}, dt={dt})");
         float minutes = ModSettings.RefillMinutes.Value;
-        if (minutes <= 0f) return;
+        if (minutes <= 0f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:161", 2d, $"TarPitDrain.RefillTick: returns (line 161) - inputs (v={v}, dt={dt})"); return; }
         var nv = Nview(v);
-        if (nv == null || !nv.IsValid() || !nv.IsOwner()) return;
+        if (nv == null || !nv.IsValid() || !nv.IsOwner()) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:163", 2d, $"TarPitDrain.RefillTick: returns (line 163) - inputs (v={v}, dt={dt})"); return; }
         float t; RefillTimers.TryGetValue(v, out t);
         t += dt;
-        if (t < 2f) { RefillTimers[v] = t; return; }
+        if (t < 2f) { RefillTimers[v] = t; { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:166", 2d, $"TarPitDrain.RefillTick: returns (line 166) - inputs (v={v}, dt={dt})"); return; } }
         RefillTimers[v] = 0f;
 
         var zdo = nv.GetZDO();
-        if (ZdoKeys.Bool(zdo, ZPool, ZPoolOld)) return;      // pools made from pumped tar do not seep back on their own (that would create tar)
+        if (ZdoKeys.Bool(zdo, ZPool, ZPoolOld)) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:170", 2d, $"TarPitDrain.RefillTick: returns (line 170) - inputs (v={v}, dt={dt})"); return; }      // pools made from pumped tar do not seep back on their own (that would create tar)
         float baseline = ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld);
-        if (baseline <= 0f) return;                         // never drained
+        if (baseline <= 0f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:172", 2d, $"TarPitDrain.RefillTick: returns (line 172) - inputs (v={v}, dt={dt})"); return; }                         // never drained
 
         var d = Depths(v);
         using (Hold(v))
@@ -170,13 +178,13 @@ internal static class TarPitDrain
             float depthSum = 0f;
             for (int i = 0; i < d.Count; i++) if (d[i] > 0f) depthSum += d[i];
             float deficit = baseline - depthSum * scale2;
-            if (deficit < 0.01f) return;                    // full again
+            if (deficit < 0.01f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:181", 2d, $"TarPitDrain.RefillTick: returns (line 181) - inputs (v={v}, dt={dt})"); return; }                    // full again
 
             long now = NowMs(), last = ZdoKeys.Long(zdo, VarRefillTime, VarRefillTimeOld);
             zdo.Set(VarRefillTime, now); SyncRevision(v);
-            if (last <= 0L || now <= last) return;
+            if (last <= 0L || now <= last) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:185", 2d, $"TarPitDrain.RefillTick: returns (line 185) - inputs (v={v}, dt={dt})"); return; }
             float add = Mathf.Min(deficit, baseline / (minutes * 60f) * ((now - last) / 1000f));
-            if (add <= 0f) return;
+            if (add <= 0f) { if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.RefillTick:187", 2d, $"TarPitDrain.RefillTick: returns (line 187) - inputs (v={v}, dt={dt})"); return; }
 
             if (depthSum > 0f)
             {

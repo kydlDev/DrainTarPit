@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -16,31 +17,34 @@ internal static class PieceUnlock
     /// Is this one of the six pieces of the mod (prefab name as registered)? Expected outcome: true for a registered piece.
     internal static bool IsOurs(string prefabName)
     {
-        return PieceUnlockRules.IsOurs(PieceRegistrar.Registered, prefabName);
+        if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.IsOurs", 2d, $"PieceUnlock.IsOurs(prefabName={prefabName})");
+        { var returnedAt21 = PieceUnlockRules.IsOurs(PieceRegistrar.Registered, prefabName); if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.IsOurs:21", 2d, $"PieceUnlock.IsOurs: returns {returnedAt21} (line 21)"); return returnedAt21; }
     }
 
     /// May this character see / learn the piece yet? Expected outcome: true once the unlocking item has been discovered.
     internal static bool Open(Player p, string prefabName)
     {
-        return PieceLearning.KnowsMaterial(p, PieceUnlockRules.Needs(PieceUnlockRules.Clean(prefabName)));
+        if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Open", 2d, $"PieceUnlock.Open(p={p}, prefabName={prefabName})");
+        { var returnedAt28 = PieceLearning.KnowsMaterial(p, PieceUnlockRules.Needs(PieceUnlockRules.Clean(prefabName))); if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Open:28", 2d, $"PieceUnlock.Open: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 
     /// Plugin.Update, every 2 s: learns every piece whose unlocking item is known, with the game's popup. Expected outcome: the number of pieces learned now.
     internal static int Tick()
     {
+        if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Tick", 2d, $"PieceUnlock.Tick: time={Time.time:0.0}, next check at {_next:0.0}");
         if (Time.time < _next)
         {
-            return 0;
+            { if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Tick:37", 2d, $"PieceUnlock.Tick: returns 0 (line 37) - next check at {_next:0.0}, time={Time.time:0.0}"); return 0; }
         }
 
         _next = Time.time + 2f;
         Player p = Player.m_localPlayer;
         if (p == null || !ModSettings.On)
         {
-            return 0;
+            { if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Tick:44", 2d, $"PieceUnlock.Tick: returns 0 (line 44) - next check at {_next:0.0}, time={Time.time:0.0}"); return 0; }
         }
 
-        return LearnOpenPieces(p);
+        { var returnedAt47 = LearnOpenPieces(p); if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.Tick:47", 2d, $"PieceUnlock.Tick: returns {returnedAt47} (line 47)"); return returnedAt47; }
     }
 
     /// Learns every registered piece whose unlocking item is known (also used by the in-game test). Expected outcome: the number learned now.
@@ -56,6 +60,6 @@ internal static class PieceUnlock
             }
         }
 
-        return learned;
+        { var returnedAt63 = learned; if (RuleLog.IsOn()) ModLog.Every("PieceUnlock.LearnOpenPieces:63", 2d, $"PieceUnlock.LearnOpenPieces: returns {returnedAt63} (line 63)"); return returnedAt63; }
     }
 }

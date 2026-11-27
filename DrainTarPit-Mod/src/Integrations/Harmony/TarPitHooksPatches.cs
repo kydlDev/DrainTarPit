@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -6,6 +6,7 @@ using static DrainTarPit.Drain.TarPitDrain;
 using static DrainTarPit.Drain.TarPitFlow;
 using static DrainTarPit.Drain.TarPits;
 using static DrainTarPit.Drain.TarPitSettle;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
@@ -16,7 +17,8 @@ internal static partial class TarPitHooks
     {
         static void Postfix(LiquidVolume __instance, Vector3 p, ref float __result)
         {
-            if (!IsLiquid(__instance)) return;
+            if (RuleLog.IsOn()) ModLog.Every("Patch_GetSurface.Postfix", 2d, $"Patch_GetSurface.Postfix(__instance={__instance}, p={p}, __result={__result})");
+            if (!IsLiquid(__instance)) { if (RuleLog.IsOn()) ModLog.Every("Patch_GetSurface.Postfix:21", 2d, $"Patch_GetSurface.Postfix: returns (line 21) - inputs (__instance={__instance}, p={p}, __result={__result})"); return; }
             if (!InGrid(__instance, ToGrid(__instance, p))) __result = -10000f;
         }
     }
@@ -26,7 +28,8 @@ internal static partial class TarPitHooks
     {
         static void Postfix(LiquidVolume __instance)
         {
-            if (!IsLiquid(__instance)) return;
+            if (RuleLog.IsOn()) ModLog.Every("Patch_Awake.Postfix", 2d, $"Patch_Awake.Postfix(__instance={__instance})");
+            if (!IsLiquid(__instance)) { if (RuleLog.IsOn()) ModLog.Every("Patch_Awake.Postfix:32", 2d, $"Patch_Awake.Postfix: returns (line 32) - inputs (__instance={__instance})"); return; }
             if (!All.Contains(__instance)) All.Add(__instance);
             EnsureRegistered(__instance);
         }
@@ -43,7 +46,8 @@ internal static partial class TarPitHooks
     {
         static void Postfix(LiquidVolume __instance)
         {
-            if (!IsLiquid(__instance)) return;
+            if (RuleLog.IsOn()) ModLog.Every("Patch_Update.Postfix", 2d, $"Patch_Update.Postfix(__instance={__instance})");
+            if (!IsLiquid(__instance)) { if (RuleLog.IsOn()) ModLog.Every("Patch_Update.Postfix:50", 2d, $"Patch_Update.Postfix: returns (line 50) - inputs (__instance={__instance})"); return; }
             EnsureRegistered(__instance);
             if (Boosted.Count > 0) UnboostIfDone(__instance, false);
             RefillTick(__instance, Time.deltaTime);

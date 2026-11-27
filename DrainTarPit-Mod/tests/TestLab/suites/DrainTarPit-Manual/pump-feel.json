@@ -17,8 +17,12 @@
                   {
                       "do":  "checkpoint",
                       "message":  "Put the strainer into a tar pit, pump with E. Does the tar level drop, the hands follow the lever and tar pour from the nozzle with sound?"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using DrainTarPit.Pump;
 using DrainTarPit.Visuals;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
+using KydlCore.Features.Items.Contracts;
 using UnityEngine;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -16,10 +15,12 @@ internal static class PieceRegistrar
     /// Prefab names of the pieces added to the Hammer (read by Testing/InGameTests); ExpectedPieces = the Register calls below.
     internal static readonly List<string> Registered = new();
     internal const int ExpectedPieces = 6;
+    static bool _registered;
 
     public static void RegisterAll()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= RegisterAll;
+        if (_registered) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceRegistrar.RegisterAll: returns (line 22) - when _registered: _registered={(_registered)}"); return; }     // WhenVanillaAvailable runs again on every later ObjectDB copy; the contributions stay registered
+        _registered = true;
         try
         {
             // asset names inside the bundle are lowercase paths
@@ -48,12 +49,12 @@ internal static class PieceRegistrar
             if (sprite != null && piece != null) piece.m_icon = sprite;
             yield return null;
         }
-        ModLog.Info("Icons refreshed.");
+        ModLog.Info($"Icons refreshed ({IconPrefabs.Count} piece icon(s)).");
     }
 
-    static RequirementConfig Req(string item, int amount) { return new RequirementConfig(item, amount, 0, true); }
+    static KyResource Req(string item, int amount) { return new KyResource(item, amount); }
 
-    static void Register(string assetPath, string key, bool isPump, RequirementConfig[] reqs)
+    static void Register(string assetPath, string key, bool isPump, KyResource[] reqs)
     {
         try
         {
@@ -66,18 +67,23 @@ internal static class PieceRegistrar
             if (isPump && prefab.GetComponent<PumpController>() == null) prefab.AddComponent<PumpController>();
 
             var piece = prefab.GetComponent<Piece>();
-            if (piece.m_icon == null) piece.m_icon = PieceSetup.Placeholder();   // must exist before AddPiece; real icon rendered later
+            if (piece.m_icon == null) piece.m_icon = PieceSetup.Placeholder();   // real icon rendered later (RefreshIcons)
             IconPrefabs.Add(prefab);
 
-            var cfg = new PieceConfig
+            piece.m_name = Loc.Token(key);
+            piece.m_description = Loc.Token(key + "_desc") + PieceTilt.HelpText();
+            // KydlCore 1.2.0 puts the piece into the Hammer's KY-Items category (T-66: the user's own build menu category), adds the prefab to the game and fills the requirements
+            KyResult added = KyItems.Contribute(new KyContribution
             {
-                Name = Loc.Token(key),
-                Description = Loc.Token(key + "_desc") + PieceTilt.HelpText(),
-                PieceTable = PieceTables.Hammer,
-                Category = KyCategory.For(prefab.name),            // T-66: the user's own build menu category
-                Requirements = reqs,
-            };
-            PieceManager.Instance.AddPiece(new CustomPiece(prefab, true, cfg));
+                Id = "draintarpit:" + key,
+                ModGuid = Plugin.ModGuid,
+                DisplayName = Loc.Token(key),
+                Prefab = prefab,
+                Kind = KyKind.Piece,
+                Recipe = new KyRecipe { Resources = reqs },
+                RegisterInGame = true,
+            });
+            if (!added.Accepted) { ModLog.Warn("KyItems did not accept piece " + prefab.name + ": " + added.Reason); return; }
             Registered.Add(prefab.name);
             ModLog.Info("Registered piece " + prefab.name + " (" + Registered.Count + " of " + ExpectedPieces + ")");
         }

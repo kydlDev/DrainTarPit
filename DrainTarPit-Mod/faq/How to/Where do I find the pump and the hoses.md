@@ -1,0 +1,3 @@
+Where do I find the pump and the hoses?
+
+Open the Hammer's build menu and pick the **KY-Items** category, the shared build menu category of KydlDev mods. The pump needs 10 Wood, 5 Iron, 4 Leather scraps and 5 Resin; the hoses cost Leather scraps and Tar (the strainer and the nozzle also Iron). Collect some tar first: the pipes are only offered once you have collected tar, and the pump once you have iron.

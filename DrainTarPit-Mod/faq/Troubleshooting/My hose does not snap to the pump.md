@@ -1,0 +1,3 @@
+My hose does not snap to the pump or to another hose. What can I do?
+
+Hoses only snap at their snap points, so aim the end of the piece you are placing at the snap point of the pump or of the last hose until the ghost jumps into place. A held piece can be tilted with Alt + scroll (pitch), Alt + Ctrl + scroll (roll) and Backspace to reset. If it still will not connect, raise `SnapTolerance` in the `[Drain]` section a little, and remember that one chain is limited by `MaxChainPieces`.

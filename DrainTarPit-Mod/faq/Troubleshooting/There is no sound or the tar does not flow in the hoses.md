@@ -1,0 +1,3 @@
+Why is there no pump sound, or no tar moving through the hoses?
+
+Check the `[Effects]` settings: `Enable Effects` in `[General]`, `SoundEffects` (all sounds), `EffectsVolume`, `TarSplashSound` and `TarSlugFlow`. The tar is only visible in hoses with the Transparent look (see `[World Hose Visuals]` and `[Build Time Hose Visuals]`), and the pour at the nozzle shows only while somebody is pumping. A dedicated server never plays sounds or draws effects.

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx;
@@ -33,7 +33,7 @@ internal static class Patch_UpdatePlacementGhost
             code[i].operand = replacement;
             patched++;
         }
-        if (patched == 0) ModLog.Error("PieceTilt: could not find the yaw Quaternion.Euler call in Player.UpdatePlacementGhost - vertical rotation disabled (game update?).");
+        if (patched == 0) ModLog.Error($"PieceTilt: could not find the yaw Quaternion.Euler call in Player.UpdatePlacementGhost - vertical rotation disabled (game update?), patched={patched}.");
         else ModLog.Verbose("PieceTilt: patched " + patched + " Euler call(s) in UpdatePlacementGhost.");
         return code;
     }

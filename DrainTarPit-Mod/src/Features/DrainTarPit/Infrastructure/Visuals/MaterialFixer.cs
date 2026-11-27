@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Text;
 using DrainTarPit.Building;
-using Jotunn.Managers;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Visuals;
 
@@ -25,13 +25,13 @@ internal static class MaterialFixer
 
     public static Shader ResolveShader()
     {
-        if (_resolved) return _shader;
+        if (_resolved) { var returnedAt28 = _shader; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.ResolveShader:28", 2d, $"MaterialFixer.ResolveShader: returns {returnedAt28} (line 28)"); return returnedAt28; }
         _resolved = true;
 
         // Dedicated server / -nographics: there is no renderer, nothing to fix.
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
         {
-            ModLog.Info("No graphics device (dedicated server?) - skipping material fix.");
+            ModLog.Info($"No graphics device (dedicated server?) - skipping material fix (device={SystemInfo.graphicsDeviceType}).");
             return null;
         }
 
@@ -43,26 +43,27 @@ internal static class MaterialFixer
             _shader = FindShader("Custom/Piece") ?? FindShader("Standard");
         }
 
-        if (_shader == null) ModLog.Error("No usable replacement shader found; materials will render pink.");
+        if (_shader == null) ModLog.Error($"No usable replacement shader found; materials will render pink (shader={(_shader != null)}).");
         else
         {
             ModLog.Info("Material shader: " + _shader.name);
             LogShaderProperties(_shader);
         }
-        return _shader;
+        { var returnedAt52 = _shader; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.ResolveShader:52", 2d, $"MaterialFixer.ResolveShader: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
 
     static Shader FindShader(string name)
     {
-        if (string.IsNullOrEmpty(name)) return null;
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.FindShader", 2d, $"MaterialFixer.FindShader(name={name})");
+        if (string.IsNullOrEmpty(name)) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.FindShader:58", 2d, $"MaterialFixer.FindShader: returns null (line 58) - inputs (name={name})"); return null; }
         var s = Shader.Find(name);
-        if (s != null) return s;
-        try { return PrefabManager.Cache.GetPrefab<Shader>(name); } catch { return null; }
+        if (s != null) { var returnedAt60 = s; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.FindShader:60", 2d, $"MaterialFixer.FindShader: returns {returnedAt60} (line 60)"); return returnedAt60; }
+        try { var found = KyPrefabs.Asset<Shader>(name); ModLog.Verbose($"MaterialFixer.FindShader: returns {(found != null ? found.name : "none")} (line 61) - looked up '{name}'"); return found; } catch (System.Exception ex) { ModLog.Verbose($"MaterialFixer.FindShader: returns none (line 61) - {ex.GetType().FullName}: {ex.Message} looking up '{name}'"); return null; }
     }
 
     static void LogShaderProperties(Shader s)
     {
-        if (!ModSettings.DebugLog.Value) return;
+        if (!ModSettings.DebugLog.Value) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.LogShaderProperties:66", 2d, $"MaterialFixer.LogShaderProperties: returns (line 66) - inputs (s={s})"); return; }
         var sb = new StringBuilder();
         int n = s.GetPropertyCount();
         for (int i = 0; i < n; i++) sb.Append(s.GetPropertyName(i)).Append(':').Append(s.GetPropertyType(i)).Append("  ");
@@ -71,8 +72,9 @@ internal static class MaterialFixer
 
     public static void Apply(GameObject prefab)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Apply", 2d, $"MaterialFixer.Apply(prefab={prefab})");
         var shader = ResolveShader();
-        if (shader == null) return;
+        if (shader == null) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Apply:77", 2d, $"MaterialFixer.Apply: returns (line 77) - inputs (prefab={prefab})"); return; }
 
         foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
         {
@@ -84,8 +86,8 @@ internal static class MaterialFixer
 
     static void Fix(Material m, Shader shader)
     {
-        if (!Done.Add(m)) return;                     // shared between prefabs: convert once
-        if (m.shader == shader) return;
+        if (!Done.Add(m)) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Fix:89", 2d, $"MaterialFixer.Fix: returns (line 89) - inputs (m={m}, shader={shader})"); return; }                     // shared between prefabs: convert once
+        if (m.shader == shader) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Fix:90", 2d, $"MaterialFixer.Fix: returns (line 90) - inputs (m={m}, shader={shader})"); return; }
 
         // read everything from the HDRP material *before* swapping the shader
         var albedo = GetTex(m, "_BaseColorMap") ?? GetTex(m, "_MainTex");
@@ -148,9 +150,9 @@ internal static class MaterialFixer
     /// Gamma-lifted copy of a colour texture (c' = c^(1/b)); alpha is kept. Falls back to the original on any problem.
     static Texture Brighten(Texture src, float b)
     {
-        if (src == null || b <= 1.001f) return src;
+        if (src == null || b <= 1.001f) { var returnedAt153 = src; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Brighten:153", 2d, $"MaterialFixer.Brighten: returns {returnedAt153} (line 153)"); return returnedAt153; }
         Texture done;
-        if (BrightCache.TryGetValue(src, out done)) return done;
+        if (BrightCache.TryGetValue(src, out done)) { var returnedAt155 = done; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Brighten:155", 2d, $"MaterialFixer.Brighten: returns {returnedAt155} (line 155)"); return returnedAt155; }
         RenderTexture rt = null, prev = RenderTexture.active;
         try
         {
@@ -167,7 +169,7 @@ internal static class MaterialFixer
             t.Apply(true);
             t.name = src.name + "_bright"; t.wrapMode = src.wrapMode; t.filterMode = src.filterMode;
             BrightCache[src] = t;
-            return t;
+            { var returnedAt172 = t; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Brighten:172", 2d, $"MaterialFixer.Brighten: returns {returnedAt172} (line 172)"); return returnedAt172; }
         }
         catch (System.Exception e) { ModLog.Warn("Could not brighten texture " + src.name + ": " + e.Message); BrightCache[src] = src; return src; }
         finally { RenderTexture.active = prev; if (rt != null) RenderTexture.ReleaseTemporary(rt); }
@@ -187,7 +189,7 @@ internal static class MaterialFixer
     internal static bool IsClearCopy(Material m) { return m != null && ClearOrigin.ContainsKey(m); }
 
     /// Called from the config events (any thread): every loaded hose is shown again in the next Tick (main thread).
-    public static void RequestWorldRefresh() { _worldRefreshPending = true; ModLog.Verbose("Hoses: world look refresh queued for the next frame"); }
+    public static void RequestWorldRefresh() { _worldRefreshPending = true; ModLog.Verbose($"Hoses: world look refresh queued for the next frame (pending={_worldRefreshPending})"); }
     static bool _noStandardLogged;
     static readonly Dictionary<string, Material> ClearCache = new();       // original wall material + opacity -> its see-through copy
     static readonly Dictionary<Material, Material> ClearOrigin = new();    // see-through copy -> the original wall material
@@ -201,7 +203,7 @@ internal static class MaterialFixer
     /// Registers a straight hose / elbow prefab and gives it the current look. Call after Apply.
     public static void MakeHosesClear(GameObject prefab)
     {
-        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || !IsHose(prefab.name)) return;
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || !IsHose(prefab.name)) { if (RuleLog.IsOn()) ModLog.Verbose($"MaterialFixer.MakeHosesClear: returns (line 206) - inputs (prefab={prefab})"); return; }
         if (!HosePrefabs.Contains(prefab)) HosePrefabs.Add(prefab);
         foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))      // remember the SOLID wall material before any look is applied
         {
@@ -220,6 +222,7 @@ internal static class MaterialFixer
     /// "DTP_LeatherTarred_clear (Instance)" -> "DTP_LeatherTarred".
     static string BaseName(Material m)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.BaseName", 2d, $"MaterialFixer.BaseName(m={m})");
         string n = m != null ? m.name : "";
         for (bool again = true; again;)
         {
@@ -227,7 +230,7 @@ internal static class MaterialFixer
             if (n.EndsWith(" (Instance)")) { n = n.Substring(0, n.Length - " (Instance)".Length); again = true; }
             if (n.EndsWith("_clear")) { n = n.Substring(0, n.Length - "_clear".Length); again = true; }
         }
-        return n;
+        { var returnedAt233 = n; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.BaseName:233", 2d, $"MaterialFixer.BaseName: returns {returnedAt233} (line 233)"); return returnedAt233; }
     }
 
     static bool LooksClear(Material m) { return m != null && (ClearOrigin.ContainsKey(m) || m.name.Contains("_clear") || m.renderQueue >= 3000); }
@@ -236,9 +239,9 @@ internal static class MaterialFixer
     static Material SolidOf(Material current, string who)
     {
         Material o;
-        if (current == null) return current;
-        if (ClearOrigin.TryGetValue(current, out o) && !LooksClear(o)) return o;
-        if (!LooksClear(current)) { SolidByName[BaseName(current)] = current; return current; }
+        if (current == null) { var returnedAt242 = current; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.SolidOf:242", 2d, $"MaterialFixer.SolidOf: returns {returnedAt242} (line 242)"); return returnedAt242; }
+        if (ClearOrigin.TryGetValue(current, out o) && !LooksClear(o)) { var returnedAt243 = o; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.SolidOf:243", 2d, $"MaterialFixer.SolidOf: returns {returnedAt243} (line 243)"); return returnedAt243; }
+        if (!LooksClear(current)) { SolidByName[BaseName(current)] = current; { var returnedAt244 = current; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.SolidOf:244", 2d, $"MaterialFixer.SolidOf: returns {returnedAt244} (line 244)"); return returnedAt244; } }
         if (SolidByName.TryGetValue(BaseName(current), out o) && o != null)
         {
             ModLog.Verbose("Hoses: " + who + " had a see-through wall material that was not ours (" + current.name + "): its solid one is " + o.name);
@@ -249,7 +252,7 @@ internal static class MaterialFixer
     }
 
     /// Called from the config events (any thread): the refresh itself runs in Tick, on the main thread.
-    public static void RequestRefresh() { _refreshPending = true; ModLog.Verbose("Hoses: build look refresh of the hose prefabs queued for the next frame"); }
+    public static void RequestRefresh() { _refreshPending = true; ModLog.Verbose($"Hoses: build look refresh of the hose prefabs queued for the next frame (pending={_refreshPending})"); }
 
     /// Called every frame from Plugin.Update (one bool check).
     public static void Tick()
@@ -261,7 +264,7 @@ internal static class MaterialFixer
             ModLog.Info("World Hose Style " + ModSettings.EffWorldStyle + (ModSettings.EffWorldStyle == WorldHoseStyleOption.Transparent ? " (opacity " +
                 ModSettings.WorldHoseOpacity.Value.ToString("0.00") + ")" : "") + ": " + shown + " loaded hose(s) shown again");
         }
-        if (!_refreshPending) return;
+        if (!_refreshPending) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Tick:267", 2d, $"MaterialFixer.Tick: returns (line 267) - when !_refreshPending: _refreshPending={(_refreshPending)}"); return; }
         _refreshPending = false;
         RefreshHoses();
     }
@@ -270,7 +273,7 @@ internal static class MaterialFixer
     {
         try
         {
-            if (HosePrefabs.Count == 0) return;                                  // nothing registered yet (dedicated server, or before the pieces exist)
+            if (HosePrefabs.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.RefreshHoses:276", 2d, $"MaterialFixer.RefreshHoses: returns (line 276) - when HosePrefabs.Count == 0: HosePrefabs.Count={(HosePrefabs.Count)}"); return; }                                  // nothing registered yet (dedicated server, or before the pieces exist)
             int changed = 0;
             foreach (var prefab in HosePrefabs) if (prefab != null) changed += ApplyHoseStyle(prefab);
             ModLog.Info("Build Hose Style " + ModSettings.EffBuildStyle + (WantsClear ? " (opacity " + ModSettings.EffBuildOpacity.ToString("0.00") + ")" : "") + " will be used for hoses built from now on (" + changed + " prefab renderer(s) changed); hoses already built keep the look they were built with.");
@@ -281,9 +284,10 @@ internal static class MaterialFixer
     // The wall is the first material called '...leather...', else the first material of the model.
     static int WallSlot(Material[] mats)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.WallSlot", 2d, $"MaterialFixer.WallSlot(mats={mats})");
         for (int i = 0; i < mats.Length; i++)
-            if (mats[i] != null && mats[i].name.ToLowerInvariant().Contains("leather")) return i;
-        return mats.Length > 0 && mats[0] != null ? 0 : -1;
+            if (mats[i] != null && mats[i].name.ToLowerInvariant().Contains("leather")) { var returnedAt289 = i; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.WallSlot:289", 2d, $"MaterialFixer.WallSlot: returns {returnedAt289} (line 289)"); return returnedAt289; }
+        { var returnedAt290 = mats.Length > 0 && mats[0] != null ? 0 : -1; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.WallSlot:290", 2d, $"MaterialFixer.WallSlot: returns {returnedAt290} (line 290)"); return returnedAt290; }
     }
 
     /// Puts the wall material of every renderer under `root` (a hose PREFAB) in line with [Build Time Hose Visuals]: the see-through copy for Transparent, the
@@ -297,7 +301,7 @@ internal static class MaterialFixer
         Shader std = clear ? ResolveClearShader() : null;
         if (clear && std == null)
         {
-            if (!_noStandardLogged) { _noStandardLogged = true; ModLog.Warn("ClearHoses: no transparent-capable shader found (tried Standard, Sprites/Default, Hidden/Internal-Colored) - hoses stay solid."); }
+            if (!_noStandardLogged) { _noStandardLogged = true; ModLog.Warn($"ClearHoses: no transparent-capable shader found (tried Standard, Sprites/Default, Hidden/Internal-Colored) - hoses stay solid (shader={(std != null)})."); }
             clear = false;
         }
         int changed = 0;
@@ -314,7 +318,7 @@ internal static class MaterialFixer
             r.sharedMaterials = mats;
             changed++;
         }
-        return changed;
+        { var returnedAt321 = changed; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.ApplyLook:321", 2d, $"MaterialFixer.ApplyLook: returns {returnedAt321} (line 321)"); return returnedAt321; }
     }
 
     // Valheim's player build strips 'Standard'. Fall back to shaders Unity always ships: Sprites/Default (texture + tint + alpha blend, double-sided,
@@ -322,19 +326,20 @@ internal static class MaterialFixer
     static Shader _clearShader; static bool _clearResolved;
     static Shader ResolveClearShader()
     {
-        if (_clearResolved) return _clearShader;
+        if (_clearResolved) { var returnedAt329 = _clearShader; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.ResolveClearShader:329", 2d, $"MaterialFixer.ResolveClearShader: returns {returnedAt329} (line 329)"); return returnedAt329; }
         _clearResolved = true;
         foreach (var n in new[] { "Standard", "Sprites/Default", "Hidden/Internal-Colored" })
         {
             var s = FindShader(n);
             if (s != null) { _clearShader = s; ModLog.Info("ClearHoses shader: " + s.name); break; }
         }
-        return _clearShader;
+        { var returnedAt336 = _clearShader; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.ResolveClearShader:336", 2d, $"MaterialFixer.ResolveClearShader: returns {returnedAt336} (line 336)"); return returnedAt336; }
     }
 
     // opacity of a translucent material (the colour is shaped by the shader that was picked for it)
     static void SetOpacity(Material c, float a)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.SetOpacity", 2d, $"MaterialFixer.SetOpacity(c={c}, a={a})");
         string sn = c.shader != null ? c.shader.name : "";
         if (sn == "Standard") c.color = new Color(1f, 1f, 1f, a);
         else if (c.HasProperty("_Color")) c.SetColor("_Color", sn == "Sprites/Default" ? new Color(1f, 1f, 1f, a) : new Color(0.55f, 0.5f, 0.4f, a));
@@ -342,10 +347,11 @@ internal static class MaterialFixer
 
     static Material Clear(Material src, Shader std, float opacity)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Clear", 2d, $"MaterialFixer.Clear(src={src}, std={std}, opacity={opacity})");
         Material c;
         opacity = Mathf.Clamp(Mathf.Round(opacity * 100f) / 100f, 0.01f, 1f);   // one material per whole percent
         var key = src.GetInstanceID() + "|" + Mathf.RoundToInt(opacity * 100f);
-        if (ClearCache.TryGetValue(key, out c) && c != null) return c;
+        if (ClearCache.TryGetValue(key, out c) && c != null) { var returnedAt354 = c; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Clear:354", 2d, $"MaterialFixer.Clear: returns {returnedAt354} (line 354)"); return returnedAt354; }
         c = new Material(std) { name = src.name + "_clear" };
         var tex = src.HasProperty("_MainTex") ? src.GetTexture("_MainTex") : null;
         if (tex != null && c.HasProperty("_MainTex")) c.mainTexture = tex;
@@ -372,7 +378,7 @@ internal static class MaterialFixer
         SetOpacity(c, opacity);
         ClearCache[key] = c;
         ClearOrigin[c] = src;
-        return c;
+        { var returnedAt381 = c; if (RuleLog.IsOn()) ModLog.Every("MaterialFixer.Clear:381", 2d, $"MaterialFixer.Clear: returns {returnedAt381} (line 381)"); return returnedAt381; }
     }
 
     static Texture GetTex(Material m, string prop) => m.HasProperty(prop) ? m.GetTexture(prop) : null;

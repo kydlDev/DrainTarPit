@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DrainTarPit.Core;
 
 namespace DrainTarPit.Building;
 
@@ -14,15 +15,17 @@ internal static class PieceUnlockRules
     /// Unity's instance suffix removed. Expected outcome: "DTP_Pump_Manual" for "DTP_Pump_Manual(Clone)".
     internal static string Clean(string name)
     {
-        return name != null && name.EndsWith("(Clone)", StringComparison.Ordinal) ? name.Substring(0, name.Length - 7) : name;
+        if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Clean", 2d, $"PieceUnlockRules.Clean(name={name})");
+        { var returnedAt19 = name != null && name.EndsWith("(Clone)", StringComparison.Ordinal) ? name.Substring(0, name.Length - 7) : name; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Clean:19", 2d, $"PieceUnlockRules.Clean: returns {returnedAt19} (line 19)"); return returnedAt19; }
     }
 
     /// Is this one of the registered pieces (prefab name, with or without "(Clone)")? Expected outcome: true for a registered piece.
     internal static bool IsOurs(IEnumerable<string> registered, string prefabName)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.IsOurs", 2d, $"PieceUnlockRules.IsOurs(registered={registered}, prefabName={prefabName})");
         if (registered == null || prefabName == null)
         {
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.IsOurs:28", 2d, $"PieceUnlockRules.IsOurs: returns false (line 28) - inputs (registered={registered}, prefabName={prefabName})"); return false; }
         }
 
         string clean = Clean(prefabName);
@@ -30,16 +33,17 @@ internal static class PieceUnlockRules
         {
             if (string.Equals(r, clean, StringComparison.Ordinal))
             {
-                return true;
+                { if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.IsOurs:36", 2d, $"PieceUnlockRules.IsOurs: returns true (line 36) - inputs (registered={registered}, prefabName={prefabName})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.IsOurs:40", 2d, $"PieceUnlockRules.IsOurs: returns false (line 40) - inputs (registered={registered}, prefabName={prefabName})"); return false; }
     }
 
     /// The item that unlocks a piece: the pump needs iron ingots, everything else tar. Expected outcome: "Iron" for the pump, else "Tar".
     internal static string Needs(string prefabName)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Needs", 2d, $"PieceUnlockRules.Needs(prefabName={prefabName})");
         // Stryker disable once all : IndexOf and LastIndexOf are both >= 0 exactly when the text occurs (equivalent mutant)
         return prefabName != null && prefabName.IndexOf("pump", StringComparison.OrdinalIgnoreCase) >= 0
             ? PumpMaterial
@@ -50,11 +54,12 @@ internal static class PieceUnlockRules
     /// Expected outcome: the game's own answer for foreign pieces or when the mod is off; for ours exactly "the unlocking item has been collected".
     internal static bool KnownAnswer(bool gameAnswer, bool modOn, bool isOurs, bool unlockItemCollected)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer", 2d, $"PieceUnlockRules.KnownAnswer(gameAnswer={gameAnswer}, modOn={modOn}, isOurs={isOurs}, unlockItemCollected={unlockItemCollected})");
         if (!modOn || !isOurs)
         {
-            return gameAnswer;
+            { var returnedAt60 = gameAnswer; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:60", 2d, $"PieceUnlockRules.KnownAnswer: returns {returnedAt60} (line 60)"); return returnedAt60; }
         }
 
-        return unlockItemCollected;
+        { var returnedAt63 = unlockItemCollected; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:63", 2d, $"PieceUnlockRules.KnownAnswer: returns {returnedAt63} (line 63)"); return returnedAt63; }
     }
 }

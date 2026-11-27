@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Networking;
 using UnityEngine.Rendering;
+using DrainTarPit.Core;
 
 
 namespace DrainTarPit.Effects;
@@ -35,7 +36,7 @@ internal static class PumpFxStream
         try
         {
             n = Physics.RaycastNonAlloc(pos + Vector3.up * 0.1f, Vector3.down, GroundHits, 12f, ~0, QueryTriggerInteraction.Ignore);
-            if (n >= GroundHits.Length) ModLog.VerboseWarn("GroundBelow: " + n + " hits fill the buffer at " + pos.ToString("0.0") + ", lower hits may be missed");
+            if (n >= GroundHits.Length) if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("GroundBelow: " + n + " hits fill the buffer at " + pos.ToString("0.0") + ", lower hits may be missed");
             for (int i = 0; i < n; i++)
             {
                 var h = GroundHits[i];
@@ -45,8 +46,8 @@ internal static class PumpFxStream
                 if (h.distance < best) { best = h.distance; found = true; }
             }
         }
-        catch (System.Exception e) { ModLog.VerboseWarn("GroundBelow: ray failed at " + pos.ToString("0.0") + ": " + e.Message + " (terrain height used)"); found = false; }
-        if (found) return pos.y + 0.1f - best;
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("GroundBelow: ray failed at " + pos.ToString("0.0") + ": " + e.Message + " (terrain height used)"); found = false; }
+        if (found) { var groundY = pos.y + 0.1f - best; ModLog.Verbose($"PumpFxStream.GroundBelow: returns {groundY} (line 50) - ray hit the ground {best} m below {pos.y}"); return groundY; }
         if (ZoneSystem.instance != null)
         {
             float terrain = ZoneSystem.instance.GetGroundHeight(pos);
@@ -71,8 +72,8 @@ internal static class PumpFxStream
             float sea;
             if (Drain.Liquids.WaterDepthAt(p, out depth, out sea) && sea > hit && sea < p.y + 0.5f) { hit = sea; what = "sea / lake surface"; }
         }
-        catch (System.NullReferenceException e) { ModLog.VerboseWarn("HitHeight: a pool was being unloaded (" + e.Message + "), ground used"); hit = groundY; what = "ground"; }
-        catch (System.Exception e) { ModLog.VerboseWarn("HitHeight: liquid lookup failed (" + e.Message + "), ground used"); hit = groundY; what = "ground"; }
+        catch (System.NullReferenceException e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("HitHeight: a pool was being unloaded (" + e.Message + "), ground used"); hit = groundY; what = "ground"; }
+        catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("HitHeight: liquid lookup failed (" + e.Message + "), ground used"); hit = groundY; what = "ground"; }
         ModLog.Verbose("Pour stream: hits the " + what + " at y " + hit.ToString("0.00") + (hit > groundY + 0.01f ? " (" + (hit - groundY).ToString("0.00") + " m above the ground)" : ""));
         return hit;
     }
@@ -88,7 +89,7 @@ internal static class PumpFxStream
         bool water = liquid == Drain.PumpLiquid.Water;
         Color dark = water ? WaterDark : TarDark, light = water ? WaterLight : TarLight, puddle = water ? WaterPuddle : TarPuddle;
         if (water) StyleColours(style ?? PoolHooks.ColourFor(null, null, pos), ref dark, ref light, ref puddle);
-        var mat = Mat(); if (mat == null) { ModLog.Verbose("Pour stream: no particle material, nothing shown"); return; }
+        var mat = Mat(); if (mat == null) { ModLog.Verbose($"Pour stream: no particle material, nothing shown (material={(mat != null)})"); return; }
         if (dir.sqrMagnitude < 0.01f) dir = Vector3.down;
         dir.Normalize();
         const float g = 9.81f;
@@ -150,7 +151,7 @@ internal static class PumpFxStream
         var r2 = go2.GetComponent<ParticleSystemRenderer>(); r2.sharedMaterial = mat; r2.renderMode = ParticleSystemRenderMode.Billboard;
         ps2.Play();
 
-        if (!ModSettings.NozzlePuddle.Value) return;
+        if (!ModSettings.NozzlePuddle.Value) { if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Stream:154", 2d, $"PumpFxStream.Stream: returns (line 154) - inputs (pos={pos}, dir={dir}, frac={frac}, amount={amount}, liquid={liquid}, style={style})"); return; }
         // 3) puddle: a flat disc on the ground that grows quickly, stays a moment and fades out
         var go3 = new GameObject("DTP_puddle");
         go3.transform.position = new Vector3(land.x, groundY + 0.025f, land.z); go3.transform.rotation = Quaternion.LookRotation(Vector3.up);
@@ -186,7 +187,7 @@ internal static class PumpFxStream
     {
         Color body, glow;
         body = style.Body; glow = style.Glow; var from = style.Key;
-        if (from == "Game") { ModLog.Verbose("Pour stream: Game water style, blue droplets"); return; }
+        if (from == "Game") { ModLog.Verbose($"Pour stream: Game water style, blue droplets (style={from})"); return; }
         Color lit = body + glow;                                          // unlit particles: the glow is added to the colour itself
         dark = new Color(lit.r * 0.85f, lit.g * 0.85f, lit.b * 0.85f, WaterDark.a);
         light = Color.Lerp(lit, Color.white, 0.45f); light.a = WaterLight.a;
@@ -197,11 +198,12 @@ internal static class PumpFxStream
     // --- droplets ---------------------------------------------------------------------------------------------------
     internal static Material Mat()
     {
-        if (_mat != null) return _mat;
+        if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat", 2d, $"PumpFxStream.Mat: cached material={(_mat != null)}");
+        if (_mat != null) { var returnedAt202 = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:202", 2d, $"PumpFxStream.Mat: returns {returnedAt202} (line 202)"); return returnedAt202; }
         Shader sh = null;
         foreach (var n in new[] { "Sprites/Default", "UI/Default", "Legacy Shaders/Particles/Alpha Blended", "Particles/Standard Unlit" })
         { sh = Shader.Find(n); if (sh != null) break; }
-        if (sh == null) return null;
+        if (sh == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:206", 2d, $"PumpFxStream.Mat: returns null (line 206) - when sh == null: sh={(sh)}"); return null; }
         var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         for (int y = 0; y < 16; y++)
             for (int x = 0; x < 16; x++)
@@ -211,12 +213,13 @@ internal static class PumpFxStream
             }
         tex.Apply();
         _mat = new Material(sh) { name = "DTP_Droplet", mainTexture = tex };
-        return _mat;
+        { var returnedAt216 = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:216", 2d, $"PumpFxStream.Mat: returns {returnedAt216} (line 216)"); return returnedAt216; }
     }
 
     internal static void Droplets(Vector3 pos, Vector3 up, int count, float power)
     {
-        var mat = Mat(); if (mat == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Droplets", 2d, $"PumpFxStream.Droplets(pos={pos}, up={up}, count={count}, power={power})");
+        var mat = Mat(); if (mat == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Droplets:222", 2d, $"PumpFxStream.Droplets: returns (line 222) - inputs (pos={pos}, up={up}, count={count}, power={power})"); return; }
         var go = new GameObject("DTP_fx");
         go.transform.position = pos;
         go.transform.rotation = Quaternion.LookRotation(up);
