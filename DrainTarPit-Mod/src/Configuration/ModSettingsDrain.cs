@@ -14,7 +14,7 @@ internal static partial class ModSettings
             "Pumping liquid out of pits and pools. Off = a stroke moves nothing (the pump and the hoses can still be built and used).");
         VolumePerStroke = c.Bind("Drain", "VolumePerStroke", 6f,
             new ConfigDescription(
-                "Cubic meters of liquid moved per pump stroke. Use the console command `dtp pits` to see how big the pits are.",
+                "Cubic meters of liquid moved per pump stroke.",
                 new AcceptableValueRange<float>(5f, 30f)));
         DrainRadius = c.Bind("Drain", "DrainRadius", 4f,
             new ConfigDescription(
