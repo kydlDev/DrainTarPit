@@ -42,6 +42,8 @@ internal static partial class ModSettings
     public static ConfigEntry<KeyCode> TiltKey;
     public static ConfigEntry<KeyCode> RollKey;
     public static ConfigEntry<KeyCode> TiltResetKey;
+    /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
+    public static KyPadCombo TiltPad, RollPad, TiltResetPad;
     public static ConfigEntry<float> TiltStep;
 
     // [Effects]
@@ -145,11 +147,14 @@ internal static partial class ModSettings
         BuildingEnable = c.Bind("General", "Enable Building", Old(c, "Building", "Enable"),
             "Tilting and rolling the held piece while building (the keys below). Off = pieces are placed flat, the keys do nothing.");
         TiltKey = c.Bind("Building", "TiltKey", KeyCode.LeftAlt,
-            "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it. Keyboard/mouse only.");
+            "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it (the gamepad has TiltPad).");
         RollKey = c.Bind("Building", "RollKey", KeyCode.LeftControl,
             "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it.");
         TiltResetKey = c.Bind("Building", "TiltResetKey", KeyCode.Backspace,
             "Resets pitch and roll of the held piece to flat.");
+        TiltPad = KyPadCombo.Bind(c, "Building", "TiltPad", "JoyLTrigger+JoyLBumper+JoyButtonX", "Gamepad: hold LT + LB + X while you rotate the held piece to tilt it (pitch) instead of turning it (same as TiltKey).");
+        RollPad = KyPadCombo.Bind(c, "Building", "RollPad", "JoyLTrigger+JoyLBumper+JoyButtonY", "Gamepad: hold LT + LB + Y together with TiltPad to roll the piece instead of pitching it (same as RollKey).");
+        TiltResetPad = KyPadCombo.Bind(c, "Building", "TiltResetPad", "JoyLTrigger+JoyLBumper+JoyButtonB", "Gamepad: hold LT + LB and press B to reset pitch and roll to flat (same as TiltResetKey).");
         TiltStep = c.Bind("Building", "TiltStep", 45f,
             new ConfigDescription("Degrees per scroll step for pitch/roll.", new AcceptableValueRange<float>(5f, 90f)));
 

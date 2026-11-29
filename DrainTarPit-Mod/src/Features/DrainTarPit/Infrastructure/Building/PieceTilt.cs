@@ -20,7 +20,7 @@ namespace DrainTarPit.Building;
 ///    and roll spins it around its own forward (hose) axis.
 ///  - UpdatePlacement postfix: while the tilt modifier is held, the scroll step vanilla applied to yaw is undone
 ///    and applied to pitch (or roll with the extra modifier) instead.
-/// Keyboard/mouse only; gamepad keeps yaw rotation.
+/// Gamepad: the TiltPad / RollPad / TiltResetPad combos do the same as the keys.
 /// </summary>
 internal static class PieceTilt
 {
@@ -58,13 +58,13 @@ internal static class PieceTilt
             return;
         }
 
-        if (input.GetKeyDown(ModSettings.TiltResetKey.Value))
+        if (input.GetKeyDown(ModSettings.TiltResetKey.Value) || ModSettings.TiltResetPad.Down())
         {
             Pitch = 0f; Roll = 0f;
             Show(p);
             { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 65) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
         }
-        if (!input.GetKey(ModSettings.TiltKey.Value)) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 67) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
+        if (!input.GetKey(ModSettings.TiltKey.Value) && !ModSettings.TiltPad.Held()) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 67) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
 
         int now = GetPlaceRotation(p);
         if (now == rotationBefore) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HandleInput: returns (line 70) - inputs (p={p}, takeInput={takeInput}, rotationBefore={rotationBefore})"); return; }
@@ -72,7 +72,7 @@ internal static class PieceTilt
         int dir = now > rotationBefore ? 1 : -1;
         float step = ModSettings.TiltStep.Value;
 
-        if (input.GetKey(ModSettings.RollKey.Value)) Roll = Mathf.Repeat(Roll + dir * step, 360f);
+        if (input.GetKey(ModSettings.RollKey.Value) || ModSettings.RollPad.Held()) Roll = Mathf.Repeat(Roll + dir * step, 360f);
         else Pitch = Mathf.Repeat(Pitch + dir * step, 360f);
         Show(p);
     }

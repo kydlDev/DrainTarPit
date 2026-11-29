@@ -228,6 +228,7 @@
     "visual-icons",
                   "startup-clean",
                   "hub-page",
-                  "feature-toggle"
+                  "feature-toggle",
+                  "pad-combos"
               ]
 }

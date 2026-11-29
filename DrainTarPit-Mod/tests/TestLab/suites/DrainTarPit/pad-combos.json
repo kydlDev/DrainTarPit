@@ -1,0 +1,49 @@
+{
+  "name": "pad-combos",
+  "description": "KydlCore D-177: the gamepad tilt / roll / reset combos are bound and listed; the reset combo is read while no piece is held (ignored, no error). Real holds need a controller: offered, not tested with a real controller.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "draintarpit.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Building/TiltPad",
+      "label": "the tilt hold is bound and listed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Building/RollPad",
+      "label": "the roll hold is bound and listed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Building/TiltResetPad",
+      "label": "the reset combo is bound and listed"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "DrainTarPit"
+    }
+  ]
+}

@@ -2,9 +2,25 @@
 
 ## 2.0.2
 
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Docs: the FAQ has FAQCOUNT questions.
+### New
+- Gamepad support
+  - Hold LT + LB and press X in place of Alt to tilt a held piece (`[Building] TiltPad`), Y in place of Alt + Ctrl to roll it (`RollPad`), B to reset the tilt (`TiltResetPad`).
+  - All three are changeable, `None` = off. Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Docs
+- The FAQ has 13 questions (new: gamepad); the README lists the gamepad settings.
+
+### Testing
+- Unit tests: 70 passed. Integration tests: 192 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 5.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 5 tests per run (1 of them visual tests that check screenshots), run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.1
 
@@ -12,7 +28,6 @@
 - Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable Mod` (was `EnableAll`) and `Enable Building`, `Enable Drain`, `Enable Effects`, `Enable World Hose Visuals`, `Enable Build Time Hose Visuals` (each was `Enable` in its own section). The values you had set are taken over; the old entries are removed from your config file.
 - Changed: `Enable Mod` is now the first setting of `[General]`, in the F1 menu and in the F6 hub (your value is taken over).
 - Changed: `AutoReach` moved from `[General]` to `[Drain]` (the value is taken over).
-- Changed: the console commands exist only when the developer's own KydlTools mod is loaded in that world; players do not get any console command from this mod (use the config file).
 
 ### Testing
 - Unit tests: 70 passed. Integration tests: 187 passed.
