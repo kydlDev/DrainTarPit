@@ -16,6 +16,7 @@ Want the pumped tar to stay, fill your own pools or pump water? Install the add-
 | Hose elbow | 2 Leather scraps, 2 Tar | 90 degree bend |
 
 Chain the hoses with their snap points. Tilt a held piece with **Alt + scroll** (pitch), **Alt + Ctrl + scroll** (roll) and **Backspace** to reset (keys configurable). Pieces only break when hit: no support, rain or fire damage.
+On a gamepad hold LT + LB and press **X** (in place of Alt, pitch), **Y** (in place of Alt + Ctrl, roll) or **B** (reset); `[Building] TiltPad`, `RollPad`, `TiltResetPad`, `None` = off. Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
 
 ## Using the pump
 
