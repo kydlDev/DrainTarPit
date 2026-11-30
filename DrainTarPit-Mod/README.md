@@ -47,7 +47,7 @@ On a gamepad hold LT + LB and press **X** (in place of Alt, pitch), **Y** (in pl
 
 ## Requirements
 
-KydlCore 1.2.0 or newer (the F6 hub, the shared UI and the version check; it replaces Jotunn, which is no longer needed) and BepInEx. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English only.
+KydlCore 1.2.0 or newer (the F6 hub, the shared UI and the version check) and BepInEx. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English only.
 
 ## Known limits
 
