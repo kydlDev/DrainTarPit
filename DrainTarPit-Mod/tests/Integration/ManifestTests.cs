@@ -99,14 +99,14 @@ public class ManifestTests
     }
 
     [Test]
-    public void Manifest_Dependencies_ContainBepInExPackAndJotunn()
+    public void Manifest_Dependencies_ContainBepInExPackAndKydlDevOnly()
     {
         var deps = Dependencies();
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
-            Assert.That(deps.Any(d => d.IndexOf("Jotunn", StringComparison.OrdinalIgnoreCase) >= 0), Is.False, "KydlCore 1.2.0: no KydlDev mod depends on Jotunn");
+            Assert.That(deps.Where(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) < 0 && !d.StartsWith("KydlDev-", StringComparison.OrdinalIgnoreCase)), Is.Empty, "D-181: only BepInEx and KydlDev mods as dependencies");
         }
     }
     [Test]

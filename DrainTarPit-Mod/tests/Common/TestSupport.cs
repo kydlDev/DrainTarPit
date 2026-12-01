@@ -31,7 +31,7 @@ internal static class TestPaths
     /// The TestLab suite folder of this mod.
     public static string SuiteDir { get { return Path.Combine(TestsRoot, "TestLab", "suites", "DrainTarPit"); } }
 
-    /// Game / BepInEx / Jotunn DLLs: the central <workspace>\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed folder).
+    /// Game / BepInEx DLLs: the central <workspace>\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed folder).
     public static string RefDir { get { return Env("KYDL_REF_DIR") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref")); } }
 
     /// The built mod (the copy in assets\ is the real one, MIGRATION_DECISIONS A8). KYDL_MOD_DLL overrides.
@@ -124,7 +124,7 @@ internal static class ModAssembly
     }
 }
 
-/// Makes the test process find game / BepInEx / Jotunn assemblies in the ref folder, and KydlCore.dll in KydlCore's build folder, when something asks for them.
+/// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build folder, when something asks for them.
 [SetUpFixture]
 public sealed class GameAssemblyResolver
 {
