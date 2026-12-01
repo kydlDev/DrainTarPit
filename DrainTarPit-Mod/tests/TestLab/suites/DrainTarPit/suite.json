@@ -1,234 +1,246 @@
 {
-    "name":  "DrainTarPit",
-    "description":  "DrainTarPit: starts clean, its pieces are registered, it is listed in the KY hub with a Settings tab, the feature follows EnableAll and the section switches (KydlCore D-084: every mod ships a suite)",
-    "requireMods":  [
-                        {
-                            "guid":  "com.kydldev.DrainTarPit",
-                            "minVersion":  "2.0.2"
-                        },
-                        {
-                            "guid":  "com.kydldev.KydlCore",
-                            "minVersion":  "1.2.0"
-                        }
-                    ],
-    "configOverrides":  [
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable Mod",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "DebugLog",
-                                "key":  "Enable",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable Building",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Building",
-                                "key":  "TiltKey",
-                                "value":  "LeftAlt"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Building",
-                                "key":  "RollKey",
-                                "value":  "LeftControl"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Building",
-                                "key":  "TiltResetKey",
-                                "value":  "Backspace"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Building",
-                                "key":  "TiltStep",
-                                "value":  "45"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable Effects",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "SoundEffects",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "EffectsVolume",
-                                "value":  "0.6"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "ScratchSounds",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "TarSplashSound",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "TarSlugFlow",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "LiquidFlowSpeed",
-                                "value":  "3.5"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "NozzleFlowAmount",
-                                "value":  "1"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "NozzlePuddle",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "NozzlePressure",
-                                "value":  "4.5"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "NozzleFlowSeconds",
-                                "value":  "0.45"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Effects",
-                                "key":  "PourSoundOffset",
-                                "value":  "0"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable Drain",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "VolumePerStroke",
-                                "value":  "6"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "DrainRadius",
-                                "value":  "4"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "StrainerSearchRadius",
-                                "value":  "1"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "StrainerReach",
-                                "value":  "0.5"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "MinTarDepth",
-                                "value":  "0.1"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "MaxChainPieces",
-                                "value":  "40"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "SnapTolerance",
-                                "value":  "0.3"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "RefillMinutes",
-                                "value":  "60"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Drain",
-                                "key":  "AutoReach",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable World Hose Visuals",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "World Hose Visuals",
-                                "key":  "World Hose Style",
-                                "value":  "Default"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "World Hose Visuals",
-                                "key":  "World Hose Opacity",
-                                "value":  "0.45"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "General",
-                                "key":  "Enable Build Time Hose Visuals",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Build Time Hose Visuals",
-                                "key":  "Build Hose Style",
-                                "value":  "Solid"
-                            },
-                            {
-                                "guid":  "com.kydldev.DrainTarPit",
-                                "section":  "Build Time Hose Visuals",
-                                "key":  "Build Hose Opacity",
-                                "value":  "0.45"
-                            }
-                        ],
-    "resetBetweenTests":  true,
-    "tests":  [
+  "name": "DrainTarPit",
+  "description": "DrainTarPit: starts clean, its pieces are registered, it is listed in the KY hub with a Settings tab, the feature follows EnableAll and the section switches (KydlCore D-084: every mod ships a suite)",
+  "requireMods": [
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "minVersion": "2.0.2"
+    },
+    {
+      "guid": "com.kydldev.KydlCore",
+      "minVersion": "1.2.0"
+    }
+  ],
+  "configOverrides": [
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable Mod",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "DebugLog",
+      "key": "Enable",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable Building",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Building",
+      "key": "TiltKey",
+      "value": "LeftAlt"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Building",
+      "key": "RollKey",
+      "value": "LeftControl"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Building",
+      "key": "TiltResetKey",
+      "value": "Backspace"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Building",
+      "key": "TiltStep",
+      "value": "45"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable Effects",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "SoundEffects",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "EffectsVolume",
+      "value": "0.6"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "ScratchSounds",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "TarSplashSound",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "TarSlugFlow",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "LiquidFlowSpeed",
+      "value": "3.5"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "NozzleFlowAmount",
+      "value": "1"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "NozzlePuddle",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "NozzlePressure",
+      "value": "4.5"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "NozzleFlowSeconds",
+      "value": "0.45"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Effects",
+      "key": "PourSoundOffset",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable Drain",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "VolumePerStroke",
+      "value": "6"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "DrainRadius",
+      "value": "4"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "StrainerSearchRadius",
+      "value": "1"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "StrainerReach",
+      "value": "0.5"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "MinTarDepth",
+      "value": "0.1"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "MaxChainPieces",
+      "value": "40"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "SnapTolerance",
+      "value": "0.3"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "RefillMinutes",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Drain",
+      "key": "AutoReach",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable World Hose Visuals",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "World Hose Visuals",
+      "key": "World Hose Style",
+      "value": "Default"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "World Hose Visuals",
+      "key": "World Hose Opacity",
+      "value": "0.45"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "General",
+      "key": "Enable Build Time Hose Visuals",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Build Time Hose Visuals",
+      "key": "Build Hose Style",
+      "value": "Solid"
+    },
+    {
+      "guid": "com.kydldev.DrainTarPit",
+      "section": "Build Time Hose Visuals",
+      "key": "Build Hose Opacity",
+      "value": "0.45"
+    },
+    {
+      "guid": "server_devcommands",
+      "section": "1. General",
+      "key": "Disable unlock messages",
+      "value": "false"
+    },
+    {
+      "guid": "com.drakemods.testlab",
+      "section": "Rules",
+      "key": "HideUnlockPopups",
+      "value": "false"
+    }
+  ],
+  "resetBetweenTests": true,
+  "tests": [
     "visual-icons",
-                  "startup-clean",
-                  "hub-page",
-                  "feature-toggle",
-                  "pad-combos"
-              ]
+    "startup-clean",
+    "hub-page",
+    "feature-toggle",
+    "pad-combos"
+  ]
 }
