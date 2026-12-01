@@ -55,8 +55,8 @@ public class LocTableTests
         Assert.That(bad, Is.Empty, "UTF-8 text that was decoded as Windows-1252 shows up as sequences like 'A�A�'");
     }
 
-    // Loc.ToJson (the Jotunn LocalizationManager feed) no longer exists: KydlCore 1.2.0 registers the English table itself (Loc.Register),
-    // so the three ToJson_* tests were removed with the Jotunn pass (2.0.2, Agent-36).
+    // Loc.ToJson (the old localization feed) no longer exists: KydlCore 1.2.0 registers the English table itself (Loc.Register),
+    // so the three ToJson_* tests were removed with the KydlCore 1.2.0 pass (2.0.2, Agent-36).
 
     // Loc.T (the lookup with the game's Localization as the first choice and the English table as fallback) is NOT tested here: it calls the
     // game's Localization class, which needs .NET Standard 2.1 types (ReadOnlySpan) that a .NET Framework test host does not have (checked: TypeLoadException).

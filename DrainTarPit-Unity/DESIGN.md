@@ -6,7 +6,7 @@ Unity project: <workspace>\DrainTarPit\DrainTarPit (Unity 6000.0.75f1, HDRP)
 - Prefabs for all six in Assets/Prefabs, all labelled asset bundle `draintarpit`; bundle already built to AssetBundles/draintarpit
 - Pump prefab: `model` child (rot Y 180), Animator + Assets/Animation/DTP_Pump.controller (bool param `pump`), clip DTP_Pump_Cycle.anim, `fx_outlet` child
 - Editor: Assets/Editor/DrainTarPitBundleBuilder.cs (menu DrainTarPit/Build AssetBundle)
-- No BepInEx/Jotunn plugin project exists yet.
+- No BepInEx plugin project exists yet.
 
 ## Snap / interact points (Blender coords, Z-up, metres)
 | Piece | Empty | Local pos |

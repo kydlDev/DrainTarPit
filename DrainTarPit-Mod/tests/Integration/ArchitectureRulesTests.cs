@@ -13,7 +13,7 @@ namespace DrainTarPit.Tests.Integration;
 [TestFixture]
 public class ArchitectureRulesTests
 {
-    static readonly Regex ForbiddenUsing = new Regex(@"^\s*using\s+(UnityEngine|HarmonyLib|BepInEx|Jotunn|KydlCore(?!\.Core\b))\b", RegexOptions.Multiline);
+    static readonly Regex ForbiddenUsing = new Regex(@"^\s*using\s+(UnityEngine|HarmonyLib|BepInEx|KydlCore(?!\.Core\b))\b", RegexOptions.Multiline);
     static readonly Regex ForbiddenType = new Regex(@"\b(GameObject|Component|MonoBehaviour|Transform|Vector3|Quaternion|Character|Humanoid|MonsterAI|BaseAI|ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
     static readonly Regex LineComment = new Regex(@"//.*$", RegexOptions.Multiline);
     static readonly Regex StringLiteral = new Regex(@"""([^""\\]|\\.)*""");
@@ -83,13 +83,24 @@ public class ArchitectureRulesTests
         {
             Assert.That(proj, Does.Not.Contain("KydlUseCore"), "the shared code lives in KydlCore.dll; the old build switch is gone");
             Assert.That(System.Text.RegularExpressions.Regex.IsMatch(plugin, @"\[BepInDependency\(KydlCore\.(Bootstrap\.)?Plugin\.ModGuid"), Is.True, "[BepInDependency(KydlCore...Plugin.ModGuid, version)] missing");
-            // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact versions, no Jotunn anywhere
+            // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact versions
         string sync = File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs"));
-        Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the mod does not use Jotunn's network check; ModSync.cs (KyNetwork) does");
-        Assert.That(plugin, Does.Not.Contain("Jotunn.Main.ModGuid"), "no Jotunn dependency (KydlCore 1.2.0)");
+        Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the network check is ModSync.cs (KyNetwork)");
         Assert.That(sync, Does.Match(@"KyNetwork\.Register\(\w*Plugin\.ModGuid, \w*Plugin\.ModName, \w*Plugin\.ModVersion, KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"), "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
-        Assert.That(proj, Does.Contain("<KydlNoJotunn>true</KydlNoJotunn>"), "built without Jotunn.dll (KydlCore 1.2.0)");
         }
+    }
+
+    /// D-181 (user 2026-12-01): the built DLL references only the game, Unity, BepInEx, Harmony, .NET, KydlCore and other KydlDev mods - no
+    /// third-party modding library. The list is what is ALLOWED: any other reference makes this red and is decided by the user first.
+    [Test] public void BuiltDll_ReferencesOnlyGameUnityBepInExHarmonyKydlDev()
+    {
+        Assume.That(File.Exists(TestPaths.ModDll), "build the mod first: " + TestPaths.ModDll);
+        string[] allowed = { "mscorlib", "netstandard", "System", "UnityEngine", "Unity.", "assembly_", "BepInEx", "0Harmony", "Mono.", "KydlCore", "SoftReferenceableAssets" };
+        string workspace = Path.GetFullPath(Path.Combine(TestPaths.ProjectRoot, ".."));
+        var refs = System.Reflection.Assembly.ReflectionOnlyLoadFrom(TestPaths.ModDll).GetReferencedAssemblies().Select(a => a.Name).ToList();
+        bool KydlDevMod(string name) => Directory.GetDirectories(workspace).Any(d => Directory.GetDirectories(d, "*-Mod").Any(m => File.Exists(Path.Combine(m, "assets", name + ".dll"))));
+        var other = refs.Where(r => !allowed.Any(a => r == a || r.StartsWith(a.EndsWith(".") || a.EndsWith("_") ? a : a + ".")) && !KydlDevMod(r)).ToList();
+        Assert.That(other, Is.Empty, "references outside the allowed list: " + string.Join(", ", other) + " (all: " + string.Join(", ", refs) + ")");
     }
 
     [Test] public void EveryFeature_HasAnAdapterImplementingIFeature()
