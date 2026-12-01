@@ -41,6 +41,148 @@
     },
     {
       "do": "hook",
+      "name": "kc.itemsLook",
+      "args": {
+        "mod": "com.kydldev.DrainTarPit"
+      },
+      "regex": "^entries [1-9][0-9]*, names bad 0, descriptions bad 0, icons bad 0, icons shared 0$",
+      "label": "every item: a real name and description (no [key]) and an icon of its own"
+    },
+    {
+      "do": "hook",
+      "name": "kc.pickupFor",
+      "args": {
+        "mod": "com.kydldev.DrainTarPit"
+      },
+      "regex": "^nocost off, picked up [1-9]",
+      "label": "nocost off; the ingredients, stations and a Hammer are spawned and picked up like a player does"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "kc.unlockPopups",
+      "regex": ".*",
+      "label": "the game's unlock popup state after the pickup (logged)"
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 1 s after the pickup"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 3 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 6 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 9 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 12 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 16 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 20 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 24 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 29 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 34 s"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.popupsIdle",
+        "args": {},
+        "expect": true
+      },
+      "timeout": 120
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "after the last unlock popup has disappeared (queue empty, no popup on screen)"
+    },
+    {
+      "do": "hook",
+      "name": "kc.itemsKnown",
+      "args": {
+        "mod": "com.kydldev.DrainTarPit"
+      },
+      "regex": "^known [0-9]+ of [0-9]+",
+      "label": "which items are learned after the pickup (logged; this mod teaches some with its own unlock rules)"
+    },
+    {
+      "do": "hook",
       "name": "kc.kyItemsFilter",
       "args": {
         "mod": "com.kydldev.DrainTarPit"
