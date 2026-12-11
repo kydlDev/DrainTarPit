@@ -38,7 +38,7 @@ internal static class HoseCheck
                 if (dist < best) { best = dist; piece = d; }
             }
         }
-        if (piece == null) { var returnedAt41 = "hosecheck: no hose at the crosshair or within " + Reach + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"HoseCheck.Run: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        if (piece == null) { var run = "hosecheck: no hose at the crosshair or within " + Reach + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"HoseCheck.Run: returns {run} (line 41)"); return run; }
 
         var sb = new StringBuilder();
         var nv = piece.GetComponent<ZNetView>();

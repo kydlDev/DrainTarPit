@@ -35,7 +35,7 @@ internal static class PieceTilt
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.IsDtpGhost(p={p})");
         var ghost = GhostField.GetValue(p) as GameObject;
-        { var returnedAt38 = ghost != null && ghost.name.StartsWith("DTP_"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.IsDtpGhost: returns {returnedAt38} (line 38)"); return returnedAt38; }
+        { var isDtpGhost = ghost != null && ghost.name.StartsWith("DTP_"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.IsDtpGhost: returns {isDtpGhost} (line 38)"); return isDtpGhost; }
     }
 
     public static int GetPlaceRotation(Player p) { return (int)PlaceRotField.GetValue(p); }
@@ -44,8 +44,8 @@ internal static class PieceTilt
     public static Quaternion Euler(float x, float y, float z)
     {
         if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler", 2d, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
-        if (!GhostIsDtp) { var returnedAt47 = Quaternion.Euler(x, y, z); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:47", 2d, $"PieceTilt.Euler: returns {returnedAt47} (line 47)"); return returnedAt47; }
-        { var returnedAt48 = Quaternion.Euler(x + Pitch, y, z + Roll); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:48", 2d, $"PieceTilt.Euler: returns {returnedAt48} (line 48)"); return returnedAt48; }
+        if (!GhostIsDtp) { var euler = Quaternion.Euler(x, y, z); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:47", 2d, $"PieceTilt.Euler: returns {euler} (line 47)"); return euler; }
+        { var eulerResult = Quaternion.Euler(x + Pitch, y, z + Roll); if (RuleLog.IsOn()) ModLog.Every("PieceTilt.Euler:48", 2d, $"PieceTilt.Euler: returns {eulerResult} (line 48)"); return eulerResult; }
     }
 
     public static void HandleInput(Player p, bool takeInput, int rotationBefore)
@@ -97,6 +97,6 @@ internal static class PieceTilt
     public static string HelpText()
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HelpText: tilt key={ModSettings.TiltKey.Value}");
-        { var returnedAt100 = "\n\n" + Loc.Token("dtp_tilt_help"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HelpText: returns {returnedAt100} (line 100)"); return returnedAt100; }     // key names are filled in when the tokens are registered (Loc.Register)
+        { var helpText = "\n\n" + Loc.Token("dtp_tilt_help"); if (RuleLog.IsOn()) ModLog.Verbose($"PieceTilt.HelpText: returns {helpText} (line 100)"); return helpText; }     // key names are filled in when the tokens are registered (Loc.Register)
     }
 }

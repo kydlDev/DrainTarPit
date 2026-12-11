@@ -75,6 +75,6 @@ internal static class DtpText
         var d = new Dictionary<string, string>(En);
         d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Value.ToString())
             .Replace("{1}", ModSettings.RollKey.Value.ToString()).Replace("{2}", ModSettings.TiltResetKey.Value.ToString());
-        { var returnedAt78 = d; if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: returns {returnedAt78} (line 78)"); return returnedAt78; }
+        { var withKeys = d; if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: returns {withKeys} (line 78)"); return withKeys; }
     }
 }

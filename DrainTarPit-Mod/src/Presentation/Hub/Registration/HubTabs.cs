@@ -21,6 +21,6 @@ internal static class HubTabs
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: tab present before={KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId)}");
         KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
-        { var returnedAt24 = !KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        { var unregisterModPage = !KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 24)"); return unregisterModPage; }
     }
 }

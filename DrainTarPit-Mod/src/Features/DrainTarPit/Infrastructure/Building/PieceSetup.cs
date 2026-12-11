@@ -74,7 +74,7 @@ internal static class PieceSetup
             if (p != null) list.Add(new EffectList.EffectData { m_prefab = p });
             else ModLog.Verbose("Vanilla effect prefab '" + n + "' not found - skipped.");
         }
-        { var returnedAt77 = new EffectList { m_effectPrefabs = list.ToArray() }; if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Fx: returns {returnedAt77} (line 77)"); return returnedAt77; }
+        { var fxResult = new EffectList { m_effectPrefabs = list.ToArray() }; if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Fx: returns {fxResult} (line 77)"); return fxResult; }
     }
 
     /// No renderer / audio on a dedicated server or with -nographics.
@@ -135,7 +135,7 @@ internal static class PieceSetup
         for (int i = 0; i < px.Length; i++) px[i] = new Color32(70, 55, 40, 255);
         tex.SetPixels32(px);
         tex.Apply();
-        { var returnedAt138 = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f)); if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: returns {returnedAt138} (line 138)"); return returnedAt138; }
+        { var create = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f)); if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: returns {create} (line 138)"); return create; }
     }
 
     /// Renders the real icon. Called a few seconds after a world is entered (textures resident, lighting ready);

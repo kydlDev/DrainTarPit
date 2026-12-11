@@ -78,7 +78,7 @@ public class DtpPiece : MonoBehaviour
     /// Opacity). Reads the stamp only, never writes it. Expected outcome: the look that was asked for was resolved (false = nothing to show yet).
     internal bool ShowHoseLook()
     {
-        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow) { var returnedAt81 = Kind == DtpKind.Hose || Kind == DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowHoseLook:81", 2d, $"DtpPiece.ShowHoseLook: returns {returnedAt81} (line 81)"); return returnedAt81; }
+        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow) { var showHoseLook = Kind == DtpKind.Hose || Kind == DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowHoseLook:81", 2d, $"DtpPiece.ShowHoseLook: returns {showHoseLook} (line 81)"); return showHoseLook; }
         var nv = GetComponent<ZNetView>();
         var z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
         int stamped = z != null ? z.GetInt(ZHoseStyle, -1) : -1;
@@ -106,7 +106,7 @@ public class DtpPiece : MonoBehaviour
             try { if (p.ShowHoseLook()) n++; }
             catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("ShowHoseLook " + p.name + ": " + e.Message); }
         }
-        { var returnedAt109 = n; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowAllHoseLooks:109", 2d, $"DtpPiece.ShowAllHoseLooks: returns {returnedAt109} (line 109)"); return returnedAt109; }
+        { var showAllHoseLooks = n; if (RuleLog.IsOn()) ModLog.Every("DtpPiece.ShowAllHoseLooks:109", 2d, $"DtpPiece.ShowAllHoseLooks: returns {showAllHoseLooks} (line 109)"); return showAllHoseLooks; }
     }
 
     /// The liquid this strainer is locked to (strainers only). None = not locked yet: it was built on dry ground / before the water update.
@@ -155,12 +155,12 @@ public class DtpPiece : MonoBehaviour
     public static DtpKind KindOf(string n)
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf(n={n})");
-        if (n.Contains("Pump")) { var returnedAt158 = DtpKind.Pump; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt158} (line 158)"); return returnedAt158; }
-        if (n.Contains("IntakeStrainer")) { var returnedAt159 = DtpKind.Strainer; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt159} (line 159)"); return returnedAt159; }
-        if (n.Contains("OutletNozzle")) { var returnedAt160 = DtpKind.Nozzle; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt160} (line 160)"); return returnedAt160; }
-        if (n.Contains("Elbow")) { var returnedAt161 = DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt161} (line 161)"); return returnedAt161; }
-        if (n.Contains("Hose")) { var returnedAt162 = DtpKind.Hose; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt162} (line 162)"); return returnedAt162; }
-        { var returnedAt163 = DtpKind.Other; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {returnedAt163} (line 163)"); return returnedAt163; }
+        if (n.Contains("Pump")) { var kindOf = DtpKind.Pump; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf} (line 158)"); return kindOf; }
+        if (n.Contains("IntakeStrainer")) { var kindOfResult = DtpKind.Strainer; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfResult} (line 159)"); return kindOfResult; }
+        if (n.Contains("OutletNozzle")) { var kindOfValue = DtpKind.Nozzle; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfValue} (line 160)"); return kindOfValue; }
+        if (n.Contains("Elbow")) { var kindOf2 = DtpKind.Elbow; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf2} (line 161)"); return kindOf2; }
+        if (n.Contains("Hose")) { var kindOf3 = DtpKind.Hose; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf3} (line 162)"); return kindOf3; }
+        { var kindOf4 = DtpKind.Other; if (RuleLog.IsOn()) ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf4} (line 163)"); return kindOf4; }
     }
 
     /// World position of the end of the strainer that has to be under the tar.

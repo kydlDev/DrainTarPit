@@ -16,7 +16,7 @@ internal static class PieceUnlockRules
     internal static string Clean(string name)
     {
         if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Clean", 2d, $"PieceUnlockRules.Clean(name={name})");
-        { var returnedAt19 = name != null && name.EndsWith("(Clone)", StringComparison.Ordinal) ? name.Substring(0, name.Length - 7) : name; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Clean:19", 2d, $"PieceUnlockRules.Clean: returns {returnedAt19} (line 19)"); return returnedAt19; }
+        { var cleanResult = name != null && name.EndsWith("(Clone)", StringComparison.Ordinal) ? name.Substring(0, name.Length - 7) : name; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.Clean:19", 2d, $"PieceUnlockRules.Clean: returns {cleanResult} (line 19)"); return cleanResult; }
     }
 
     /// Is this one of the registered pieces (prefab name, with or without "(Clone)")? Expected outcome: true for a registered piece.
@@ -57,9 +57,9 @@ internal static class PieceUnlockRules
         if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer", 2d, $"PieceUnlockRules.KnownAnswer(gameAnswer={gameAnswer}, modOn={modOn}, isOurs={isOurs}, unlockItemCollected={unlockItemCollected})");
         if (!modOn || !isOurs)
         {
-            { var returnedAt60 = gameAnswer; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:60", 2d, $"PieceUnlockRules.KnownAnswer: returns {returnedAt60} (line 60)"); return returnedAt60; }
+            { var knownAnswer = gameAnswer; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:60", 2d, $"PieceUnlockRules.KnownAnswer: returns {knownAnswer} (line 60)"); return knownAnswer; }
         }
 
-        { var returnedAt63 = unlockItemCollected; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:63", 2d, $"PieceUnlockRules.KnownAnswer: returns {returnedAt63} (line 63)"); return returnedAt63; }
+        { var knownAnswerResult = unlockItemCollected; if (RuleLog.IsOn()) RuleLog.Every("PieceUnlockRules.KnownAnswer:63", 2d, $"PieceUnlockRules.KnownAnswer: returns {knownAnswerResult} (line 63)"); return knownAnswerResult; }
     }
 }

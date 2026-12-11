@@ -45,6 +45,6 @@ internal sealed class PumpLever
         if (_anim == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: returns \"no Animator\" (line 45) - animator={(_anim != null)}"); return "no Animator"; }
         var s = _anim.runtimeAnimatorController == null ? "no controller" : _anim.runtimeAnimatorController.name;
         foreach (var p in _anim.parameters) s += " [" + p.name + ":" + p.type + "]";
-        { var returnedAt48 = s; if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: returns {returnedAt48} (line 48)"); return returnedAt48; }
+        { var describe = s; if (RuleLog.IsOn()) ModLog.Verbose($"PumpLever.Describe: returns {describe} (line 48)"); return describe; }
     }
 }

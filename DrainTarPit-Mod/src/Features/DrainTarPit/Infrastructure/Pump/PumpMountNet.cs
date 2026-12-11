@@ -46,7 +46,7 @@ internal sealed class PumpMountNet
         var z = Zdo; if (z == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpMountNet.OccupiedByOther: returns null (line 46) - inputs (me={me})"); return null; }
         long id = z.GetLong(PumpZdo.User, 0L);
         if (id == 0L || (me != null && id == me.GetPlayerID()) || !PumpZdo.IsAlive(id)) { if (RuleLog.IsOn()) ModLog.Verbose($"PumpMountNet.OccupiedByOther: returns null (line 48) - inputs (me={me})"); return null; }
-        { var returnedAt49 = z.GetString(PumpZdo.UserName, "someone"); if (RuleLog.IsOn()) ModLog.Verbose($"PumpMountNet.OccupiedByOther: returns {returnedAt49} (line 49)"); return returnedAt49; }
+        { var result = z.GetString(PumpZdo.UserName, "someone"); if (RuleLog.IsOn()) ModLog.Verbose($"PumpMountNet.OccupiedByOther: returns {result} (line 49)"); return result; }
     }
 
     // Runs on the pump's owner: grants the pump to one player at a time.

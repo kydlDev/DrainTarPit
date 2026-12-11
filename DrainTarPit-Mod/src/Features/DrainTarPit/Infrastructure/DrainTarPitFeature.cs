@@ -25,7 +25,7 @@ internal sealed class DrainTarPitFeature : IFeature
         bool any = (ModSettings.BuildingEnable != null && ModSettings.BuildingEnable.Value)
             || (ModSettings.DrainEnable != null && ModSettings.DrainEnable.Value)
             || (ModSettings.EffectsEnable != null && ModSettings.EffectsEnable.Value);
-        { var returnedAt28 = Functions.IsOn(all, any); if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.IsEnabled: returns {returnedAt28} (line 28)"); return returnedAt28; }
+        { var isEnabled = Functions.IsOn(all, any); if (RuleLog.IsOn()) ModLog.Verbose($"DrainTarPitFeature.IsEnabled: returns {isEnabled} (line 28)"); return isEnabled; }
     }
 
     public bool Start()

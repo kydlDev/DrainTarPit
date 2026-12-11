@@ -21,7 +21,7 @@ internal static class TarPitDrain
         if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Available", 2d, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
         float sum = 0f;
         ForCells(v, c, radius, (i, depth, w) => sum += depth * w);
-        { var returnedAt24 = sum * v.m_scale * v.m_scale; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Available:24", 2d, $"TarPitDrain.Available: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        { var available = sum * v.m_scale * v.m_scale; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Available:24", 2d, $"TarPitDrain.Available: returns {available} (line 24)"); return available; }
     }
 
     // Suction strength at a cell: 1 at the strainer, 0.2 at the edge of the radius (t = distance / radius, squared) - the pit
@@ -30,7 +30,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Weight", 2d, $"TarPitDrain.Weight(distSqOverRadiusSq={distSqOverRadiusSq})");
         float t = Mathf.Clamp01(1f - distSqOverRadiusSq);
-        { var returnedAt33 = 0.2f + 0.8f * t * t; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Weight:33", 2d, $"TarPitDrain.Weight: returns {returnedAt33} (line 33)"); return returnedAt33; }
+        { var weightResult = 0.2f + 0.8f * t * t; if (RuleLog.IsOn()) ModLog.Every("TarPitDrain.Weight:33", 2d, $"TarPitDrain.Weight: returns {weightResult} (line 33)"); return weightResult; }
     }
 
     static void ForCells(LiquidVolume v, Vector3 c, float radius, System.Action<int, float, float> f)

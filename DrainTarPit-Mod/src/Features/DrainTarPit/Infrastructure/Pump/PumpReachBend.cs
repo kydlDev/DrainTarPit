@@ -28,7 +28,7 @@ internal static class PumpReachBend
     {
         if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach", 2d, $"HipRefState.OutOfReach(A={A}, B={B}, C={C}, grip={grip})");
         float l1 = (B.position - A.position).magnitude, l2 = (C.position - B.position).magnitude;
-        { var returnedAt31 = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist); if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach:31", 2d, $"HipRefState.OutOfReach: returns {returnedAt31} (line 31)"); return returnedAt31; }
+        { var outOfReach = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist); if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach:31", 2d, $"HipRefState.OutOfReach: returns {outOfReach} (line 31)"); return outOfReach; }
     }
 
     static void BendPose(Transform hips, Vector3 hipsLocal, Vector3 axis, float degrees, float drop)

@@ -199,7 +199,7 @@ internal static class PumpFxStream
     internal static Material Mat()
     {
         if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat", 2d, $"PumpFxStream.Mat: cached material={(_mat != null)}");
-        if (_mat != null) { var returnedAt202 = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:202", 2d, $"PumpFxStream.Mat: returns {returnedAt202} (line 202)"); return returnedAt202; }
+        if (_mat != null) { var matResult = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:202", 2d, $"PumpFxStream.Mat: returns {matResult} (line 202)"); return matResult; }
         Shader sh = null;
         foreach (var n in new[] { "Sprites/Default", "UI/Default", "Legacy Shaders/Particles/Alpha Blended", "Particles/Standard Unlit" })
         { sh = Shader.Find(n); if (sh != null) break; }
@@ -213,7 +213,7 @@ internal static class PumpFxStream
             }
         tex.Apply();
         _mat = new Material(sh) { name = "DTP_Droplet", mainTexture = tex };
-        { var returnedAt216 = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:216", 2d, $"PumpFxStream.Mat: returns {returnedAt216} (line 216)"); return returnedAt216; }
+        { var matValue = _mat; if (RuleLog.IsOn()) ModLog.Every("PumpFxStream.Mat:216", 2d, $"PumpFxStream.Mat: returns {matValue} (line 216)"); return matValue; }
     }
 
     internal static void Droplets(Vector3 pos, Vector3 up, int count, float power)

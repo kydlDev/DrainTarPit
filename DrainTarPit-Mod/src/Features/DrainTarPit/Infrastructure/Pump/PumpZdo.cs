@@ -17,6 +17,6 @@ internal static class PumpZdo
     {
         if (RuleLog.IsOn()) ModLog.Every("PumpZdo.IsAlive", 2d, $"PumpZdo.IsAlive(playerId={playerId})");
         var pl = Player.GetPlayer(playerId);
-        { var returnedAt20 = pl != null && !pl.IsDead(); if (RuleLog.IsOn()) ModLog.Every("PumpZdo.IsAlive:20", 2d, $"PumpZdo.IsAlive: returns {returnedAt20} (line 20)"); return returnedAt20; }
+        { var isAlive = pl != null && !pl.IsDead(); if (RuleLog.IsOn()) ModLog.Every("PumpZdo.IsAlive:20", 2d, $"PumpZdo.IsAlive: returns {isAlive} (line 20)"); return isAlive; }
     }
 }

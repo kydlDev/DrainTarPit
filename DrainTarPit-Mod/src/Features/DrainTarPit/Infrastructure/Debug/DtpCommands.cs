@@ -91,7 +91,7 @@ internal class DtpCommands : KyCommand
         if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.CharField(c={c}, name={name})");
         var f = HarmonyLib.AccessTools.Field(typeof(Character), name);
         var v = f != null ? f.GetValue(c) : null;
-        { var returnedAt94 = v is float ? ((float)v).ToString("0.00") : (v != null ? v.ToString() : "?"); if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.CharField: returns {returnedAt94} (line 94)"); return returnedAt94; }
+        { var charField = v is float ? ((float)v).ToString("0.00") : (v != null ? v.ToString() : "?"); if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.CharField: returns {charField} (line 94)"); return charField; }
     }
 
     // Character.InTar is not public
@@ -99,7 +99,7 @@ internal class DtpCommands : KyCommand
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.PlayerInTar(p={p})");
         var m = HarmonyLib.AccessTools.Method(typeof(Character), "InTar");
-        { var returnedAt102 = m != null ? m.Invoke(p, null).ToString() : "?"; if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.PlayerInTar: returns {returnedAt102} (line 102)"); return returnedAt102; }
+        { var playerInTar = m != null ? m.Invoke(p, null).ToString() : "?"; if (RuleLog.IsOn()) ModLog.Verbose($"DtpCommands.PlayerInTar: returns {playerInTar} (line 102)"); return playerInTar; }
     }
 
     static void State()

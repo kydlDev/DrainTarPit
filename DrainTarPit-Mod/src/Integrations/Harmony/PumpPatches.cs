@@ -18,7 +18,7 @@ static class Patch_PlayerAttachStop
     {
         if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Prefix", 2d, $"Patch_PlayerAttachStop.Prefix(__instance={__instance})");
         var c = PumpController.For(__instance);
-        { var returnedAt21 = c == null || c.AllowAttachStop(); if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Prefix:21", 2d, $"Patch_PlayerAttachStop.Prefix: returns {returnedAt21} (line 21)"); return returnedAt21; }
+        { var prefix = c == null || c.AllowAttachStop(); if (RuleLog.IsOn()) ModLog.Every("Patch_PlayerAttachStop.Prefix:21", 2d, $"Patch_PlayerAttachStop.Prefix: returns {prefix} (line 21)"); return prefix; }
     }
 
     static void Postfix(Player __instance)
@@ -57,6 +57,6 @@ static class Patch_NoLookIkOnPump
         if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix", 2d, $"Patch_NoLookIkOnPump.Prefix(__instance={__instance})");
         if (PumpHandIK.Pinned.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix:58", 2d, $"Patch_NoLookIkOnPump.Prefix: returns true (line 58) - inputs (__instance={__instance})"); return true; }
         var p = FChar.GetValue(__instance) as Player;
-        { var returnedAt60 = !PumpHandIK.IsPinned(p); if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix:60", 2d, $"Patch_NoLookIkOnPump.Prefix: returns {returnedAt60} (line 60)"); return returnedAt60; }
+        { var prefix = !PumpHandIK.IsPinned(p); if (RuleLog.IsOn()) ModLog.Every("Patch_NoLookIkOnPump.Prefix:60", 2d, $"Patch_NoLookIkOnPump.Prefix: returns {prefix} (line 60)"); return prefix; }
     }
 }

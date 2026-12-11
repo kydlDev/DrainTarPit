@@ -22,7 +22,7 @@ namespace DrainTarPit.Pump
         internal static Transform FindDeep(Transform root, string n)
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpUtil.FindDeep(root={root}, n={n})");
-            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) { var returnedAt445 = t; if (RuleLog.IsOn()) ModLog.Verbose($"PumpUtil.FindDeep: returns {returnedAt445} (line 445)"); return returnedAt445; }
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == n) { var findDeep = t; if (RuleLog.IsOn()) ModLog.Verbose($"PumpUtil.FindDeep: returns {findDeep} (line 445)"); return findDeep; }
             { if (RuleLog.IsOn()) ModLog.Verbose($"PumpUtil.FindDeep: returns null (line 446) - inputs (root={root}, n={n})"); return null; }
         }
     }

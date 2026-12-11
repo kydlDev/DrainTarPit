@@ -22,7 +22,7 @@ namespace DrainTarPit.Pump
             if (nview != null && nview.IsValid()) { int n = nview.GetZDO().GetInt(PumpZdo.Strokes, 0); if (n > 0) strokes = "\n" + Loc.T("dtp_strokes", n.ToString()); }
             // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
             if (piece != null && (hoverDesc == null || Time.unscaledTime - hoverDescAt > 0.25f)) { hoverDesc = DrainService.Describe(piece); hoverDescAt = Time.unscaledTime; }
-            { var returnedAt134 = Localization.instance.Localize(Loc.T("dtp_hand_pump") + use + strokes + (piece != null ? "\n" + hoverDesc : "")); if (RuleLog.IsOn()) ModLog.Verbose($"PumpHover.Text: returns {returnedAt134} (line 134)"); return returnedAt134; }
+            { var textResult = Localization.instance.Localize(Loc.T("dtp_hand_pump") + use + strokes + (piece != null ? "\n" + hoverDesc : "")); if (RuleLog.IsOn()) ModLog.Verbose($"PumpHover.Text: returns {textResult} (line 134)"); return textResult; }
         }
     }
 }

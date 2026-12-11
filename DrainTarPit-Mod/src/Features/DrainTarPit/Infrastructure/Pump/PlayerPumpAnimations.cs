@@ -62,10 +62,10 @@ internal static class PlayerPumpAnimations
         if (RuleLog.IsOn()) ModLog.Every("G.Get", 2d, $"G.Get(name={name})");
         if (Plugin.Bundle == null) { if (RuleLog.IsOn()) ModLog.Every("G.Get:63", 2d, $"G.Get: returns null (line 63) - inputs (name={name})"); return null; }
         AnimationClip c;
-        if (Cache.TryGetValue(name, out c)) { var returnedAt65 = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:65", 2d, $"G.Get: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        if (Cache.TryGetValue(name, out c)) { var getResult = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:65", 2d, $"G.Get: returns {getResult} (line 65)"); return getResult; }
         c = Plugin.Bundle.LoadAsset<AnimationClip>("assets/animation/player/dtp_player_" + name.ToLowerInvariant() + ".anim");
         Cache[name] = c;
-        { var returnedAt68 = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:68", 2d, $"G.Get: returns {returnedAt68} (line 68)"); return returnedAt68; }
+        { var getValue = c; if (RuleLog.IsOn()) ModLog.Every("G.Get:68", 2d, $"G.Get: returns {getValue} (line 68)"); return getValue; }
     }
 
     public static Animator AnimatorOf(Player p) { return p == null ? null : FAnimator.GetValue(p) as Animator; }
@@ -93,7 +93,7 @@ internal static class PlayerPumpAnimations
             g.Mixer.SetInputWeight(i, 0f);
             g.Clips[i] = cp; g.Has[i] = true;
         }
-        { var returnedAt96 = g; if (RuleLog.IsOn()) ModLog.Every("G.CreateGraph:96", 2d, $"G.CreateGraph: returns {returnedAt96} (line 96)"); return returnedAt96; }
+        { var createGraph = g; if (RuleLog.IsOn()) ModLog.Every("G.CreateGraph:96", 2d, $"G.CreateGraph: returns {createGraph} (line 96)"); return createGraph; }
     }
 
     // weights of the cross-fade: every input moves from its weight at the start of the fade (W0) to 1 (the current clip) or 0
@@ -209,13 +209,13 @@ internal static class PlayerPumpAnimations
         var sb = new StringBuilder();
         sb.Append("humanoid=" + a.isHuman + "; pump clips in bundle=" + Ready + "; graph=" + (has ? "playing '" + (g.Clip != null ? g.Clip.name : "?") + "'" : "none"));
         sb.Append("; " + ModSettings.AttachBool.Value + "=" + HasParam(a, ModSettings.AttachBool.Value));
-        { var returnedAt212 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.Describe: returns {returnedAt212} (line 212)"); return returnedAt212; }
+        { var toString = sb.ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.Describe: returns {toString} (line 212)"); return toString; }
     }
 
     static string HasParam(Animator a, string n)
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam(a={a}, n={n})");
-        foreach (var p in a.parameters) if (p.name == n) { var returnedAt218 = a.GetBool(n).ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam: returns {returnedAt218} (line 218)"); return returnedAt218; }
+        foreach (var p in a.parameters) if (p.name == n) { var hasParam = a.GetBool(n).ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam: returns {hasParam} (line 218)"); return hasParam; }
         { if (RuleLog.IsOn()) ModLog.Verbose($"Runner.HasParam: returns \"param missing\" (line 219) - inputs (a={a}, n={n})"); return "param missing"; }
     }
 }

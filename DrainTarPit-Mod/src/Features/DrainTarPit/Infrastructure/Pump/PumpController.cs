@@ -118,7 +118,7 @@ namespace DrainTarPit.Pump
         public string GetHoverText()
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"PumpController.GetHoverText: pump {name}, has user={_hasUser}");
-            { var returnedAt = PumpHover.Text(_active, StandPoint, InUse && _user == Player.m_localPlayer, _net.Pending, _net.OccupiedByOther(Player.m_localPlayer), _nview, _piece, ref _hoverDesc, ref _hoverDescAt); return returnedAt; }
+            { var getHoverText = PumpHover.Text(_active, StandPoint, InUse && _user == Player.m_localPlayer, _net.Pending, _net.OccupiedByOther(Player.m_localPlayer), _nview, _piece, ref _hoverDesc, ref _hoverDescAt); return getHoverText; }
         }
 
         public bool Interact(Humanoid user, bool hold, bool alt)
@@ -392,7 +392,7 @@ namespace DrainTarPit.Pump
         bool TryStroke(Humanoid user, PumpFx.StrokeTiming soundTiming)
         {
             if (RuleLog.IsOn()) ModLog.Every("PumpController.TryStroke", 2d, $"PumpController.TryStroke(user={user}, soundTiming={soundTiming})");
-            { var returnedAt395 = PumpStroke.Try(_piece, _nview, _fxPoint, user, soundTiming, ref _lastDry); if (RuleLog.IsOn()) ModLog.Every("PumpController.TryStroke:395", 2d, $"PumpController.TryStroke: returns {returnedAt395} (line 395)"); return returnedAt395; }
+            { var result = PumpStroke.Try(_piece, _nview, _fxPoint, user, soundTiming, ref _lastDry); if (RuleLog.IsOn()) ModLog.Every("PumpController.TryStroke:395", 2d, $"PumpController.TryStroke: returns {result} (line 395)"); return result; }
         }
 
         internal static void Tell(Humanoid user, string msg)
