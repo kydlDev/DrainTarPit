@@ -90,7 +90,7 @@ internal static class TarFlow
             float wait = Mathf.Max(0f, s.T0 + travel - now);          // same formula as Tick: the head is at the nozzle when (now - T0) * speed >= Total
             ModLog.Verbose("TarFlow: pour matched to a slug started " + (now - s.T0).ToString("0.00") + " s ago (travel " + travel.ToString("0.00") + " s), waits " + wait.ToString("0.00") + " s" +
                 (stale > 0 ? ", " + stale + " older slugs too old to match" : ""));
-            { var returnedAt93 = wait; if (RuleLog.IsOn()) ModLog.Every("Slug.ClaimArrival:93", 2d, $"Slug.ClaimArrival: returns {returnedAt93} (line 93)"); return returnedAt93; }
+            { var claimArrival = wait; if (RuleLog.IsOn()) ModLog.Every("Slug.ClaimArrival:93", 2d, $"Slug.ClaimArrival: returns {claimArrival} (line 93)"); return claimArrival; }
         }
         ModLog.Verbose("TarFlow: pour not matched (no unclaimed slug of this pump" + (stale > 0 ? "; " + stale + " too old" : "") + "), it plays at once");
         return -1f;
@@ -200,15 +200,15 @@ internal static class TarFlow
     static Material Mat(PumpLiquid liquid = PumpLiquid.Tar)
     {
         if (RuleLog.IsOn()) ModLog.Every("Timed.Mat", 2d, $"Timed.Mat(liquid={liquid})");
-        if (liquid == PumpLiquid.Water) { var returnedAt203 = WaterMat(PoolHooks.ColourFor(null, null, null)); if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:203", 2d, $"Timed.Mat: returns {returnedAt203} (line 203)"); return returnedAt203; }
-        if (_mat != null) { var returnedAt204 = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:204", 2d, $"Timed.Mat: returns {returnedAt204} (line 204)"); return returnedAt204; }
+        if (liquid == PumpLiquid.Water) { var mat = WaterMat(PoolHooks.ColourFor(null, null, null)); if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:203", 2d, $"Timed.Mat: returns {mat} (line 203)"); return mat; }
+        if (_mat != null) { var matResult = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:204", 2d, $"Timed.Mat: returns {matResult} (line 204)"); return matResult; }
         Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
         _mat = new Material(sh) { name = "DTP_TarLiquid" };
         var c = new Color(0.035f, 0.028f, 0.02f, 1f);
         _mat.color = c;
         if (_mat.HasProperty("_Glossiness")) _mat.SetFloat("_Glossiness", 0.9f);
         if (_mat.HasProperty("_Metallic")) _mat.SetFloat("_Metallic", 0.1f);
-        { var returnedAt211 = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:211", 2d, $"Timed.Mat: returns {returnedAt211} (line 211)"); return returnedAt211; }
+        { var matValue = _mat; if (RuleLog.IsOn()) ModLog.Every("Timed.Mat:211", 2d, $"Timed.Mat: returns {matValue} (line 211)"); return matValue; }
     }
 
     // water in the hoses: lighter and glossy so it reads as water against the dark tar. T-053 (user: blue hose water next to a red Ashlands pool):
@@ -234,7 +234,7 @@ internal static class TarFlow
         Color col, glow;
         col = look.Body; glow = look.Glow; var from = look.Key;
         string key = from + " " + col + " " + glow, was;
-        if (WaterLookKeys.TryGetValue(style, out was) && was == key) { var returnedAt237 = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:237", 2d, $"Timed.WaterMat: returns {returnedAt237} (line 237)"); return returnedAt237; }
+        if (WaterLookKeys.TryGetValue(style, out was) && was == key) { var waterMat = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:237", 2d, $"Timed.WaterMat: returns {waterMat} (line 237)"); return waterMat; }
         WaterLookKeys[style] = key;
         m.color = col;
         if (m.HasProperty("_EmissionColor"))
@@ -245,7 +245,7 @@ internal static class TarFlow
         }
         ModLog.Verbose("TarFlow: hose water colour set from the " + from + " water style" +
             ": colour " + col + ", glow " + glow);
-        { var returnedAt248 = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:248", 2d, $"Timed.WaterMat: returns {returnedAt248} (line 248)"); return returnedAt248; }
+        { var waterMatResult = m; if (RuleLog.IsOn()) ModLog.Every("Timed.WaterMat:248", 2d, $"Timed.WaterMat: returns {waterMatResult} (line 248)"); return waterMatResult; }
     }
 
     // --- path tracing -------------------------------------------------------------------------------------------------
@@ -265,7 +265,7 @@ internal static class TarFlow
         }
         path.Add(w.TerminalEntry.position);
         path.Add(w.Terminal.Kind == DtpKind.Strainer ? w.Terminal.StrainerTip : w.Terminal.NozzleTip);
-        { var returnedAt268 = path; if (RuleLog.IsOn()) ModLog.Every("Timed.Trace:268", 2d, $"Timed.Trace: returns {returnedAt268} (line 268)"); return returnedAt268; }
+        { var trace = path; if (RuleLog.IsOn()) ModLog.Every("Timed.Trace:268", 2d, $"Timed.Trace: returns {trace} (line 268)"); return trace; }
     }
 
     /// Centre line of the elbow tube: stub, quarter circle of BendRadius, stub (same as the Blender model).
@@ -287,7 +287,7 @@ internal static class TarFlow
         if (RuleLog.IsOn()) ModLog.Every("Timed.Reverse", 2d, $"Timed.Reverse(p={p})");
         var r = new Path();
         for (int i = p.Pts.Count - 1; i >= 0; i--) r.Add(p.Pts[i]);
-        { var returnedAt290 = r; if (RuleLog.IsOn()) ModLog.Every("Timed.Reverse:290", 2d, $"Timed.Reverse: returns {returnedAt290} (line 290)"); return returnedAt290; }
+        { var reverse = r; if (RuleLog.IsOn()) ModLog.Every("Timed.Reverse:290", 2d, $"Timed.Reverse: returns {reverse} (line 290)"); return reverse; }
     }
 
     // --- geometry -------------------------------------------------------------------------------------------------------
@@ -300,7 +300,7 @@ internal static class TarFlow
         i = Mathf.Clamp(i, 1, p.Pts.Count - 1);
         float seg = p.Cum[i] - p.Cum[i - 1];
         float t = seg > 1e-5f ? (s - p.Cum[i - 1]) / seg : 0f;
-        { var returnedAt303 = Vector3.Lerp(p.Pts[i - 1], p.Pts[i], t); if (RuleLog.IsOn()) ModLog.Every("Timed.At:303", 2d, $"Timed.At: returns {returnedAt303} (line 303)"); return returnedAt303; }
+        { var lerp = Vector3.Lerp(p.Pts[i - 1], p.Pts[i], t); if (RuleLog.IsOn()) ModLog.Every("Timed.At:303", 2d, $"Timed.At: returns {lerp} (line 303)"); return lerp; }
     }
 
     static readonly List<Vector3> Verts = new();

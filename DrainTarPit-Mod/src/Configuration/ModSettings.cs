@@ -128,7 +128,7 @@ internal static partial class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                { var returnedAt129 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt129} (line 129)"); return returnedAt129; }
+                { var oldResult = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 129)"); return oldResult; }
             }
         }
 

@@ -60,7 +60,7 @@ internal static partial class TarLevel
         {
             if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix", 2d, $"Patch_OnTriggerEnter.Prefix(__instance={__instance}, __args={__args})");
             var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            { var returnedAt62 = TarPitTracking.AllowEnter(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d, $"Patch_OnTriggerEnter.Prefix: returns {returnedAt62} (line 62)"); return returnedAt62; }
+            { var allowEnter = TarPitTracking.AllowEnter(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d, $"Patch_OnTriggerEnter.Prefix: returns {allowEnter} (line 62)"); return allowEnter; }
         }
     }
 
@@ -71,7 +71,7 @@ internal static partial class TarLevel
         {
             if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix", 2d, $"Patch_OnTriggerExit.Prefix(__instance={__instance}, __args={__args})");
             var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            { var returnedAt73 = TarPitTracking.AllowExit(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d, $"Patch_OnTriggerExit.Prefix: returns {returnedAt73} (line 73)"); return returnedAt73; }
+            { var allowExit = TarPitTracking.AllowExit(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d, $"Patch_OnTriggerExit.Prefix: returns {allowExit} (line 73)"); return allowExit; }
         }
     }
 

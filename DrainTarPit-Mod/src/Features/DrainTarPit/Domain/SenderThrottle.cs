@@ -37,7 +37,7 @@ internal sealed class SenderThrottle
         if (tooSoon)
         {
             LastReason = "sender " + sender + " asked again after " + (now - last).ToString("0.000") + " s (< " + _minGap.ToString("0.00") + " s): refused";
-            { var returnedAt40 = !tooSoon; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:40", 2d, $"SenderThrottle.Allow: returns {returnedAt40} (line 40)"); return returnedAt40; }
+            { var allow = !tooSoon; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:40", 2d, $"SenderThrottle.Allow: returns {allow} (line 40)"); return allow; }
         }
         _last[sender] = now;
         int pruned = _last.Count > PruneAbove ? Prune(now) : 0;
@@ -45,7 +45,7 @@ internal sealed class SenderThrottle
             (pruned > 0 ? ", " + pruned + " idle senders dropped" : "");
         float stored;
         // Stryker disable once all : self-check of the invariant above (the entry was just written), cannot be false
-        { var returnedAt48 = _last.TryGetValue(sender, out stored) && System.Math.Abs(stored - now) < 1e-6f; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:48", 2d, $"SenderThrottle.Allow: returns {returnedAt48} (line 48)"); return returnedAt48; }
+        { var getValue = _last.TryGetValue(sender, out stored) && System.Math.Abs(stored - now) < 1e-6f; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Allow:48", 2d, $"SenderThrottle.Allow: returns {getValue} (line 48)"); return getValue; }
     }
 
     /// Drops every sender idle for PruneAfter seconds or more. Expected outcome: the number dropped equals the shrink of the table.
@@ -61,6 +61,6 @@ internal sealed class SenderThrottle
 
         int dropped = before - _last.Count;
         // Stryker disable once all : self-check of the invariant (every idle key is removed exactly once), the -1 branch cannot happen
-        { var returnedAt64 = dropped == idle.Count ? dropped : -1; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Prune:64", 2d, $"SenderThrottle.Prune: returns {returnedAt64} (line 64)"); return returnedAt64; }
+        { var prune = dropped == idle.Count ? dropped : -1; if (RuleLog.IsOn()) RuleLog.Every("SenderThrottle.Prune:64", 2d, $"SenderThrottle.Prune: returns {prune} (line 64)"); return prune; }
     }
 }

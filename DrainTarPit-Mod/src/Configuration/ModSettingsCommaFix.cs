@@ -23,7 +23,7 @@ internal static class ModSettingsCommaFix
     internal static string[] Capture(ConfigFile c)
     {
         // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns null as well (same result)
-        try { { var returnedAt26 = c != null && !string.IsNullOrEmpty(c.ConfigFilePath) && File.Exists(c.ConfigFilePath) ? File.ReadAllLines(c.ConfigFilePath) : null; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettingsCommaFix.Capture: returns {returnedAt26} (line 26)"); return returnedAt26; } }
+        try { { var capture = c != null && !string.IsNullOrEmpty(c.ConfigFilePath) && File.Exists(c.ConfigFilePath) ? File.ReadAllLines(c.ConfigFilePath) : null; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettingsCommaFix.Capture: returns {capture} (line 26)"); return capture; } }
         catch (System.Exception e) { ModLog.Warn("Config comma check skipped: " + e.Message); return null; }
     }
 

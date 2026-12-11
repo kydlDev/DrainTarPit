@@ -26,8 +26,8 @@ internal sealed class PumpStand
     Vector3 BaseWorld()
     {
         if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld", 2d, $"PumpStand.BaseWorld: point={(_point != null)}, base known={_baseKnown}");
-        if (_point == null) { var returnedAt29 = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:29", 2d, $"PumpStand.BaseWorld: returns {returnedAt29} (line 29)"); return returnedAt29; }
-        { var returnedAt30 = _point.parent != null && _baseKnown ? _point.parent.TransformPoint(_baseLocal) : _point.position; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:30", 2d, $"PumpStand.BaseWorld: returns {returnedAt30} (line 30)"); return returnedAt30; }
+        if (_point == null) { var baseWorld = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:29", 2d, $"PumpStand.BaseWorld: returns {baseWorld} (line 29)"); return baseWorld; }
+        { var baseWorldResult = _point.parent != null && _baseKnown ? _point.parent.TransformPoint(_baseLocal) : _point.position; if (RuleLog.IsOn()) ModLog.Every("PumpStand.BaseWorld:30", 2d, $"PumpStand.BaseWorld: returns {baseWorldResult} (line 30)"); return baseWorldResult; }
     }
 
     /// Turns the stand point towards the lever, forgets the old AutoReach shift and moves it to the configured spot.

@@ -27,9 +27,9 @@ internal static class Liquids
         if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterLevel", 2d, $"Liquids.WaterLevel: zone system={(ZoneSystem.instance != null)}");
         if (ZoneSystem.instance != null && FWaterLevel != null)
         {
-            try { { var returnedAt30 = (float)FWaterLevel.GetValue(ZoneSystem.instance); if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterLevel:30", 2d, $"Liquids.WaterLevel: returns {returnedAt30} (line 30)"); return returnedAt30; } } catch (System.Exception ex) { ModLog.Verbose($"Liquids.WaterLevel: {ex.GetType().FullName}: {ex.Message} while reading the water level - using the default {DefaultWaterLevel}"); }
+            try { { var waterLevelResult = (float)FWaterLevel.GetValue(ZoneSystem.instance); if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterLevel:30", 2d, $"Liquids.WaterLevel: returns {waterLevelResult} (line 30)"); return waterLevelResult; } } catch (System.Exception ex) { ModLog.Verbose($"Liquids.WaterLevel: {ex.GetType().FullName}: {ex.Message} while reading the water level - using the default {DefaultWaterLevel}"); }
         }
-        { var returnedAt32 = DefaultWaterLevel; if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterLevel:32", 2d, $"Liquids.WaterLevel: returns {returnedAt32} (line 32)"); return returnedAt32; }
+        { var waterLevelValue = DefaultWaterLevel; if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterLevel:32", 2d, $"Liquids.WaterLevel: returns {waterLevelValue} (line 32)"); return waterLevelValue; }
     }
 
     /// true when there is at least MinWaterDepth of water over the terrain at the x/z of p. depth = water depth there, surfaceY = water surface height.
@@ -40,7 +40,7 @@ internal static class Liquids
         if (ZoneSystem.instance == null) { if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterDepthAt:40", 2d, $"Liquids.WaterDepthAt: returns false (line 40) - inputs (p={p})"); return false; }
         float ground = ZoneSystem.instance.GetGroundHeight(p);
         depth = surfaceY - ground;
-        { var returnedAt43 = depth >= ModSettings.MinWaterDepth.Value; if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterDepthAt:43", 2d, $"Liquids.WaterDepthAt: returns {returnedAt43} (line 43)"); return returnedAt43; }
+        { var waterDepthAt = depth >= ModSettings.MinWaterDepth.Value; if (RuleLog.IsOn()) ModLog.Every("Liquids.WaterDepthAt:43", 2d, $"Liquids.WaterDepthAt: returns {waterDepthAt} (line 43)"); return waterDepthAt; }
     }
 
     /// What a strainer tip at `tip` is in right now: Tar, Water or None.
@@ -50,19 +50,19 @@ internal static class Liquids
         LiquidVolume pit; float depth, surface; Vector3 at;
         if (TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit, out depth, out surface, out at)
             && depth >= ModSettings.MinTarDepth.Value && tip.y <= surface + ModSettings.StrainerReach.Value)
-            { var returnedAt53 = PumpLiquid.Tar; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:53", 2d, $"Liquids.Detect: returns {returnedAt53} (line 53)"); return returnedAt53; }
+            { var detect = PumpLiquid.Tar; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:53", 2d, $"Liquids.Detect: returns {detect} (line 53)"); return detect; }
         if (ModSettings.AllowWater.Value && TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit, out depth, out surface, out at, LiquidType.Water)
             && depth >= ModSettings.MinTarDepth.Value && tip.y <= surface + ModSettings.StrainerReach.Value)
-            { var returnedAt56 = PumpLiquid.Water; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:56", 2d, $"Liquids.Detect: returns {returnedAt56} (line 56)"); return returnedAt56; }
+            { var detectResult = PumpLiquid.Water; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:56", 2d, $"Liquids.Detect: returns {detectResult} (line 56)"); return detectResult; }
         if (ModSettings.AllowWater.Value && WaterDepthAt(tip, out depth, out surface) && tip.y <= surface + ModSettings.StrainerReach.Value)
-            { var returnedAt58 = PumpLiquid.Water; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:58", 2d, $"Liquids.Detect: returns {returnedAt58} (line 58)"); return returnedAt58; }
-        { var returnedAt59 = PumpLiquid.None; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:59", 2d, $"Liquids.Detect: returns {returnedAt59} (line 59)"); return returnedAt59; }
+            { var detectValue = PumpLiquid.Water; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:58", 2d, $"Liquids.Detect: returns {detectValue} (line 58)"); return detectValue; }
+        { var detect2 = PumpLiquid.None; if (RuleLog.IsOn()) ModLog.Every("Liquids.Detect:59", 2d, $"Liquids.Detect: returns {detect2} (line 59)"); return detect2; }
     }
 
     /// Localized name ("tar" / "water") for status text.
     public static string Name(PumpLiquid l)
     {
         if (RuleLog.IsOn()) ModLog.Every("Liquids.Name", 2d, $"Liquids.Name(l={l})");
-        { var returnedAt66 = Loc.T(l == PumpLiquid.Water ? "dtp_liquid_water" : "dtp_liquid_tar"); if (RuleLog.IsOn()) ModLog.Every("Liquids.Name:66", 2d, $"Liquids.Name: returns {returnedAt66} (line 66)"); return returnedAt66; }
+        { var nameResult = Loc.T(l == PumpLiquid.Water ? "dtp_liquid_water" : "dtp_liquid_tar"); if (RuleLog.IsOn()) ModLog.Every("Liquids.Name:66", 2d, $"Liquids.Name: returns {nameResult} (line 66)"); return nameResult; }
     }
 }

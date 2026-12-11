@@ -11,6 +11,6 @@ internal static class Functions
     internal static bool IsOn(bool enableAll, bool own)
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn(enableAll={enableAll}, own={own})");
-        { var returnedAt14 = enableAll && own; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn: returns {returnedAt14} (line 14)"); return returnedAt14; }
+        { var isOn = enableAll && own; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn: returns {isOn} (line 14)"); return isOn; }
     }
 }

@@ -33,7 +33,7 @@ internal static class PumpFxSound
     internal static AudioClip Clip(string key)
     {
         AudioClip c;
-        if (Clips.TryGetValue(key, out c)) { var returnedAt36 = c; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Clip:36", 2d, $"PumpFxSound.Clip: returns {returnedAt36} (line 36)"); return returnedAt36; }
+        if (Clips.TryGetValue(key, out c)) { var clipResult = c; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Clip:36", 2d, $"PumpFxSound.Clip: returns {clipResult} (line 36)"); return clipResult; }
         if (Plugin.Bundle != null && !NotInBundle.Contains(key))
         {
             c = Plugin.Bundle.LoadAsset<AudioClip>("assets/audio/" + key + ".ogg");
@@ -56,7 +56,7 @@ internal static class PumpFxSound
     // sound-effect volume applies; without one the clip is simply played at EffectsVolume.
     internal static AudioMixerGroup Group()
     {
-        if (_groupResolved) { var returnedAt59 = _group; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Group:59", 2d, $"PumpFxSound.Group: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        if (_groupResolved) { var groupResult = _group; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Group:59", 2d, $"PumpFxSound.Group: returns {groupResult} (line 59)"); return groupResult; }
         if (ZNetScene.instance == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Group:60", 2d, $"PumpFxSound.Group: returns null (line 60) - when ZNetScene.instance == null: ZNetScene.instance={(ZNetScene.instance)}"); return null; }
         _groupResolved = true;
         foreach (var n in new[] { "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal" })
@@ -81,7 +81,7 @@ internal static class PumpFxSound
 
     internal static AudioMixerGroup DryGroup()
     {
-        if (_dryResolved) { var returnedAt84 = _dry; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.DryGroup:84", 2d, $"PumpFxSound.DryGroup: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        if (_dryResolved) { var dryGroup = _dry; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.DryGroup:84", 2d, $"PumpFxSound.DryGroup: returns {dryGroup} (line 84)"); return dryGroup; }
         var sfx = Group();
         if (sfx == null || sfx.audioMixer == null) { if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.DryGroup:86", 2d, $"PumpFxSound.DryGroup: returns null (line 86) - when sfx == null || sfx.audioMixer == null: sfx={(sfx)}"); return null; }          // try again later (no world yet)
         _dryResolved = true;
@@ -122,7 +122,7 @@ internal static class PumpFxSound
     {
         if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze", 2d, $"PumpFxSound.Analyze(clip={clip})");
         Vector2 r;
-        if (Analysis.TryGetValue(clip, out r)) { var returnedAt125 = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:125", 2d, $"PumpFxSound.Analyze: returns {returnedAt125} (line 125)"); return returnedAt125; }
+        if (Analysis.TryGetValue(clip, out r)) { var analyze = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:125", 2d, $"PumpFxSound.Analyze: returns {analyze} (line 125)"); return analyze; }
         r = new Vector2(-1f, 0f);
         try
         {
@@ -139,7 +139,7 @@ internal static class PumpFxSound
         }
         catch (System.Exception ex) { ModLog.Verbose($"PumpFxSound.Analyze: {ex.GetType().FullName}: {ex.Message} while reading the samples of {clip.name} - analysis left as it is"); }
         Analysis[clip] = r;
-        { var returnedAt142 = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:142", 2d, $"PumpFxSound.Analyze: returns {returnedAt142} (line 142)"); return returnedAt142; }
+        { var analyzeResult = r; if (RuleLog.IsOn()) ModLog.Every("PumpFxSound.Analyze:142", 2d, $"PumpFxSound.Analyze: returns {analyzeResult} (line 142)"); return analyzeResult; }
     }
 
     internal static float PeakTime(AudioClip clip) { return Analyze(clip).x; }
@@ -258,7 +258,7 @@ internal static class PumpFxSound
     {
         if (RuleLog.IsOn()) ModLog.Every("SfxVoice.NextNoise", 2d, $"SfxVoice.NextNoise(seed={seed})");
         seed = seed * 1664525u + 1013904223u;
-        { var returnedAt261 = (seed >> 8) / 8388608f - 1f; if (RuleLog.IsOn()) ModLog.Every("SfxVoice.NextNoise:261", 2d, $"SfxVoice.NextNoise: returns {returnedAt261} (line 261)"); return returnedAt261; }
+        { var nextNoise = (seed >> 8) / 8388608f - 1f; if (RuleLog.IsOn()) ModLog.Every("SfxVoice.NextNoise:261", 2d, $"SfxVoice.NextNoise: returns {nextNoise} (line 261)"); return nextNoise; }
     }
 
     internal static AudioClip MakeStroke()
@@ -276,7 +276,7 @@ internal static class PumpFxSound
             float gurgle = Mathf.Sin(2f * Mathf.PI * (160f + 60f * Mathf.Sin(2f * Mathf.PI * 14f * t)) * t) * Mathf.Exp(-t * 7f) * 0.25f;
             d[i] = lp * env * 2.2f + thump * 0.7f + gurgle;
         }
-        { var returnedAt279 = Make("DTP_Stroke", d); if (RuleLog.IsOn()) ModLog.Every("SfxVoice.MakeStroke:279", 2d, $"SfxVoice.MakeStroke: returns {returnedAt279} (line 279)"); return returnedAt279; }
+        { var make = Make("DTP_Stroke", d); if (RuleLog.IsOn()) ModLog.Every("SfxVoice.MakeStroke:279", 2d, $"SfxVoice.MakeStroke: returns {make} (line 279)"); return make; }
     }
 
     internal static AudioClip Make(string name, float[] d)

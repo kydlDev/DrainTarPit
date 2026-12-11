@@ -22,12 +22,12 @@ internal static class ConfigOrder
     public static ConfigDescription First(string description)
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.First(description={description})");
-        { var returnedAt25 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.First: returns {returnedAt25} (line 25)"); return returnedAt25; }
+        { var firstResult = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.First: returns {firstResult} (line 25)"); return firstResult; }
     }
 
     public static ConfigDescription Last(string description)
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last(description={description})");
-        { var returnedAt31 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last: returns {returnedAt31} (line 31)"); return returnedAt31; }
+        { var last = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last: returns {last} (line 31)"); return last; }
     }
 }

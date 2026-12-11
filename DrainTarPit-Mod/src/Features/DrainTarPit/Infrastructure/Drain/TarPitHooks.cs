@@ -26,7 +26,7 @@ internal static partial class TarPitHooks
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"TarPitHooks.TryRegister(vol={vol})");
         EnsureRegistered(vol);
-        { var returnedAt29 = vol != null && Registered.Contains(vol); if (RuleLog.IsOn()) ModLog.Verbose($"TarPitHooks.TryRegister: returns {returnedAt29} (line 29)"); return returnedAt29; }
+        { var tryRegister = vol != null && Registered.Contains(vol); if (RuleLog.IsOn()) ModLog.Verbose($"TarPitHooks.TryRegister: returns {tryRegister} (line 29)"); return tryRegister; }
     }
 
     static void EnsureRegistered(LiquidVolume vol)

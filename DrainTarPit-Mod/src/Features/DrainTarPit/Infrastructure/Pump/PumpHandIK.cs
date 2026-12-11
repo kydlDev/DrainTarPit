@@ -62,7 +62,7 @@ internal static class PumpHandIK
 
         float r = Hand(a, true, rightGrip, handle, weight);
         float l = Hand(a, false, leftGrip, handle, weight);
-        { var returnedAt65 = Mathf.Max(r, l); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Apply:65", 2d, $"PumpHandIK.Apply: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        { var max = Mathf.Max(r, l); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Apply:65", 2d, $"PumpHandIK.Apply: returns {max} (line 65)"); return max; }
     }
 
     /// Puts every bone we touched back to its original pose (called when the IK has blended out).
@@ -101,7 +101,7 @@ internal static class PumpHandIK
 
         // 2) arm
         float short_ = Arm(A, B, C, wrist, w, a.transform.right, isRight);
-        if (!frame) { var returnedAt104 = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:104", 2d, $"PumpHandIK.Hand: returns {returnedAt104} (line 104)"); return returnedAt104; }
+        if (!frame) { var handResult = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:104", 2d, $"PumpHandIK.Hand: returns {handResult} (line 104)"); return handResult; }
 
         // 3) hand roll: the forearm takes part of it, the hand bone the rest
         if (HandFrame(a, C, isRight, out f, out n, out palm))
@@ -129,7 +129,7 @@ internal static class PumpHandIK
         float tc = ModSettings.ThumbCurl.Value * w, ts = ModSettings.ThumbSpread.Value * w;
         if ((tc > 0.001f || ts > 0.001f) && HandFrame(a, C, isRight, out f, out n, out palm))
             PumpFingers.Thumb(a, isRight, f, n, tc, ts);
-        { var returnedAt132 = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:132", 2d, $"PumpHandIK.Hand: returns {returnedAt132} (line 132)"); return returnedAt132; }
+        { var handValue = short_; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Hand:132", 2d, $"PumpHandIK.Hand: returns {handValue} (line 132)"); return handValue; }
     }
 
     /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the humanoid
@@ -162,8 +162,8 @@ internal static class PumpHandIK
         Vector3 r = new Vector3(q.x, q.y, q.z);
         Vector3 proj = Vector3.Project(r, axis);
         float m = Mathf.Sqrt(proj.x * proj.x + proj.y * proj.y + proj.z * proj.z + q.w * q.w);
-        if (m < 1e-6f) { var returnedAt165 = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:165", 2d, $"PumpHandIK.TwistAround: returns {returnedAt165} (line 165)"); return returnedAt165; }
-        { var returnedAt166 = new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:166", 2d, $"PumpHandIK.TwistAround: returns {returnedAt166} (line 166)"); return returnedAt166; }
+        if (m < 1e-6f) { var twistAround = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:165", 2d, $"PumpHandIK.TwistAround: returns {twistAround} (line 165)"); return twistAround; }
+        { var twistAroundResult = new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m); if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.TwistAround:166", 2d, $"PumpHandIK.TwistAround: returns {twistAroundResult} (line 166)"); return twistAroundResult; }
     }
 
     /// Two-bone IK: swings the upper arm and forearm so the wrist (hand bone) ends up on `wrist`.
@@ -212,6 +212,6 @@ internal static class PumpHandIK
         Vector3 b2 = B.position;
         Quaternion r2 = Quaternion.FromToRotation(C.position - b2, wrist - b2);
         B.rotation = Quaternion.Slerp(Quaternion.identity, r2, w) * B.rotation;
-        { var returnedAt215 = shortfall; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Arm:215", 2d, $"PumpHandIK.Arm: returns {returnedAt215} (line 215)"); return returnedAt215; }
+        { var armResult = shortfall; if (RuleLog.IsOn()) ModLog.Every("PumpHandIK.Arm:215", 2d, $"PumpHandIK.Arm: returns {armResult} (line 215)"); return armResult; }
     }
 }

@@ -21,8 +21,8 @@ internal static class TarPitDebug
         var g = ToGrid(v, p);
         var nv = Nview(v); var zdo = nv != null && nv.IsValid() ? nv.GetZDO() : null;
         string s = (zdo != null && ZdoKeys.Bool(zdo, ZPool, ZPoolOld) ? "[pump pool] " : "[vanilla] ") + "grid " + v.m_width + "x" + v.m_width + "@" + v.m_scale + "m, owner=" + (nv != null && nv.IsValid() && nv.IsOwner());
-        if (!InGrid(v, g)) { var returnedAt24 = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", you are outside its grid"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitDebug.DescribeAt: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        if (!InGrid(v, g)) { var describeAt = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", you are outside its grid"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitDebug.DescribeAt: returns {describeAt} (line 24)"); return describeAt; }
         float dep; using (Hold(v)) { var d = Depths(v); dep = d != null && d.Count >= (v.m_width + 1) * (v.m_width + 1) ? DepthAt(v, d, g.x, g.y) : -1f; }
-        { var returnedAt26 = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", under you: depth " + dep.ToString("0.00") + " m, surface y " + v.GetSurface(p).ToString("0.00") + " (you y " + p.y.ToString("0.00") + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitDebug.DescribeAt: returns {returnedAt26} (line 26)"); return returnedAt26; }
+        { var describeAtResult = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", under you: depth " + dep.ToString("0.00") + " m, surface y " + v.GetSurface(p).ToString("0.00") + " (you y " + p.y.ToString("0.00") + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"TarPitDebug.DescribeAt: returns {describeAtResult} (line 26)"); return describeAtResult; }
     }
 }

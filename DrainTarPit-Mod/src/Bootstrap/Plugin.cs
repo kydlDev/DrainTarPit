@@ -79,11 +79,11 @@ public class Plugin : BaseUnityPlugin
             {
                 if (stream != null) stream.CopyTo(ms);
                 var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                if (b != null) { var returnedAt82 = b; if (RuleLog.IsOn()) ModLog.Verbose($"Plugin.LoadBundle: returns {returnedAt82} (line 82)"); return returnedAt82; }
+                if (b != null) { var loadBundle = b; if (RuleLog.IsOn()) ModLog.Verbose($"Plugin.LoadBundle: returns {loadBundle} (line 82)"); return loadBundle; }
             }
         }
         var path = Path.Combine(Path.GetDirectoryName(asm.Location)!, BundleName);
-        { var returnedAt86 = File.Exists(path) ? AssetBundle.LoadFromFile(path) : null; if (RuleLog.IsOn()) ModLog.Verbose($"Plugin.LoadBundle: returns {returnedAt86} (line 86)"); return returnedAt86; }
+        { var loadBundleResult = File.Exists(path) ? AssetBundle.LoadFromFile(path) : null; if (RuleLog.IsOn()) ModLog.Verbose($"Plugin.LoadBundle: returns {loadBundleResult} (line 86)"); return loadBundleResult; }
     }
 
     // --- config hot reload ---------------------------------------------------------------------------------------------
