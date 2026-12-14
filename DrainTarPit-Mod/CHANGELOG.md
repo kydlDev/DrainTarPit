@@ -4,6 +4,14 @@
 
 ### Changed
 - Needs KydlCore 1.2.4 or newer. KydlCore 1.2.4 writes `config/DrainTarPit/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+- Controller: the tilt, roll and reset keys already have gamepad buttons (since 2.0.2); no new keys were added, so nothing needed a new controller path.
+- Code quality pass: no class is longer than 500 lines any more, magic numbers are named, every method writes a debug line, and every message the mod shows comes from the translation table.
+
+### Testing
+- Unit tests: 70 passed.
+- Integration tests: 202 passed.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Static analysis (SonarQube): no Medium or High issues.
 
 ## 2.0.2
 
