@@ -16,6 +16,11 @@ namespace DrainTarPit.Pump;
         "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
         "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
         "refactor")]
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PumpClips
 {
     private const float Number0p052 = 0.05f;
