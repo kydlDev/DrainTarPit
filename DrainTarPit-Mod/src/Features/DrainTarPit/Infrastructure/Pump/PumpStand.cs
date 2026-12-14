@@ -1,3 +1,5 @@
+// PumpStand.cs - / Where the mounted player stands: stand_point at its prefab position + the configured ...
+
 using System;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -10,6 +12,11 @@ namespace DrainTarPit.Pump;
 /// + the AutoReach shift. The player is attached to stand_point, so moving it moves the player.
 internal sealed class PumpStand
 {
+    private const double Number2 = 2d;
+    private const float Epsilon0p001 = 0.001f;
+    private const float Epsilon0p005 = 0.005f;
+    private const float Epsilon0p0001 = 0.0001f;
+
     private readonly bool _baseKnown;
     private readonly Vector3 _baseLocal; // stand_point's local position as authored in the prefab
     private readonly Transform _lever; // interact_point, the lever handle
@@ -41,7 +48,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.BaseWorld", 2d,
+            ModLog.Every("PumpStand.BaseWorld", Number2,
                 $"PumpStand.BaseWorld: point={_point != null}, base known={_baseKnown}");
         }
 
@@ -50,7 +57,7 @@ internal sealed class PumpStand
             Vector3 baseWorld = Vector3.zero;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.BaseWorld:52", 2d, $"PumpStand.BaseWorld: returns {baseWorld} (line 52)");
+                ModLog.Every("PumpStand.BaseWorld:52", Number2, $"PumpStand.BaseWorld: returns {baseWorld} (line 52)");
             }
 
             return baseWorld;
@@ -62,7 +69,8 @@ internal sealed class PumpStand
                 : _point.position;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.BaseWorld:64", 2d, $"PumpStand.BaseWorld: returns {baseWorldResult} (line 64)");
+                ModLog.Every("PumpStand.BaseWorld:64", Number2,
+                    $"PumpStand.BaseWorld: returns {baseWorldResult} (line 64)");
             }
 
             return baseWorldResult;
@@ -74,7 +82,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.Begin", 2d,
+            ModLog.Every("PumpStand.Begin", Number2,
                 $"PumpStand.Begin: point={_point != null}, face pump={ModSettings.FacePump.Value}");
         }
 
@@ -82,7 +90,7 @@ internal sealed class PumpStand
         {
             Vector3 dir = _lever.position - _point.position;
             dir.y = 0f;
-            if (dir.sqrMagnitude > 0.0001f)
+            if (dir.sqrMagnitude > Epsilon0p0001)
             {
                 _point.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up) *
                                   Quaternion.Euler(0f, ModSettings.StandYawOffset.Value, 0f);
@@ -94,7 +102,7 @@ internal sealed class PumpStand
         {
             Vector3 toLever = _lever.position - BaseWorld();
             toLever.y = 0f;
-            if (toLever.sqrMagnitude > 0.0001f)
+            if (toLever.sqrMagnitude > Epsilon0p0001)
             {
                 _fwd = toLever.normalized;
             }
@@ -108,7 +116,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.End", 2d, $"PumpStand.End(): tick={Environment.TickCount}");
+            ModLog.Every("PumpStand.End", Number2, $"PumpStand.End(): tick={Environment.TickCount}");
         }
 
         ResetAuto();
@@ -119,7 +127,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.ResetAuto", 2d, $"PumpStand.ResetAuto(): tick={Environment.TickCount}");
+            ModLog.Every("PumpStand.ResetAuto", Number2, $"PumpStand.ResetAuto(): tick={Environment.TickCount}");
         }
 
         _autoStep = 0f;
@@ -144,14 +152,15 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.Apply", 2d, $"PumpStand.Apply: point={_point != null}, auto raise={_autoRaise}");
+            ModLog.Every("PumpStand.Apply", Number2,
+                $"PumpStand.Apply: point={_point != null}, auto raise={_autoRaise}");
         }
 
         if (_point == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.Apply:66", 2d,
+                ModLog.Every("PumpStand.Apply:66", Number2,
                     $"PumpStand.Apply: returns (line 146) - when _point == null: _point={_point}");
             }
 
@@ -172,14 +181,14 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.AutoReach", 2d, $"PumpStand.AutoReach(need={need}, phase={phase})");
+            ModLog.Every("PumpStand.AutoReach", Number2, $"PumpStand.AutoReach(need={need}, phase={phase})");
         }
 
         if (!ModSettings.AutoReach.Value || _point == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.AutoReach:78", 2d,
+                ModLog.Every("PumpStand.AutoReach:78", Number2,
                     $"PumpStand.AutoReach: returns (line 174) - inputs (need={need}, phase={phase})");
             }
 
@@ -196,7 +205,7 @@ internal sealed class PumpStand
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpStand.AutoReach:82", 2d,
+                    ModLog.Every("PumpStand.AutoReach:82", Number2,
                         $"PumpStand.AutoReach: returns (line 191) - inputs (need={need}, phase={phase})");
                 }
 
@@ -208,7 +217,7 @@ internal sealed class PumpStand
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.AutoReach:84", 2d,
+                ModLog.Every("PumpStand.AutoReach:84", Number2,
                     $"PumpStand.AutoReach: returns (line 203) - inputs (need={need}, phase={phase})");
             }
 
@@ -216,13 +225,13 @@ internal sealed class PumpStand
         }
 
         need = Mathf.Max(need, _pendingNeed);
-        if (need <= 0.005f)
+        if (need <= Epsilon0p005)
         {
             _pendingNeed = 0f;
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpStand.AutoReach:86", 2d,
+                    ModLog.Every("PumpStand.AutoReach:86", Number2,
                         $"PumpStand.AutoReach: returns (line 217) - inputs (need={need}, phase={phase})");
                 }
 
@@ -233,11 +242,11 @@ internal sealed class PumpStand
         float d = Mathf.Min(need, 0.5f * Time.deltaTime); // smooth, at most 0.5 m/s
         float stepRoom = ModSettings.MaxAutoStep.Value - _autoStep,
             raiseRoom = ModSettings.MaxAutoRaise.Value - _autoRaise;
-        if (stepRoom > 0.001f)
+        if (stepRoom > Epsilon0p001)
         {
             _autoStep += Mathf.Min(d, stepRoom);
         }
-        else if (raiseRoom > 0.001f)
+        else if (raiseRoom > Epsilon0p001)
         {
             _autoRaise += Mathf.Min(d, raiseRoom);
         }
@@ -247,7 +256,7 @@ internal sealed class PumpStand
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpStand.AutoReach:91", 2d,
+                    ModLog.Every("PumpStand.AutoReach:91", Number2,
                         $"PumpStand.AutoReach: returns (line 242) - inputs (need={need}, phase={phase})");
                 }
 

@@ -1,3 +1,5 @@
+// TarLevelPatches.cs - Tar Level
+
 using System;
 using DrainTarPit.Core;
 using HarmonyLib;
@@ -11,13 +13,15 @@ internal static partial class TarLevel
     [HarmonyPatch(typeof(Character), "SetLiquidLevel")]
     private static class Patch_SetLiquidLevel
     {
+        private const double Number24 = 2d;
+
         // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game
         // versions, so they are read by position)
         private static bool Prefix(Character __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_SetLiquidLevel.Prefix", 2d,
+                ModLog.Every("Patch_SetLiquidLevel.Prefix", Number24,
                     $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
             }
 
@@ -25,7 +29,7 @@ internal static partial class TarLevel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:18", 2d,
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:18", Number24,
                         $"Patch_SetLiquidLevel.Prefix: returns true (line 29) - inputs (__instance={__instance}, " +
                         $"__args={__args})");
                 }
@@ -37,7 +41,7 @@ internal static partial class TarLevel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:19", 2d,
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:19", Number24,
                         $"Patch_SetLiquidLevel.Prefix: returns true (line 41) - inputs (__instance={__instance}, " +
                         $"__args={__args})");
                 }
@@ -50,7 +54,7 @@ internal static partial class TarLevel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:21", 2d,
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:21", Number24,
                         $"Patch_SetLiquidLevel.Prefix: returns true (line 54) - inputs (__instance={__instance}, " +
                         $"__args={__args})");
                 }
@@ -77,7 +81,7 @@ internal static partial class TarLevel
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Patch_SetLiquidLevel.Prefix:28", 2d,
+                        ModLog.Every("Patch_SetLiquidLevel.Prefix:28", Number24,
                             $"Patch_SetLiquidLevel.Prefix: returns true (line 81) - inputs (__instance={__instance}, " +
                             $"__args={__args})");
                     }
@@ -92,7 +96,7 @@ internal static partial class TarLevel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:32", 2d,
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:32", Number24,
                         $"Patch_SetLiquidLevel.Prefix: returns false (line 96) - inputs (__instance={__instance}, " +
                         $"__args={__args})");
                 }
@@ -114,7 +118,7 @@ internal static partial class TarLevel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:34", 2d,
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:34", Number24,
                         $"Patch_SetLiquidLevel.Prefix: returns true (line 118) - inputs (__instance={__instance}, " +
                         $"__args={__args})");
                 }
@@ -129,11 +133,13 @@ internal static partial class TarLevel
     [HarmonyPatch(typeof(LiquidSurface), "UpdateFloaters")]
     private static class Patch_UpdateFloaters
     {
+        private const double Number23 = 2d;
+
         private static void Prefix(LiquidSurface __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_LiquidSurfaceUpdate.Prefix", 2d,
+                ModLog.Every("Patch_LiquidSurfaceUpdate.Prefix", Number23,
                     $"Patch_LiquidSurfaceUpdate.Prefix: purging stale entries of surface={__instance}");
             }
 
@@ -171,11 +177,13 @@ internal static partial class TarLevel
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerEnter")]
     private static class Patch_OnTriggerEnter
     {
+        private const double Number22 = 2d;
+
         private static bool Prefix(LiquidSurface __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_OnTriggerEnter.Prefix", 2d,
+                ModLog.Every("Patch_OnTriggerEnter.Prefix", Number22,
                     $"Patch_OnTriggerEnter.Prefix(__instance={__instance}, __args={__args})");
             }
 
@@ -184,7 +192,7 @@ internal static partial class TarLevel
                 bool allowEnter = TarPitTracking.AllowEnter(__instance, col);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d,
+                    ModLog.Every("Patch_OnTriggerEnter.Prefix:62", Number22,
                         $"Patch_OnTriggerEnter.Prefix: returns {allowEnter} (line 184)");
                 }
 
@@ -196,11 +204,13 @@ internal static partial class TarLevel
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerExit")]
     private static class Patch_OnTriggerExit
     {
+        private const double Number2 = 2d;
+
         private static bool Prefix(LiquidSurface __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_OnTriggerExit.Prefix", 2d,
+                ModLog.Every("Patch_OnTriggerExit.Prefix", Number2,
                     $"Patch_OnTriggerExit.Prefix(__instance={__instance}, __args={__args})");
             }
 
@@ -209,7 +219,7 @@ internal static partial class TarLevel
                 bool allowExit = TarPitTracking.AllowExit(__instance, col);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d,
+                    ModLog.Every("Patch_OnTriggerExit.Prefix:73", Number2,
                         $"Patch_OnTriggerExit.Prefix: returns {allowExit} (line 209)");
                 }
 

@@ -1,3 +1,5 @@
+// SenderThrottle.cs - Rate limit per sender (player session id) for the drain / deposit RPCs: a sender may ...
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +16,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal sealed class SenderThrottle
 {
+    private const double Number2 = 2d;
+
     internal const int PruneAbove = 32; // a server rarely has more players than this pumping at the same time
     internal const float PruneAfter = 30f; // s; far longer than any gap between two strokes of one player
 
@@ -43,7 +47,7 @@ internal sealed class SenderThrottle
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SenderThrottle.Allow", 2d, $"SenderThrottle.Allow(sender={sender}, now={now})");
+            RuleLog.Every("SenderThrottle.Allow", Number2, $"SenderThrottle.Allow(sender={sender}, now={now})");
         }
 
         float last;
@@ -57,7 +61,8 @@ internal sealed class SenderThrottle
                 bool allow = !tooSoon;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("SenderThrottle.Allow:56", 2d, $"SenderThrottle.Allow: returns {allow} (line 56)");
+                    RuleLog.Every("SenderThrottle.Allow:56", Number2,
+                        $"SenderThrottle.Allow: returns {allow} (line 56)");
                 }
 
                 return allow;
@@ -75,7 +80,8 @@ internal sealed class SenderThrottle
             bool getValue = _last.TryGetValue(sender, out stored) && Math.Abs(stored - now) < 1e-6f;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("SenderThrottle.Allow:74", 2d, $"SenderThrottle.Allow: returns {getValue} (line 74)");
+                RuleLog.Every("SenderThrottle.Allow:74", Number2,
+                    $"SenderThrottle.Allow: returns {getValue} (line 74)");
             }
 
             return getValue;
@@ -88,7 +94,7 @@ internal sealed class SenderThrottle
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SenderThrottle.Prune", 2d, $"SenderThrottle.Prune(now={now})");
+            RuleLog.Every("SenderThrottle.Prune", Number2, $"SenderThrottle.Prune(now={now})");
         }
 
         int before = _last.Count;
@@ -105,7 +111,7 @@ internal sealed class SenderThrottle
             int prune = dropped == idle.Count ? dropped : -1;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("SenderThrottle.Prune:104", 2d, $"SenderThrottle.Prune: returns {prune} (line 104)");
+                RuleLog.Every("SenderThrottle.Prune:104", Number2, $"SenderThrottle.Prune: returns {prune} (line 104)");
             }
 
             return prune;

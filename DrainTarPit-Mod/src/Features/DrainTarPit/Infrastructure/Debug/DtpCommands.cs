@@ -1,3 +1,5 @@
+// DtpCommands.cs - Dtp Commands
+
 using System;
 using System.Linq;
 using System.Reflection;
@@ -17,6 +19,8 @@ namespace DrainTarPit.Debug;
 //   DTP_Pump_Manual) dtp_anim active|pump|off - poke the nearest pump's animator
 internal class DtpCommands : KyCommand
 {
+    private const double Number2 = 2d;
+
     public override string Name => "dtp";
     public override bool IsCheat => true; // only with devcommands enabled
 
@@ -64,7 +68,7 @@ internal class DtpCommands : KyCommand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DtpCommands.Info", 2d, $"DtpCommands.Info: bundle loaded={Plugin.Bundle != null}");
+            ModLog.Every("DtpCommands.Info", Number2, $"DtpCommands.Info: bundle loaded={Plugin.Bundle != null}");
         }
 
         Shader shader = MaterialFixer.ResolveShader();

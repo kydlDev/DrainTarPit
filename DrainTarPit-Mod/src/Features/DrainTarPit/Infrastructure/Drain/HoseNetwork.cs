@@ -1,3 +1,5 @@
+// HoseNetwork.cs - Follows hose pieces from a pump snap point to the strainer (intake) or nozzle ...
+
 using System.Collections.Generic;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -40,11 +42,13 @@ internal sealed class HoseWalk
 /// </summary>
 internal static class HoseNetwork
 {
+    private const double Number2 = 2d;
+
     public static ChainResult Trace(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Trace", 2d,
+            ModLog.Every("HoseNetwork.Trace", Number2,
                 $"HoseNetwork.Trace(pump={pump}, snapKey={snapKey}, wantedTerminal={wantedTerminal})");
         }
 
@@ -53,7 +57,7 @@ internal static class HoseNetwork
             var trace = new ChainResult { Ok = w.Ok, Reason = w.Reason, Terminal = w.Terminal, Pieces = w.Links.Count };
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HoseNetwork.Trace:40", 2d, $"HoseNetwork.Trace: returns {trace} (line 40)");
+                ModLog.Every("HoseNetwork.Trace:40", Number2, $"HoseNetwork.Trace: returns {trace} (line 40)");
             }
 
             return trace;
@@ -64,7 +68,7 @@ internal static class HoseNetwork
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Walk", 2d,
+            ModLog.Every("HoseNetwork.Walk", Number2,
                 $"HoseNetwork.Walk(pump={pump}, snapKey={snapKey}, wantedTerminal={wantedTerminal})");
         }
 
@@ -86,7 +90,7 @@ internal static class HoseNetwork
                 HoseWalk walk = res;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HoseNetwork.Walk:50", 2d, $"HoseNetwork.Walk: returns {walk} (line 50)");
+                    ModLog.Every("HoseNetwork.Walk:50", Number2, $"HoseNetwork.Walk: returns {walk} (line 50)");
                 }
 
                 return walk;
@@ -135,7 +139,8 @@ internal static class HoseNetwork
                     HoseWalk walkResult = res;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("HoseNetwork.Walk:73", 2d, $"HoseNetwork.Walk: returns {walkResult} (line 73)");
+                        ModLog.Every("HoseNetwork.Walk:73", Number2,
+                            $"HoseNetwork.Walk: returns {walkResult} (line 73)");
                     }
 
                     return walkResult;
@@ -153,7 +158,8 @@ internal static class HoseNetwork
                     HoseWalk walkValue = res;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("HoseNetwork.Walk:77", 2d, $"HoseNetwork.Walk: returns {walkValue} (line 77)");
+                        ModLog.Every("HoseNetwork.Walk:77", Number2,
+                            $"HoseNetwork.Walk: returns {walkValue} (line 77)");
                     }
 
                     return walkValue;
@@ -169,7 +175,7 @@ internal static class HoseNetwork
                     HoseWalk walk2 = res;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("HoseNetwork.Walk:81", 2d, $"HoseNetwork.Walk: returns {walk2} (line 81)");
+                        ModLog.Every("HoseNetwork.Walk:81", Number2, $"HoseNetwork.Walk: returns {walk2} (line 81)");
                     }
 
                     return walk2;
@@ -193,7 +199,7 @@ internal static class HoseNetwork
                     HoseWalk walk3 = res;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("HoseNetwork.Walk:86", 2d, $"HoseNetwork.Walk: returns {walk3} (line 86)");
+                        ModLog.Every("HoseNetwork.Walk:86", Number2, $"HoseNetwork.Walk: returns {walk3} (line 86)");
                     }
 
                     return walk3;
@@ -209,7 +215,7 @@ internal static class HoseNetwork
             HoseWalk walk4 = res;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HoseNetwork.Walk:91", 2d, $"HoseNetwork.Walk: returns {walk4} (line 91)");
+                ModLog.Every("HoseNetwork.Walk:91", Number2, $"HoseNetwork.Walk: returns {walk4} (line 91)");
             }
 
             return walk4;

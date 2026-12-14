@@ -1,3 +1,5 @@
+// InGameTestsContractTests.cs - The mod's in-game tests (src/Testing/InGameTests.cs) are found by Kydl.GameProbe by ...
+
 using System;
 using System.Linq;
 using System.Reflection;

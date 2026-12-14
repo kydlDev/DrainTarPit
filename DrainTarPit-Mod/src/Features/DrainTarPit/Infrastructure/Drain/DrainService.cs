@@ -1,3 +1,5 @@
+// DrainService.cs - Stroke Result
+
 using System;
 using System.Text;
 using DrainTarPit.Building;
@@ -27,11 +29,15 @@ internal sealed class StrokeResult
 /// strainer: it is locked to tar or water when it is built (DtpPiece.Liquid) and the pipe system only ever moves that.
 internal static class DrainService
 {
+    private const double Number2 = 2d;
+    private const float Number0p01 = 0.01f;
+    private const float Number0p05 = 0.05f;
+
     private static Check Evaluate(DtpPiece pump)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.Evaluate", 2d, $"Check.Evaluate(pump={pump})");
+            ModLog.Every("Check.Evaluate", Number2, $"Check.Evaluate(pump={pump})");
         }
 
         var c = new Check();
@@ -44,7 +50,7 @@ internal static class DrainService
                 Check evaluate = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Evaluate:42", 2d, $"Check.Evaluate: returns {evaluate} (line 42)");
+                    ModLog.Every("Check.Evaluate:42", Number2, $"Check.Evaluate: returns {evaluate} (line 42)");
                 }
 
                 return evaluate;
@@ -58,7 +64,7 @@ internal static class DrainService
                 Check evaluateResult = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Evaluate:43", 2d, $"Check.Evaluate: returns {evaluateResult} (line 43)");
+                    ModLog.Every("Check.Evaluate:43", Number2, $"Check.Evaluate: returns {evaluateResult} (line 43)");
                 }
 
                 return evaluateResult;
@@ -83,7 +89,7 @@ internal static class DrainService
                 Check evaluateValue = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Evaluate:55", 2d, $"Check.Evaluate: returns {evaluateValue} (line 55)");
+                    ModLog.Every("Check.Evaluate:55", Number2, $"Check.Evaluate: returns {evaluateValue} (line 55)");
                 }
 
                 return evaluateValue;
@@ -94,7 +100,7 @@ internal static class DrainService
             Check evaluate2 = c.Liquid == PumpLiquid.Water ? CheckWater(c) : CheckTar(c);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Evaluate:56", 2d, $"Check.Evaluate: returns {evaluate2} (line 56)");
+                ModLog.Every("Check.Evaluate:56", Number2, $"Check.Evaluate: returns {evaluate2} (line 56)");
             }
 
             return evaluate2;
@@ -105,7 +111,7 @@ internal static class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckTar", 2d, $"Check.CheckTar(c={c})");
+            ModLog.Every("Check.CheckTar", Number2, $"Check.CheckTar(c={c})");
         }
 
         Vector3 at;
@@ -117,7 +123,7 @@ internal static class DrainService
                 Check checkTar = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:64", 2d, $"Check.CheckTar: returns {checkTar} (line 64)");
+                    ModLog.Every("Check.CheckTar:64", Number2, $"Check.CheckTar: returns {checkTar} (line 64)");
                 }
 
                 return checkTar;
@@ -131,7 +137,7 @@ internal static class DrainService
                 Check checkTarResult = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:65", 2d, $"Check.CheckTar: returns {checkTarResult} (line 65)");
+                    ModLog.Every("Check.CheckTar:65", Number2, $"Check.CheckTar: returns {checkTarResult} (line 65)");
                 }
 
                 return checkTarResult;
@@ -145,14 +151,14 @@ internal static class DrainService
         // only when the tip is really BELOW the tar surface: a nozzle hanging above / beside a pit (the grid is a 2D
         // area, depth is read straight under the tip) is not in the tar
         if (TarPits.TrySample(c.Nozzle, out np, out nd, out ns) && nd >= ModSettings.MinTarDepth.Value &&
-            c.Nozzle.y <= ns + 0.05f)
+            c.Nozzle.y <= ns + Number0p05)
         {
             c.Problem = Loc.T("dtp_err_nozzle_in_tar");
             {
                 Check checkTarValue = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:72", 2d, $"Check.CheckTar: returns {checkTarValue} (line 72)");
+                    ModLog.Every("Check.CheckTar:72", Number2, $"Check.CheckTar: returns {checkTarValue} (line 72)");
                 }
 
                 return checkTarValue;
@@ -163,7 +169,7 @@ internal static class DrainService
             Check checkTar2 = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.CheckTar:73", 2d, $"Check.CheckTar: returns {checkTar2} (line 73)");
+                ModLog.Every("Check.CheckTar:73", Number2, $"Check.CheckTar: returns {checkTar2} (line 73)");
             }
 
             return checkTar2;
@@ -177,7 +183,7 @@ internal static class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckWater", 2d, $"Check.CheckWater(c={c})");
+            ModLog.Every("Check.CheckWater", Number2, $"Check.CheckWater(c={c})");
         }
 
         if (!ModSettings.AllowWater.Value)
@@ -187,7 +193,7 @@ internal static class DrainService
                 Check checkWater = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckWater:81", 2d, $"Check.CheckWater: returns {checkWater} (line 81)");
+                    ModLog.Every("Check.CheckWater:81", Number2, $"Check.CheckWater: returns {checkWater} (line 81)");
                 }
 
                 return checkWater;
@@ -203,14 +209,14 @@ internal static class DrainService
             LiquidVolume wp;
             float wd, ws;
             if (TarPits.TrySample(c.Nozzle, out wp, out wd, out ws, LiquidType.Water) &&
-                wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + 0.05f)
+                wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + Number0p05)
             {
                 c.Problem = Loc.T("dtp_err_nozzle_in_water");
                 {
                     Check checkWaterResult = c;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Check.CheckWater:89", 2d,
+                        ModLog.Every("Check.CheckWater:89", Number2,
                             $"Check.CheckWater: returns {checkWaterResult} (line 89)");
                     }
 
@@ -219,14 +225,14 @@ internal static class DrainService
             }
 
             float gd, gs;
-            if (Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + 0.05f)
+            if (Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + Number0p05)
             {
                 c.Problem = Loc.T("dtp_err_nozzle_in_water");
                 {
                     Check checkWaterValue = c;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Check.CheckWater:91", 2d,
+                        ModLog.Every("Check.CheckWater:91", Number2,
                             $"Check.CheckWater: returns {checkWaterValue} (line 91)");
                     }
 
@@ -238,7 +244,7 @@ internal static class DrainService
                 Check checkWater2 = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckWater:92", 2d, $"Check.CheckWater: returns {checkWater2} (line 92)");
+                    ModLog.Every("Check.CheckWater:92", Number2, $"Check.CheckWater: returns {checkWater2} (line 92)");
                 }
 
                 return checkWater2;
@@ -255,7 +261,7 @@ internal static class DrainService
                 Check checkWater3 = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckWater:97", 2d, $"Check.CheckWater: returns {checkWater3} (line 97)");
+                    ModLog.Every("Check.CheckWater:97", Number2, $"Check.CheckWater: returns {checkWater3} (line 97)");
                 }
 
                 return checkWater3;
@@ -269,7 +275,7 @@ internal static class DrainService
                 Check checkWater4 = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckWater:98", 2d, $"Check.CheckWater: returns {checkWater4} (line 98)");
+                    ModLog.Every("Check.CheckWater:98", Number2, $"Check.CheckWater: returns {checkWater4} (line 98)");
                 }
 
                 return checkWater4;
@@ -281,14 +287,15 @@ internal static class DrainService
         c.Center = c.Tip;
 
         float nd, ns;
-        if (Liquids.WaterDepthAt(c.Nozzle, out nd, out ns) && c.Nozzle.y <= ns + 0.05f)
+        if (Liquids.WaterDepthAt(c.Nozzle, out nd, out ns) && c.Nozzle.y <= ns + Number0p05)
         {
             c.Problem = Loc.T("dtp_err_nozzle_in_water");
             {
                 Check checkWater5 = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckWater:104", 2d, $"Check.CheckWater: returns {checkWater5} (line 104)");
+                    ModLog.Every("Check.CheckWater:104", Number2,
+                        $"Check.CheckWater: returns {checkWater5} (line 104)");
                 }
 
                 return checkWater5;
@@ -299,7 +306,7 @@ internal static class DrainService
             Check checkWater6 = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.CheckWater:105", 2d, $"Check.CheckWater: returns {checkWater6} (line 105)");
+                ModLog.Every("Check.CheckWater:105", Number2, $"Check.CheckWater: returns {checkWater6} (line 105)");
             }
 
             return checkWater6;
@@ -361,7 +368,7 @@ internal static class DrainService
                 StrokeResult strokeResult = r;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Stroke:132", 2d, $"Check.Stroke: returns {strokeResult} (line 132)");
+                    ModLog.Every("Check.Stroke:132", Number2, $"Check.Stroke: returns {strokeResult} (line 132)");
                 }
 
                 return strokeResult;
@@ -383,7 +390,7 @@ internal static class DrainService
             StrokeResult strokeValue = StrokeWater(pump, pumpView, c, r);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Stroke:139", 2d, $"Check.Stroke: returns {strokeValue} (line 139)");
+                ModLog.Every("Check.Stroke:139", Number2, $"Check.Stroke: returns {strokeValue} (line 139)");
             }
 
             return strokeValue;
@@ -391,7 +398,7 @@ internal static class DrainService
 
         float radius = ModSettings.DrainRadius.Value;
         float avail = TarPitDrain.Available(c.Pit, c.Center, radius);
-        if (avail < 0.01f)
+        if (avail < Number0p01)
         {
             r.Dry = true;
             r.Message = Loc.T("dtp_err_air");
@@ -399,7 +406,7 @@ internal static class DrainService
                 StrokeResult stroke2 = r;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Stroke:143", 2d, $"Check.Stroke: returns {stroke2} (line 143)");
+                    ModLog.Every("Check.Stroke:143", Number2, $"Check.Stroke: returns {stroke2} (line 143)");
                 }
 
                 return stroke2;
@@ -419,7 +426,7 @@ internal static class DrainService
             StrokeResult stroke3 = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Stroke:152", 2d, $"Check.Stroke: returns {stroke3} (line 152)");
+                ModLog.Every("Check.Stroke:152", Number2, $"Check.Stroke: returns {stroke3} (line 152)");
             }
 
             return stroke3;
@@ -432,7 +439,8 @@ internal static class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.StrokeWater", 2d, $"Check.StrokeWater(pump={pump}, pumpView={pumpView}, c={c}, r={r})");
+            ModLog.Every("Check.StrokeWater", Number2,
+                $"Check.StrokeWater(pump={pump}, pumpView={pumpView}, c={c}, r={r})");
         }
 
         r.Volume = ModSettings.VolumePerStroke.Value;
@@ -443,7 +451,7 @@ internal static class DrainService
             StrokeResult strokeWater = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.StrokeWater:164", 2d, $"Check.StrokeWater: returns {strokeWater} (line 164)");
+                ModLog.Every("Check.StrokeWater:164", Number2, $"Check.StrokeWater: returns {strokeWater} (line 164)");
             }
 
             return strokeWater;
@@ -456,14 +464,14 @@ internal static class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.MarkLiquid", 2d, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
+            ModLog.Every("Check.MarkLiquid", Number2, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
         }
 
         if (pumpView == null || !pumpView.IsValid() || !pumpView.IsOwner())
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.MarkLiquid:171", 2d,
+                ModLog.Every("Check.MarkLiquid:171", Number2,
                     $"Check.MarkLiquid: returns (line 171) - inputs (pumpView={pumpView}, liquid={liquid})");
             }
 
@@ -491,7 +499,7 @@ internal static class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:184", 2d,
+                ModLog.Every("Check.Poured:184", Number2,
                     $"Check.Poured: returns (line 184) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }
@@ -510,11 +518,8 @@ internal static class DrainService
             }
         }
 
-        Vector3
-            at = nozzleTip +
-                 // start the spurt in FRONT of the nozzle's open end (the stretched droplets trail back along the
-                 // stream)
-                 dir * 0.2f;
+        // start the spurt in FRONT of the nozzle's open end (the stretched droplets trail back along the stream)
+        Vector3 at = nozzleTip + dir * 0.2f;
         // the liquid lands where the stream lands and fills the hole / basin / moat there T-069: only with
         // WaterAndTarPools (PoolHooks.Deposit); without it the liquid just pours out visually
         Action deposit = null;
@@ -533,7 +538,7 @@ internal static class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:199", 2d,
+                ModLog.Every("Check.Poured:199", Number2,
                     $"Check.Poured: returns (line 199) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }
@@ -545,7 +550,7 @@ internal static class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:200", 2d,
+                ModLog.Every("Check.Poured:200", Number2,
                     $"Check.Poured: returns (line 200) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }

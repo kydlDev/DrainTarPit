@@ -1,3 +1,5 @@
+// TarPitFlow.cs - Flow boost: raises the viscosity of a pool while it is poured into so the liquid ...
+
 using System.Collections.Generic;
 using System.Reflection;
 using DrainTarPit.Core;
@@ -13,6 +15,9 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitFlow
 {
+    private const double Number2 = 2d;
+    private const float Number1p001 = 1.001f;
+
     // --- flow boost
     // --------------------------------------------------------------------------------------------------- The pit
     // simulation moves tar between neighbouring cells with min(sqrt(height difference * m_viscocity), difference / 2)
@@ -59,15 +64,15 @@ internal static class TarPitFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitFlow.BoostFlow", 2d, $"TarPitFlow.BoostFlow(v={v})");
+            ModLog.Every("TarPitFlow.BoostFlow", Number2, $"TarPitFlow.BoostFlow(v={v})");
         }
 
         float k = ModSettings.PitFlowBoost.Value, secs = ModSettings.PitFlowBoostSeconds.Value;
-        if (FVisc == null || k <= 1.001f || secs <= 0f)
+        if (FVisc == null || k <= Number1p001 || secs <= 0f)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitFlow.BoostFlow:37", 2d,
+                ModLog.Every("TarPitFlow.BoostFlow:37", Number2,
                     $"TarPitFlow.BoostFlow: returns (line 37) - inputs (v={v})");
             }
 
@@ -82,7 +87,7 @@ internal static class TarPitFlow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitFlow.BoostFlow:42", 2d,
+                    ModLog.Every("TarPitFlow.BoostFlow:42", Number2,
                         $"TarPitFlow.BoostFlow: returns (line 42) - inputs (v={v})");
                 }
 
@@ -100,7 +105,7 @@ internal static class TarPitFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitFlow.UnboostIfDone", 2d, $"TarPitFlow.UnboostIfDone(v={v}, force={force})");
+            ModLog.Every("TarPitFlow.UnboostIfDone", Number2, $"TarPitFlow.UnboostIfDone(v={v}, force={force})");
         }
 
         float[] b;
@@ -108,7 +113,7 @@ internal static class TarPitFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitFlow.UnboostIfDone:53", 2d,
+                ModLog.Every("TarPitFlow.UnboostIfDone:53", Number2,
                     $"TarPitFlow.UnboostIfDone: returns (line 53) - inputs (v={v}, force={force})");
             }
 

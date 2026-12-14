@@ -1,3 +1,5 @@
+// PieceUnlockRulesTests.cs - User, 2026-11-04: the pipes are learned only after tar has been collected, the pump ...
+
 using DrainTarPit.Building;
 
 namespace DrainTarPit.Tests.Unit;

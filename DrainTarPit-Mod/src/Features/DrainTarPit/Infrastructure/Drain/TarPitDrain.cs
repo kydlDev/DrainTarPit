@@ -1,3 +1,5 @@
+// TarPitDrain.cs - Draining a pit with the pump (RPC to the pit owner, DrainLocal) and the slow refill of ...
+
 using System;
 using System.Collections.Generic;
 using DrainTarPit.Core;
@@ -14,6 +16,12 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitDrain
 {
+    private const double Number2 = 2d;
+    private const float Number0p01 = 0.01f;
+    private const float Number22 = 2f;
+    private const double Number1000 = 1000.0;
+    private const float Epsilon0p001 = 0.001f;
+
     private const string
         VarRefillTime = "DTP_refillT",
         VarRefillTimeOld =
@@ -34,7 +42,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.Available", 2d, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
+            ModLog.Every("TarPitDrain.Available", Number2, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
         }
 
         float sum = 0f;
@@ -43,7 +51,8 @@ internal static class TarPitDrain
             float available = sum * v.m_scale * v.m_scale;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.Available:46", 2d, $"TarPitDrain.Available: returns {available} (line 46)");
+                ModLog.Every("TarPitDrain.Available:46", Number2,
+                    $"TarPitDrain.Available: returns {available} (line 46)");
             }
 
             return available;
@@ -56,7 +65,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.Weight", 2d, $"TarPitDrain.Weight(distSqOverRadiusSq={distSqOverRadiusSq})");
+            ModLog.Every("TarPitDrain.Weight", Number2, $"TarPitDrain.Weight(distSqOverRadiusSq={distSqOverRadiusSq})");
         }
 
         float t = Mathf.Clamp01(1f - distSqOverRadiusSq);
@@ -64,7 +73,7 @@ internal static class TarPitDrain
             float weightResult = 0.2f + 0.8f * t * t;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.Weight:67", 2d, $"TarPitDrain.Weight: returns {weightResult} (line 67)");
+                ModLog.Every("TarPitDrain.Weight:67", Number2, $"TarPitDrain.Weight: returns {weightResult} (line 67)");
             }
 
             return weightResult;
@@ -75,7 +84,8 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.ForCells", 2d, $"TarPitDrain.ForCells(v={v}, c={c}, radius={radius}, f={f})");
+            ModLog.Every("TarPitDrain.ForCells", Number2,
+                $"TarPitDrain.ForCells(v={v}, c={c}, radius={radius}, f={f})");
         }
 
         using (Hold(v))
@@ -88,7 +98,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.ForCellsLocked", 2d,
+            ModLog.Every("TarPitDrain.ForCellsLocked", Number2,
                 $"TarPitDrain.ForCellsLocked(v={v}, c={c}, radius={radius}, f={f})");
         }
 
@@ -126,7 +136,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RequestDrain", 2d,
+            ModLog.Every("TarPitDrain.RequestDrain", Number2,
                 $"TarPitDrain.RequestDrain(v={v}, center={center}, radius={radius}, volume={volume}, " +
                 $"nozzleTip={nozzleTip}, pumpId={pumpId})");
         }
@@ -136,7 +146,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RequestDrain:68", 2d,
+                ModLog.Every("TarPitDrain.RequestDrain:68", Number2,
                     $"TarPitDrain.RequestDrain: returns (line 140) - inputs (v={v}, center={center}, " +
                     $"radius={radius}, " +
                     $"volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})");
@@ -168,8 +178,8 @@ internal static class TarPitDrain
             return;
         }
 
-        volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * 1.01f + 0.001f);
-        radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + 0.01f);
+        volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * 1.01f + Epsilon0p001);
+        radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Number0p01);
         if (!InGrid(v, ToGrid(v, center)))
         {
             ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, " + center.ToString("0.0") +
@@ -197,7 +207,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.OnDrainRequest:198", 2d,
+                ModLog.Every("TarPitDrain.OnDrainRequest:198", Number2,
                     $"TarPitDrain.OnDrainRequest: returns (line 198) - inputs (v={v}, sender={sender}, pkg={pkg})");
             }
 
@@ -209,7 +219,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.OnDrainRequest:100", 2d,
+                ModLog.Every("TarPitDrain.OnDrainRequest:100", Number2,
                     $"TarPitDrain.OnDrainRequest: returns (line 206) - inputs (v={v}, sender={sender}, pkg={pkg})");
             }
 
@@ -229,7 +239,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.OnDrained", 2d, $"TarPitDrain.OnDrained(v={v}, sender={sender}, pkg={pkg})");
+            ModLog.Every("TarPitDrain.OnDrained", Number2, $"TarPitDrain.OnDrained(v={v}, sender={sender}, pkg={pkg})");
         }
 
         float removed = pkg.ReadSingle();
@@ -243,10 +253,10 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.NowMs", 2d, $"TarPitDrain.NowMs(): tick={Environment.TickCount}");
+            ModLog.Every("TarPitDrain.NowMs", Number2, $"TarPitDrain.NowMs(): tick={Environment.TickCount}");
         }
 
-        return ZNet.instance != null ? (long)(ZNet.instance.GetTimeSeconds() * 1000.0) : 0L;
+        return ZNet.instance != null ? (long)(ZNet.instance.GetTimeSeconds() * Number1000) : 0L;
     }
 
     /// Runs on the pit's owner. Returns the volume actually removed.
@@ -257,7 +267,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.DrainLocal:121", 2d,
+                ModLog.Every("TarPitDrain.DrainLocal:121", Number2,
                     $"TarPitDrain.DrainLocal: returns 0f (line 250) - inputs (v={v}, center={center}, " +
                     $"radius={radius}, volume={volume})");
             }
@@ -276,7 +286,7 @@ internal static class TarPitDrain
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.DrainLocal:129", 2d,
+                    ModLog.Every("TarPitDrain.DrainLocal:129", Number2,
                         $"TarPitDrain.DrainLocal: returns 0f (line 269) - inputs (v={v}, center={center}, " +
                         $"radius={radius}, volume={volume})");
                 }
@@ -329,7 +339,7 @@ internal static class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RefillTick", 2d, $"TarPitDrain.RefillTick(v={v}, dt={dt})");
+            ModLog.Every("TarPitDrain.RefillTick", Number2, $"TarPitDrain.RefillTick(v={v}, dt={dt})");
         }
 
         float minutes = ModSettings.RefillMinutes.Value;
@@ -337,7 +347,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RefillTick:161", 2d,
+                ModLog.Every("TarPitDrain.RefillTick:161", Number2,
                     $"TarPitDrain.RefillTick: returns (line 330) - inputs (v={v}, dt={dt})");
             }
 
@@ -349,7 +359,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RefillTick:163", 2d,
+                ModLog.Every("TarPitDrain.RefillTick:163", Number2,
                     $"TarPitDrain.RefillTick: returns (line 342) - inputs (v={v}, dt={dt})");
             }
 
@@ -359,13 +369,13 @@ internal static class TarPitDrain
         float t;
         RefillTimers.TryGetValue(v, out t);
         t += dt;
-        if (t < 2f)
+        if (t < Number22)
         {
             RefillTimers[v] = t;
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.RefillTick:166", 2d,
+                    ModLog.Every("TarPitDrain.RefillTick:166", Number2,
                         $"TarPitDrain.RefillTick: returns (line 358) - inputs (v={v}, dt={dt})");
                 }
 
@@ -380,7 +390,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RefillTick:170", 2d,
+                ModLog.Every("TarPitDrain.RefillTick:170", Number2,
                     $"TarPitDrain.RefillTick: returns (line 373) - inputs (v={v}, dt={dt})");
             }
 
@@ -392,7 +402,7 @@ internal static class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RefillTick:172", 2d,
+                ModLog.Every("TarPitDrain.RefillTick:172", Number2,
                     $"TarPitDrain.RefillTick: returns (line 385) - inputs (v={v}, dt={dt})");
             }
 
@@ -413,11 +423,11 @@ internal static class TarPitDrain
             }
 
             float deficit = baseline - depthSum * scale2;
-            if (deficit < 0.01f)
+            if (deficit < Number0p01)
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.RefillTick:181", 2d,
+                    ModLog.Every("TarPitDrain.RefillTick:181", Number2,
                         $"TarPitDrain.RefillTick: returns (line 410) - inputs (v={v}, dt={dt})");
                 }
 
@@ -431,7 +441,7 @@ internal static class TarPitDrain
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.RefillTick:185", 2d,
+                    ModLog.Every("TarPitDrain.RefillTick:185", Number2,
                         $"TarPitDrain.RefillTick: returns (line 424) - inputs (v={v}, dt={dt})");
                 }
 
@@ -443,7 +453,7 @@ internal static class TarPitDrain
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.RefillTick:187", 2d,
+                    ModLog.Every("TarPitDrain.RefillTick:187", Number2,
                         $"TarPitDrain.RefillTick: returns (line 436) - inputs (v={v}, dt={dt})");
                 }
 

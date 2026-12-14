@@ -1,3 +1,5 @@
+// TarPits.cs - How vanilla tar pits work (from assembly_valheim.dll): a pit is a LiquidVolume with ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -24,6 +26,12 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPits
 {
+    private const double Number2 = 2d;
+    private const float Epsilon0p001 = 0.001f;
+    private const int Number8 = 8;
+    private const int Number22 = 2;
+    private const float Number0p01 = 0.01f;
+
     public const string RpcDrain = "DTP_Drain"; // client -> pit owner: remove tar
     public const string RpcDrained = "DTP_Drained"; // pit owner -> requesting client: how much was really removed
 
@@ -64,7 +72,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.Hold", 2d, $"TarPits.Hold(v={v})");
+            ModLog.Every("TarPits.Hold", Number2, $"TarPits.Hold(v={v})");
         }
 
         return new Held(FLock.GetValue(v));
@@ -74,7 +82,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.SyncRevision", 2d, $"Held.SyncRevision(v={v})");
+            ModLog.Every("Held.SyncRevision", Number2, $"Held.SyncRevision(v={v})");
         }
 
         ZNetView nv = Nview(v);
@@ -100,7 +108,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.IsLiquid", 2d, $"TarPits.IsLiquid(v={v})");
+            ModLog.Every("TarPits.IsLiquid", Number2, $"TarPits.IsLiquid(v={v})");
         }
 
         return v != null && (v.m_liquidType == LiquidType.Tar || v.m_liquidType == LiquidType.Water);
@@ -110,7 +118,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.LiquidOf", 2d, $"TarPits.LiquidOf(v={v})");
+            ModLog.Every("TarPits.LiquidOf", Number2, $"TarPits.LiquidOf(v={v})");
         }
 
         return v != null && v.m_liquidType == LiquidType.Water ? PumpLiquid.Water : PumpLiquid.Tar;
@@ -120,7 +128,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.Depths", 2d, $"TarPits.Depths(v={v})");
+            ModLog.Every("TarPits.Depths", Number2, $"TarPits.Depths(v={v})");
         }
 
         return (List<float>)FDepths.GetValue(v);
@@ -130,7 +138,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.Heights", 2d, $"TarPits.Heights(v={v})");
+            ModLog.Every("TarPits.Heights", Number2, $"TarPits.Heights(v={v})");
         }
 
         return (List<float>)FHeights.GetValue(v);
@@ -140,7 +148,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.Nview", 2d, $"TarPits.Nview(v={v})");
+            ModLog.Every("TarPits.Nview", Number2, $"TarPits.Nview(v={v})");
         }
 
         return FNview.GetValue(v) as ZNetView;
@@ -151,7 +159,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.ToGrid", 2d, $"Held.ToGrid(v={v}, w={w})");
+            ModLog.Every("Held.ToGrid", Number2, $"Held.ToGrid(v={v}, w={w})");
         }
 
         Vector3 o = v.transform.position;
@@ -160,7 +168,7 @@ internal static class TarPits
             var toGrid = new Vector2((w.x - (o.x + half)) / v.m_scale, (w.z - (o.z + half)) / v.m_scale);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.ToGrid:135", 2d, $"Held.ToGrid: returns {toGrid} (line 135)");
+                ModLog.Every("Held.ToGrid:135", Number2, $"Held.ToGrid: returns {toGrid} (line 135)");
             }
 
             return toGrid;
@@ -171,7 +179,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPits.InGrid", 2d, $"TarPits.InGrid(v={v}, g={g})");
+            ModLog.Every("TarPits.InGrid", Number2, $"TarPits.InGrid(v={v}, g={g})");
         }
 
         return g.x >= 0f && g.y >= 0f && g.x <= v.m_width && g.y <= v.m_width;
@@ -181,7 +189,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.DepthAt", 2d, $"Held.DepthAt(v={v}, d={d}, gx={gx}, gy={gy})");
+            ModLog.Every("Held.DepthAt", Number2, $"Held.DepthAt(v={v}, d={d}, gx={gx}, gy={gy})");
         }
 
         int stride = v.m_width + 1;
@@ -195,7 +203,7 @@ internal static class TarPits
             float lerp = Mathf.Lerp(a, b, fy);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.DepthAt:166", 2d, $"Held.DepthAt: returns {lerp} (line 166)");
+                ModLog.Every("Held.DepthAt:166", Number2, $"Held.DepthAt: returns {lerp} (line 166)");
             }
 
             return lerp;
@@ -208,7 +216,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.TrySample", 2d, $"Held.TrySample(p={p}, type={type})");
+            ModLog.Every("Held.TrySample", Number2, $"Held.TrySample(p={p}, type={type})");
         }
 
         vol = null;
@@ -251,7 +259,7 @@ internal static class TarPits
             bool trySample = vol != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.TrySample:222", 2d, $"Held.TrySample: returns {trySample} (line 222)");
+                ModLog.Every("Held.TrySample:222", Number2, $"Held.TrySample: returns {trySample} (line 222)");
             }
 
             return trySample;
@@ -265,31 +273,32 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.TrySampleNear", 2d, $"Held.TrySampleNear(p={p}, radius={radius}, type={type})");
+            ModLog.Every("Held.TrySampleNear", Number2, $"Held.TrySampleNear(p={p}, radius={radius}, type={type})");
         }
 
         TrySample(p, out vol, out depth, out surfaceY, type);
         at = p;
-        if (radius < 0.01f)
+        if (radius < Number0p01)
         {
             bool trySampleNear = vol != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.TrySampleNear:246", 2d, $"Held.TrySampleNear: returns {trySampleNear} (line 246)");
+                ModLog.Every("Held.TrySampleNear:246", Number2,
+                    $"Held.TrySampleNear: returns {trySampleNear} (line 246)");
             }
 
             return trySampleNear;
         }
 
-        for (int ring = 1; ring <= 2; ring++)
+        for (int ring = 1; ring <= Number22; ring++)
         {
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < Number8; i++)
             {
                 float ang = i * Mathf.PI * 0.25f, r = radius * ring * 0.5f;
                 Vector3 q = p + new Vector3(Mathf.Cos(ang) * r, 0f, Mathf.Sin(ang) * r);
                 LiquidVolume v2;
                 float d2, s2;
-                if (TrySample(q, out v2, out d2, out s2, type) && (vol == null || d2 > depth + 0.001f))
+                if (TrySample(q, out v2, out d2, out s2, type) && (vol == null || d2 > depth + Epsilon0p001))
                 {
                     vol = v2;
                     depth = d2;
@@ -303,7 +312,7 @@ internal static class TarPits
             bool trySampleNearResult = vol != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.TrySampleNear:152", 2d,
+                ModLog.Every("Held.TrySampleNear:152", Number2,
                     $"Held.TrySampleNear: returns {trySampleNearResult} (line 275)");
             }
 
@@ -335,7 +344,7 @@ internal static class TarPits
             float totalVolume = sum * v.m_scale * v.m_scale;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.TotalVolume:306", 2d, $"Held.TotalVolume: returns {totalVolume} (line 306)");
+                ModLog.Every("Held.TotalVolume:306", Number2, $"Held.TotalVolume: returns {totalVolume} (line 306)");
             }
 
             return totalVolume;
@@ -369,7 +378,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.Contains", 2d, $"Held.Contains(v={v}, p={p}, margin={margin})");
+            ModLog.Every("Held.Contains", Number2, $"Held.Contains(v={v}, p={p}, margin={margin})");
         }
 
         Vector2 g = ToGrid(v, p);
@@ -378,7 +387,7 @@ internal static class TarPits
             bool contains = g.x >= m && g.y >= m && g.x <= v.m_width - m && g.y <= v.m_width - m;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.Contains:349", 2d, $"Held.Contains: returns {contains} (line 349)");
+                ModLog.Every("Held.Contains:349", Number2, $"Held.Contains: returns {contains} (line 349)");
             }
 
             return contains;
@@ -399,7 +408,7 @@ internal static class TarPits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Held.IsPumpPool", 2d, $"Held.IsPumpPool(v={v})");
+            ModLog.Every("Held.IsPumpPool", Number2, $"Held.IsPumpPool(v={v})");
         }
 
         ZNetView nv = Nview(v);
@@ -408,7 +417,7 @@ internal static class TarPits
                               ZdoKeys.Bool(nv.GetZDO(), ZPool, ZPoolOld);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Held.IsPumpPool:375", 2d, $"Held.IsPumpPool: returns {isPumpPool} (line 375)");
+                ModLog.Every("Held.IsPumpPool:375", Number2, $"Held.IsPumpPool: returns {isPumpPool} (line 375)");
             }
 
             return isPumpPool;

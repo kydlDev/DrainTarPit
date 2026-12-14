@@ -1,3 +1,5 @@
+// TarFlow.cs - Shows the tar being pulled through the hollow hoses. Every pump stroke sends a slug of ...
+
 using System;
 using System.Collections.Generic;
 using DrainTarPit.Building;
@@ -20,6 +22,15 @@ namespace DrainTarPit.Effects;
 /// </summary>
 internal static class TarFlow
 {
+    private const double Number23 = 2d;
+    private const float Number0p9 = 0.9f;
+    private const float Number0p95 = 0.95f;
+    private const float Number0p5 = 0.5f;
+    private const float Number0p02 = 0.02f;
+    private const float Number8 = 8f;
+    private const int Number82 = 8;
+    private const float Number0p1 = 0.1f;
+
     private const float BendRadius = 0.45f; // elbow centre line radius (Blender build_elbow, R)
     private const float PumpGap = 0.6f; // virtual length through the pump body (not drawn)
     private const float Step = 0.08f; // ring spacing along the path
@@ -66,14 +77,14 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slug.EnsureHost", 2d, $"Slug.EnsureHost: host exists={_host != null}");
+            ModLog.Every("Slug.EnsureHost", Number23, $"Slug.EnsureHost: host exists={_host != null}");
         }
 
         if (_host != null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slug.EnsureHost:65", 2d,
+                ModLog.Every("Slug.EnsureHost:65", Number23,
                     $"Slug.EnsureHost: returns (line 77) - when _host != null: _host={_host}");
             }
 
@@ -131,7 +142,8 @@ internal static class TarFlow
                 float claimArrival = wait;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Slug.ClaimArrival:134", 2d, $"Slug.ClaimArrival: returns {claimArrival} (line 134)");
+                    ModLog.Every("Slug.ClaimArrival:134", Number23,
+                        $"Slug.ClaimArrival: returns {claimArrival} (line 134)");
                 }
 
                 return claimArrival;
@@ -149,14 +161,14 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Schedule", 2d, $"Timed.Schedule(delay={delay}, what={what})");
+            ModLog.Every("Timed.Schedule", Number23, $"Timed.Schedule(delay={delay}, what={what})");
         }
 
         if (what == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Schedule:107", 2d,
+                ModLog.Every("Timed.Schedule:107", Number23,
                     $"Timed.Schedule: returns (line 160) - inputs (delay={delay}, what={what})");
             }
 
@@ -301,7 +313,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.DropHalfMade", 2d, $"Timed.DropHalfMade(go={go}, mesh={mesh})");
+            ModLog.Every("Timed.DropHalfMade", Number23, $"Timed.DropHalfMade(go={go}, mesh={mesh})");
         }
 
         bool tracked = false;
@@ -317,7 +329,7 @@ internal static class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.DropHalfMade:186", 2d,
+                ModLog.Every("Timed.DropHalfMade:186", Number23,
                     $"Timed.DropHalfMade: returns (line 321) - inputs (go={go}, mesh={mesh})");
             }
 
@@ -339,7 +351,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Remove", 2d, $"Timed.Remove(i={i})");
+            ModLog.Every("Timed.Remove", Number23, $"Timed.Remove(i={i})");
         }
 
         Slug s = Slugs[i];
@@ -360,7 +372,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Mat", 2d, $"Timed.Mat(liquid={liquid})");
+            ModLog.Every("Timed.Mat", Number23, $"Timed.Mat(liquid={liquid})");
         }
 
         if (liquid == PumpLiquid.Water)
@@ -368,7 +380,7 @@ internal static class TarFlow
             Material mat = WaterMat(PoolHooks.ColourFor(null, null, null));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:371", 2d, $"Timed.Mat: returns {mat} (line 371)");
+                ModLog.Every("Timed.Mat:371", Number23, $"Timed.Mat: returns {mat} (line 371)");
             }
 
             return mat;
@@ -379,7 +391,7 @@ internal static class TarFlow
             Material matResult = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:382", 2d, $"Timed.Mat: returns {matResult} (line 382)");
+                ModLog.Every("Timed.Mat:382", Number23, $"Timed.Mat: returns {matResult} (line 382)");
             }
 
             return matResult;
@@ -391,19 +403,19 @@ internal static class TarFlow
         _mat.color = c;
         if (_mat.HasProperty("_Glossiness"))
         {
-            _mat.SetFloat("_Glossiness", 0.9f);
+            _mat.SetFloat("_Glossiness", Number0p9);
         }
 
         if (_mat.HasProperty("_Metallic"))
         {
-            _mat.SetFloat("_Metallic", 0.1f);
+            _mat.SetFloat("_Metallic", Number0p1);
         }
 
         {
             Material matValue = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:406", 2d, $"Timed.Mat: returns {matValue} (line 406)");
+                ModLog.Every("Timed.Mat:406", Number23, $"Timed.Mat: returns {matValue} (line 406)");
             }
 
             return matValue;
@@ -420,7 +432,7 @@ internal static class TarFlow
             m = new Material(sh) { name = "DTP_WaterLiquid_" + style };
             if (m.HasProperty("_Glossiness"))
             {
-                m.SetFloat("_Glossiness", 0.95f);
+                m.SetFloat("_Glossiness", Number0p95);
             }
 
             if (m.HasProperty("_Metallic"))
@@ -443,7 +455,7 @@ internal static class TarFlow
             Material waterMat = m;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.WaterMat:446", 2d, $"Timed.WaterMat: returns {waterMat} (line 446)");
+                ModLog.Every("Timed.WaterMat:446", Number23, $"Timed.WaterMat: returns {waterMat} (line 446)");
             }
 
             return waterMat;
@@ -472,7 +484,7 @@ internal static class TarFlow
             Material waterMatResult = m;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.WaterMat:475", 2d, $"Timed.WaterMat: returns {waterMatResult} (line 475)");
+                ModLog.Every("Timed.WaterMat:475", Number23, $"Timed.WaterMat: returns {waterMatResult} (line 475)");
             }
 
             return waterMatResult;
@@ -487,7 +499,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Trace", 2d, $"Timed.Trace(pump={pump}, snapKey={snapKey})");
+            ModLog.Every("Timed.Trace", Number23, $"Timed.Trace(pump={pump}, snapKey={snapKey})");
         }
 
         HoseWalk w = HoseNetwork.Walk(pump, snapKey, snapKey.Contains("intake") ? DtpKind.Strainer : DtpKind.Nozzle);
@@ -495,7 +507,7 @@ internal static class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Trace:258", 2d,
+                ModLog.Every("Timed.Trace:258", Number23,
                     $"Timed.Trace: returns null (line 499) - inputs (pump={pump}, snapKey={snapKey})");
             }
 
@@ -523,7 +535,7 @@ internal static class TarFlow
             Path trace = path;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Trace:526", 2d, $"Timed.Trace: returns {trace} (line 526)");
+                ModLog.Every("Timed.Trace:526", Number23, $"Timed.Trace: returns {trace} (line 526)");
             }
 
             return trace;
@@ -535,7 +547,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.AddElbow", 2d, $"Timed.AddElbow(path={path}, elbow={elbow}, a={a}, b={b})");
+            ModLog.Every("Timed.AddElbow", Number23, $"Timed.AddElbow(path={path}, elbow={elbow}, a={a}, b={b})");
         }
 
         Vector3 c = elbow.transform.TransformPoint(ElbowCorner);
@@ -545,9 +557,9 @@ internal static class TarFlow
         path.Add(a);
         path.Add(t1);
         Vector3 d0 = t1 - o, d1 = t2 - o;
-        for (int k = 1; k < 8; k++)
+        for (int k = 1; k < Number82; k++)
         {
-            path.Add(o + Vector3.Slerp(d0, d1, k / 8f));
+            path.Add(o + Vector3.Slerp(d0, d1, k / Number8));
         }
 
         path.Add(t2);
@@ -558,7 +570,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Reverse", 2d, $"Timed.Reverse(p={p})");
+            ModLog.Every("Timed.Reverse", Number23, $"Timed.Reverse(p={p})");
         }
 
         var r = new Path();
@@ -571,7 +583,7 @@ internal static class TarFlow
             Path reverse = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Reverse:574", 2d, $"Timed.Reverse: returns {reverse} (line 574)");
+                ModLog.Every("Timed.Reverse:574", Number23, $"Timed.Reverse: returns {reverse} (line 574)");
             }
 
             return reverse;
@@ -584,7 +596,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.At", 2d, $"Timed.At(p={p}, s={s})");
+            ModLog.Every("Timed.At", Number23, $"Timed.At(p={p}, s={s})");
         }
 
         s = Mathf.Clamp(s, 0f, p.Length);
@@ -601,7 +613,7 @@ internal static class TarFlow
             var lerp = Vector3.Lerp(p.Pts[i - 1], p.Pts[i], t);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.At:604", 2d, $"Timed.At: returns {lerp} (line 604)");
+                ModLog.Every("Timed.At:604", Number23, $"Timed.At: returns {lerp} (line 604)");
             }
 
             return lerp;
@@ -613,14 +625,14 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.AddTube", 2d, $"Timed.AddTube(p={p}, s0={s0}, s1={s1}, radius={radius})");
+            ModLog.Every("Timed.AddTube", Number23, $"Timed.AddTube(p={p}, s0={s0}, s1={s1}, radius={radius})");
         }
 
         if (p == null || p.Pts.Count < 2)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.AddTube:313", 2d,
+                ModLog.Every("Timed.AddTube:313", Number23,
                     $"Timed.AddTube: returns (line 624) - inputs (p={p}, s0={s0}, s1={s1}, radius={radius})");
             }
 
@@ -629,11 +641,11 @@ internal static class TarFlow
 
         s0 = Mathf.Max(s0, 0f);
         s1 = Mathf.Min(s1, p.Length);
-        if (s1 - s0 < 0.02f)
+        if (s1 - s0 < Number0p02)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.AddTube:315", 2d,
+                ModLog.Every("Timed.AddTube:315", Number23,
                     $"Timed.AddTube: returns (line 637) - inputs (p={p}, s0={s0}, s1={s1}, radius={radius})");
             }
 
@@ -652,14 +664,14 @@ internal static class TarFlow
             float s = Mathf.Lerp(s0, s1, i / (float)(rings - 1));
             Vector3 c = At(p, s);
             Vector3 tan = (At(p, s + 0.04f) - At(p, s - 0.04f)).normalized;
-            if (tan.sqrMagnitude < 0.5f)
+            if (tan.sqrMagnitude < Number0p5)
             {
                 tan = Vector3.forward;
             }
 
             if (i == 0)
             {
-                n = Vector3.Cross(tan, Mathf.Abs(tan.y) > 0.95f ? Vector3.right : Vector3.up).normalized;
+                n = Vector3.Cross(tan, Mathf.Abs(tan.y) > Number0p95 ? Vector3.right : Vector3.up).normalized;
                 tanFirst = tan;
                 centreFirst = c;
             }
@@ -699,9 +711,9 @@ internal static class TarFlow
 
         // rounded-ish ends: one apex vertex in front of the head ring and behind the tail ring
         int apexHead = Verts.Count;
-        Verts.Add(centreLast + tanLast * radius * 0.9f);
+        Verts.Add(centreLast + tanLast * radius * Number0p9);
         int apexTail = Verts.Count;
-        Verts.Add(centreFirst - tanFirst * radius * 0.9f);
+        Verts.Add(centreFirst - tanFirst * radius * Number0p9);
         int lastRing = first + (rings - 1) * Seg;
         for (int j = 0; j < Seg; j++)
         {
@@ -719,7 +731,7 @@ internal static class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Tick", 2d, $"Timed.Tick: {Pending.Count} pending pour(s)");
+            ModLog.Every("Timed.Tick", Number23, $"Timed.Tick: {Pending.Count} pending pour(s)");
         }
 
         if (Pending.Count > 0)
@@ -769,6 +781,9 @@ internal static class TarFlow
 
     private sealed class Path
     {
+        private const double Number22 = 2d;
+        private const float Epsilon0p002 = 0.002f;
+
         public readonly List<float> Cum = new();
         public readonly List<Vector3> Pts = new();
         public float Length;
@@ -777,17 +792,17 @@ internal static class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Path.Add", 2d, $"Path.Add(p={p})");
+                ModLog.Every("Path.Add", Number22, $"Path.Add(p={p})");
             }
 
             if (Pts.Count > 0)
             {
                 float d = Vector3.Distance(Pts[Pts.Count - 1], p);
-                if (d < 0.002f)
+                if (d < Epsilon0p002)
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Path.Add:790", 2d, $"Path.Add: returns (line 790) - inputs (p={p})");
+                        ModLog.Every("Path.Add:790", Number22, $"Path.Add: returns (line 790) - inputs (p={p})");
                     }
 
                     return;
@@ -820,11 +835,13 @@ internal static class TarFlow
 
 internal sealed class TarFlowRunner : MonoBehaviour
 {
+    private const double Number2 = 2d;
+
     private void Update()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarFlowRunner.Update", 2d, $"TarFlowRunner.Update(): tick={Environment.TickCount}");
+            ModLog.Every("TarFlowRunner.Update", Number2, $"TarFlowRunner.Update(): tick={Environment.TickCount}");
         }
 
         TarFlow.Tick();

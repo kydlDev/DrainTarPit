@@ -1,3 +1,5 @@
+// DtpPiece.cs - Marks a placed bundle piece and keeps a registry of all placed pieces, so the hose ...
+
 using System;
 using System.Collections.Generic;
 using DrainTarPit.Core;
@@ -25,6 +27,8 @@ public enum DtpKind
 /// </summary>
 public class DtpPiece : MonoBehaviour
 {
+    private const double Number2 = 2d;
+
     /// Local Z distance from the strainer origin (hose side) to the end that sits in the tar.
     public const float StrainerLength = 0.9f;
 
@@ -161,7 +165,7 @@ public class DtpPiece : MonoBehaviour
             bool showHoseLook = Kind == DtpKind.Hose || Kind == DtpKind.Elbow;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DtpPiece.ShowHoseLook:81", 2d,
+                ModLog.Every("DtpPiece.ShowHoseLook:81", Number2,
                     $"DtpPiece.ShowHoseLook: returns {showHoseLook} (line 161)");
             }
 
@@ -240,7 +244,7 @@ public class DtpPiece : MonoBehaviour
             int showAllHoseLooks = n;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DtpPiece.ShowAllHoseLooks:109", 2d,
+                ModLog.Every("DtpPiece.ShowAllHoseLooks:109", Number2,
                     $"DtpPiece.ShowAllHoseLooks: returns {showAllHoseLooks} (line 240)");
             }
 
@@ -256,7 +260,7 @@ public class DtpPiece : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DtpPiece.LockLiquid:126", 2d,
+                ModLog.Every("DtpPiece.LockLiquid:126", Number2,
                     $"DtpPiece.LockLiquid: returns false (line 256) - inputs (liquid={liquid})");
             }
 
@@ -268,7 +272,7 @@ public class DtpPiece : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DtpPiece.LockLiquid:128", 2d,
+                ModLog.Every("DtpPiece.LockLiquid:128", Number2,
                     $"DtpPiece.LockLiquid: returns false (line 268) - inputs (liquid={liquid})");
             }
 
@@ -285,7 +289,7 @@ public class DtpPiece : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DtpPiece.LockLiquid:131", 2d,
+                ModLog.Every("DtpPiece.LockLiquid:131", Number2,
                     $"DtpPiece.LockLiquid: returns false (line 285) - inputs (liquid={liquid})");
             }
 

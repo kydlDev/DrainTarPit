@@ -1,3 +1,5 @@
+// ModSettingsHose.cs - The hose look config (two categories). The entries are fields of ModSettings. [World ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using DrainTarPit.Visuals;
@@ -17,6 +19,8 @@ namespace DrainTarPit;
 /// </summary>
 internal static class ModSettingsHose
 {
+    private const float Number0p45 = 0.45f;
+
     internal const string WorldSection = "World Hose Visuals", BuildSection = "Build Time Hose Visuals";
 
     public static void Bind(ConfigFile c)
@@ -36,7 +40,7 @@ internal static class ModSettingsHose
             "Opacity. Solid = every hose opaque. " +
             "Applies right away to all loaded hoses and on every world load; it never changes what a hose has " +
             "stored, so going back to Default restores each hose's own look.");
-        WorldHoseOpacity = c.Bind(WorldSection, "World Hose Opacity", 0.45f,
+        WorldHoseOpacity = c.Bind(WorldSection, "World Hose Opacity", Number0p45,
             new ConfigDescription(
                 "Opacity of all hoses in the world while World Hose Style = Transparent (0 = invisible, 1 = solid). " +
                 "Applies right away.",
@@ -47,7 +51,7 @@ internal static class ModSettingsHose
             "Style of a hose at the moment you build it: Transparent (the tar / water can be seen moving through it) " +
             "or Solid. Stored on that hose for good. " +
             "A change only affects hoses built from then on; hoses already built keep the style they were built with.");
-        BuildHoseOpacity = c.Bind(BuildSection, "Build Hose Opacity", 0.45f,
+        BuildHoseOpacity = c.Bind(BuildSection, "Build Hose Opacity", Number0p45,
             new ConfigDescription(
                 "Opacity of a hose built with Build Hose Style = Transparent (0 = invisible, 1 = solid). Stored on " +
                 "that hose for good; " +

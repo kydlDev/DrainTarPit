@@ -1,3 +1,5 @@
+// ModSettingsCommaFix.cs - A number typed with a decimal COMMA (`DrainRadius = 3,5`, the habit in most of Europe) ...
+
 using System;
 using System.Globalization;
 using System.IO;
@@ -19,6 +21,8 @@ namespace DrainTarPit;
 /// </summary>
 internal static class ModSettingsCommaFix
 {
+    private const double Number2 = 2d;
+
     private static readonly Regex Section = new(@"^\s*\[(?<s>[^\]]+)\]\s*$");
     private static readonly Regex CommaNumber = new(@"^\s*(?<k>[^=#]+?)\s*=\s*(?<v>-?\d+,\d+)\s*$");
 
@@ -58,7 +62,7 @@ internal static class ModSettingsCommaFix
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ModSettingsCommaFix.Apply:35", 2d,
+                    ModLog.Every("ModSettingsCommaFix.Apply:35", Number2,
                         $"ModSettingsCommaFix.Apply: returns (line 35) - inputs (c={c}, lines={lines})");
                 }
 

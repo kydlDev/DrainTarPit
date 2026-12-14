@@ -1,3 +1,5 @@
+// PoolHooks.cs - The colour of the water in see-through hoses and in the nozzle stream: Key = the water ...
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -22,6 +24,8 @@ namespace DrainTarPit;
 /// </summary>
 internal struct WaterColour
 {
+    private const double Number22 = 2d;
+
     public string Key;
     public Color Body, Glow;
     public static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
@@ -31,7 +35,7 @@ internal struct WaterColour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WaterColour.ToString", 2d, $"WaterColour.ToString(): tick={Environment.TickCount}");
+            ModLog.Every("WaterColour.ToString", Number22, $"WaterColour.ToString(): tick={Environment.TickCount}");
         }
 
         return Key + " (body " + Body + ", glow " + Glow + ")";
@@ -45,6 +49,8 @@ internal struct WaterColour
 /// </summary>
 internal static class PoolHooks
 {
+    private const double Number2 = 2d;
+
     /// Set by WaterAndTarPools when it is loaded (its version, for the log).
     internal static string PoolsMod = "";
 
@@ -106,7 +112,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseRegister", 2d, $"PoolHooks.RaiseRegister(v={v}, nv={nv})");
+            ModLog.Every("PoolHooks.RaiseRegister", Number2, $"PoolHooks.RaiseRegister(v={v}, nv={nv})");
         }
 
         Action<LiquidVolume, ZNetView> h = VolumeRegister;
@@ -114,7 +120,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseRegister:115", 2d,
+                ModLog.Every("PoolHooks.RaiseRegister:115", Number2,
                     $"PoolHooks.RaiseRegister: returns 0 (line 115) - inputs (v={v}, nv={nv})");
             }
 
@@ -124,7 +130,7 @@ internal static class PoolHooks
         h(v, nv);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseRegister:119", 2d,
+            ModLog.Every("PoolHooks.RaiseRegister:119", Number2,
                 $"PoolHooks.RaiseRegister: returns {h.GetInvocationList().Length} (line 119) - inputs (v={v}, " +
                 $"nv={nv})");
         }
@@ -136,7 +142,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseUpdate", 2d, $"PoolHooks.RaiseUpdate(v={v})");
+            ModLog.Every("PoolHooks.RaiseUpdate", Number2, $"PoolHooks.RaiseUpdate(v={v})");
         }
 
         Action<LiquidVolume> h = VolumeUpdate;
@@ -144,7 +150,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseUpdate:132", 2d,
+                ModLog.Every("PoolHooks.RaiseUpdate:132", Number2,
                     $"PoolHooks.RaiseUpdate: returns 0 (line 132) - inputs (v={v})");
             }
 
@@ -154,7 +160,7 @@ internal static class PoolHooks
         h(v);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseUpdate:136", 2d,
+            ModLog.Every("PoolHooks.RaiseUpdate:136", Number2,
                 $"PoolHooks.RaiseUpdate: returns 1 (line 136) - inputs (v={v})");
         }
 
@@ -165,7 +171,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseDestroyed", 2d, $"PoolHooks.RaiseDestroyed(v={v})");
+            ModLog.Every("PoolHooks.RaiseDestroyed", Number2, $"PoolHooks.RaiseDestroyed(v={v})");
         }
 
         Action<LiquidVolume> h = VolumeDestroyed;
@@ -173,7 +179,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseDestroyed:149", 2d,
+                ModLog.Every("PoolHooks.RaiseDestroyed:149", Number2,
                     $"PoolHooks.RaiseDestroyed: returns 0 (line 149) - inputs (v={v})");
             }
 
@@ -183,7 +189,7 @@ internal static class PoolHooks
         h(v);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseDestroyed:153", 2d,
+            ModLog.Every("PoolHooks.RaiseDestroyed:153", Number2,
                 $"PoolHooks.RaiseDestroyed: returns 1 (line 153) - inputs (v={v})");
         }
 

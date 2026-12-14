@@ -1,3 +1,5 @@
+// PieceTilt.cs - Vertical rotation for DTP build pieces. Vanilla only yaws the placement ghost: ...
+
 using System.Reflection;
 using BepInEx;
 using DrainTarPit.Core;
@@ -21,6 +23,9 @@ namespace DrainTarPit.Building;
 /// </summary>
 internal static class PieceTilt
 {
+    private const float FullTurnDegrees = 360f;
+    private const double Number2 = 2d;
+
     public static float Pitch;
     public static float Roll;
     public static bool GhostIsDtp;
@@ -53,7 +58,7 @@ internal static class PieceTilt
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceTilt.GetPlaceRotation", 2d, $"PieceTilt.GetPlaceRotation(p={p})");
+            ModLog.Every("PieceTilt.GetPlaceRotation", Number2, $"PieceTilt.GetPlaceRotation(p={p})");
         }
 
         return (int)PlaceRotField.GetValue(p);
@@ -64,7 +69,7 @@ internal static class PieceTilt
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceTilt.Euler", 2d, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
+            ModLog.Every("PieceTilt.Euler", Number2, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
         }
 
         if (!GhostIsDtp)
@@ -72,7 +77,7 @@ internal static class PieceTilt
             var euler = Quaternion.Euler(x, y, z);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceTilt.Euler:71", 2d, $"PieceTilt.Euler: returns {euler} (line 71)");
+                ModLog.Every("PieceTilt.Euler:71", Number2, $"PieceTilt.Euler: returns {euler} (line 71)");
             }
 
             return euler;
@@ -82,7 +87,7 @@ internal static class PieceTilt
             var eulerResult = Quaternion.Euler(x + Pitch, y, z + Roll);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceTilt.Euler:81", 2d, $"PieceTilt.Euler: returns {eulerResult} (line 81)");
+                ModLog.Every("PieceTilt.Euler:81", Number2, $"PieceTilt.Euler: returns {eulerResult} (line 81)");
             }
 
             return eulerResult;
@@ -151,11 +156,11 @@ internal static class PieceTilt
 
         if (input.GetKey(ModSettings.RollKey.Value) || ModSettings.RollPad.Held())
         {
-            Roll = Mathf.Repeat(Roll + dir * step, 360f);
+            Roll = Mathf.Repeat(Roll + dir * step, FullTurnDegrees);
         }
         else
         {
-            Pitch = Mathf.Repeat(Pitch + dir * step, 360f);
+            Pitch = Mathf.Repeat(Pitch + dir * step, FullTurnDegrees);
         }
 
         Show(p);

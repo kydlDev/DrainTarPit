@@ -1,3 +1,5 @@
+// ModSettingsDrain.cs - / [Drain]: pumping tar out of pits (the strainer, the hose chain, how much each stroke ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -7,6 +9,13 @@ namespace DrainTarPit;
 /// [Drain]: pumping tar out of pits (the strainer, the hose chain, how much each stroke moves, refilling).
 internal static partial class ModSettings
 {
+    private const float Number60 = 60f;
+    private const float Number0p3 = 0.3f;
+    private const int Number40 = 40;
+    private const float Number0p1 = 0.1f;
+    private const float Number4 = 4f;
+    private const float Number6 = 6f;
+
     private static void BindDrain(ConfigFile c)
     {
         if (RuleLog.IsOn())
@@ -17,11 +26,11 @@ internal static partial class ModSettings
         DrainEnable = c.Bind("General", "Enable Drain", Old(c, "Drain", "Enable"),
             "Pumping liquid out of pits and pools. Off = a stroke moves nothing (the pump and the hoses can still be " +
             "built and used).");
-        VolumePerStroke = c.Bind("Drain", "VolumePerStroke", 6f,
+        VolumePerStroke = c.Bind("Drain", "VolumePerStroke", Number6,
             new ConfigDescription(
                 "Cubic meters of liquid moved per pump stroke.",
                 new AcceptableValueRange<float>(5f, 30f)));
-        DrainRadius = c.Bind("Drain", "DrainRadius", 4f,
+        DrainRadius = c.Bind("Drain", "DrainRadius", Number4,
             new ConfigDescription(
                 "Meters around the strainer that tar is pulled from. The pull is strongest at the strainer and fades " +
                 "towards the edge, so the pit gets a funnel instead of a flat hole; tar outside the radius flows " +
@@ -32,19 +41,19 @@ internal static partial class ModSettings
                 "The strainer counts as 'in tar' if there is tar this close (m, sideways) to its tip, and pulls from " +
                 "the deepest tar around it. 0 = only straight under the tip.",
                 new AcceptableValueRange<float>(0f, 3f)));
-        StrainerReach = c.Bind("Drain", "StrainerReach", 0.5f,
+        StrainerReach = c.Bind("Drain", "StrainerReach", Number0p5,
             new ConfigDescription("How far (m) the strainer tip may hang ABOVE the liquid surface and still pump.",
                 new AcceptableValueRange<float>(0f, 2f)));
-        MinTarDepth = c.Bind("Drain", "MinTarDepth", 0.1f,
+        MinTarDepth = c.Bind("Drain", "MinTarDepth", Number0p1,
             new ConfigDescription("Minimum tar depth (m) under the strainer tip for it to count as 'in tar'.",
                 new AcceptableValueRange<float>(0.01f, 2f)));
-        MaxChainPieces = c.Bind("Drain", "MaxChainPieces", 40,
+        MaxChainPieces = c.Bind("Drain", "MaxChainPieces", Number40,
             new ConfigDescription("Longest hose chain (pieces) that is followed from the pump to a strainer / nozzle.",
                 new AcceptableValueRange<int>(2, 100)));
-        SnapTolerance = c.Bind("Drain", "SnapTolerance", 0.3f,
+        SnapTolerance = c.Bind("Drain", "SnapTolerance", Number0p3,
             new ConfigDescription("Max distance (m) between two snap points for two pieces to count as connected.",
                 new AcceptableValueRange<float>(0.05f, 1f)));
-        RefillMinutes = c.Bind("Drain", "RefillMinutes", 60f,
+        RefillMinutes = c.Bind("Drain", "RefillMinutes", Number60,
             new ConfigDescription(
                 "Minutes (world time) for a drained tar pit to seep back to its original volume. Restarts with every " +
                 "pump stroke.",

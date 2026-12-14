@@ -1,3 +1,5 @@
+// ModTestHooks.cs - KydlCore D-084: hooks for DrakesTestLab suites (tests/TestLab/suites/DrainTarPit). A ...
+
 using DrainTarPit.Bootstrap;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

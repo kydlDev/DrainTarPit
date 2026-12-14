@@ -1,3 +1,5 @@
+// LoggingRulesTests.cs - PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20): ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

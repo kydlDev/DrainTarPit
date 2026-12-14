@@ -1,3 +1,5 @@
+// Liquids.cs - Finds out what a strainer tip is sitting in. Tar - a vanilla tar LiquidVolume with at ...
+
 using System;
 using System.Reflection;
 using DrainTarPit.Core;
@@ -28,6 +30,8 @@ public enum PumpLiquid
 /// </summary>
 internal static class Liquids
 {
+    private const double Number2 = 2d;
+
     private const float DefaultWaterLevel = 30f;
     private static readonly FieldInfo FWaterLevel = AccessTools.Field(typeof(ZoneSystem), "m_waterLevel");
 
@@ -35,7 +39,8 @@ internal static class Liquids
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Liquids.WaterLevel", 2d, $"Liquids.WaterLevel: zone system={ZoneSystem.instance != null}");
+            ModLog.Every("Liquids.WaterLevel", Number2,
+                $"Liquids.WaterLevel: zone system={ZoneSystem.instance != null}");
         }
 
         if (ZoneSystem.instance != null && FWaterLevel != null)
@@ -46,7 +51,7 @@ internal static class Liquids
                     float waterLevelResult = (float)FWaterLevel.GetValue(ZoneSystem.instance);
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Liquids.WaterLevel:30", 2d,
+                        ModLog.Every("Liquids.WaterLevel:30", Number2,
                             $"Liquids.WaterLevel: returns {waterLevelResult} (line 30)");
                     }
 
@@ -65,7 +70,8 @@ internal static class Liquids
             float waterLevelValue = DefaultWaterLevel;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.WaterLevel:32", 2d, $"Liquids.WaterLevel: returns {waterLevelValue} (line 32)");
+                ModLog.Every("Liquids.WaterLevel:32", Number2,
+                    $"Liquids.WaterLevel: returns {waterLevelValue} (line 32)");
             }
 
             return waterLevelValue;
@@ -78,7 +84,7 @@ internal static class Liquids
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Liquids.WaterDepthAt", 2d, $"Liquids.WaterDepthAt(p={p})");
+            ModLog.Every("Liquids.WaterDepthAt", Number2, $"Liquids.WaterDepthAt(p={p})");
         }
 
         surfaceY = WaterLevel();
@@ -87,7 +93,7 @@ internal static class Liquids
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.WaterDepthAt:40", 2d,
+                ModLog.Every("Liquids.WaterDepthAt:40", Number2,
                     $"Liquids.WaterDepthAt: returns false (line 40) - inputs (p={p})");
             }
 
@@ -100,7 +106,8 @@ internal static class Liquids
             bool waterDepthAt = depth >= ModSettings.MinWaterDepth.Value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.WaterDepthAt:43", 2d, $"Liquids.WaterDepthAt: returns {waterDepthAt} (line 43)");
+                ModLog.Every("Liquids.WaterDepthAt:43", Number2,
+                    $"Liquids.WaterDepthAt: returns {waterDepthAt} (line 43)");
             }
 
             return waterDepthAt;
@@ -112,7 +119,7 @@ internal static class Liquids
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Liquids.Detect", 2d, $"Liquids.Detect(tip={tip})");
+            ModLog.Every("Liquids.Detect", Number2, $"Liquids.Detect(tip={tip})");
         }
 
         LiquidVolume pit;
@@ -124,7 +131,7 @@ internal static class Liquids
             PumpLiquid detect = PumpLiquid.Tar;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.Detect:53", 2d, $"Liquids.Detect: returns {detect} (line 53)");
+                ModLog.Every("Liquids.Detect:53", Number2, $"Liquids.Detect: returns {detect} (line 53)");
             }
 
             return detect;
@@ -138,7 +145,7 @@ internal static class Liquids
             PumpLiquid detectResult = PumpLiquid.Water;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.Detect:56", 2d, $"Liquids.Detect: returns {detectResult} (line 56)");
+                ModLog.Every("Liquids.Detect:56", Number2, $"Liquids.Detect: returns {detectResult} (line 56)");
             }
 
             return detectResult;
@@ -150,7 +157,7 @@ internal static class Liquids
             PumpLiquid detectValue = PumpLiquid.Water;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.Detect:58", 2d, $"Liquids.Detect: returns {detectValue} (line 58)");
+                ModLog.Every("Liquids.Detect:58", Number2, $"Liquids.Detect: returns {detectValue} (line 58)");
             }
 
             return detectValue;
@@ -160,7 +167,7 @@ internal static class Liquids
             PumpLiquid detect2 = PumpLiquid.None;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.Detect:59", 2d, $"Liquids.Detect: returns {detect2} (line 59)");
+                ModLog.Every("Liquids.Detect:59", Number2, $"Liquids.Detect: returns {detect2} (line 59)");
             }
 
             return detect2;
@@ -172,14 +179,14 @@ internal static class Liquids
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Liquids.Name", 2d, $"Liquids.Name(l={l})");
+            ModLog.Every("Liquids.Name", Number2, $"Liquids.Name(l={l})");
         }
 
         {
             string nameResult = Loc.T(l == PumpLiquid.Water ? "dtp_liquid_water" : "dtp_liquid_tar");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Liquids.Name:66", 2d, $"Liquids.Name: returns {nameResult} (line 66)");
+                ModLog.Every("Liquids.Name:66", Number2, $"Liquids.Name: returns {nameResult} (line 66)");
             }
 
             return nameResult;

@@ -1,3 +1,5 @@
+// PieceRegistrar.cs - Piece Registrar
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,6 +15,9 @@ namespace DrainTarPit.Building;
 /// Registers every bundle prefab as a Hammer > Misc piece and refreshes the icons once a world is loaded.
 internal static class PieceRegistrar
 {
+    private const int Number2 = 2;
+    private const int Number4 = 4;
+
     internal const int ExpectedPieces = 6;
     private static readonly List<GameObject> IconPrefabs = new();
 
@@ -40,18 +45,18 @@ internal static class PieceRegistrar
         {
             // asset names inside the bundle are lowercase paths
             Register("assets/prefabs/dtp_pump_manual.prefab", "dtp_piece_pump",
-                true, new[] { Req("Wood", 10), Req("Iron", 5), Req("LeatherScraps", 4), Req("Resin", 5) });
+                true, new[] { Req("Wood", 10), Req("Iron", 5), Req("LeatherScraps", Number4), Req("Resin", 5) });
 
             Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer", false,
-                new[] { Req("Iron", 2), Req("LeatherScraps", 2), Req("Tar", 2) });
+                new[] { Req("Iron", Number2), Req("LeatherScraps", 2), Req("Tar", 2) });
             Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", false,
-                new[] { Req("Iron", 2), Req("LeatherScraps", 1), Req("Tar", 2) });
+                new[] { Req("Iron", Number2), Req("LeatherScraps", 1), Req("Tar", 2) });
             Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", false,
                 new[] { Req("LeatherScraps", 1), Req("Tar", 1) });
             Register("assets/prefabs/dtp_hose_straight_2m.prefab", "dtp_piece_hose2", false,
-                new[] { Req("LeatherScraps", 2), Req("Tar", 2) });
+                new[] { Req("LeatherScraps", Number2), Req("Tar", 2) });
             Register("assets/prefabs/dtp_hose_elbow90.prefab", "dtp_piece_elbow", false,
-                new[] { Req("LeatherScraps", 2), Req("Tar", 2) });
+                new[] { Req("LeatherScraps", Number2), Req("Tar", 2) });
         }
         catch (Exception e)
         {

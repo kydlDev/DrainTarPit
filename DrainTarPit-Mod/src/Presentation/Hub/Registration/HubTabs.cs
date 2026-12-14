@@ -1,3 +1,5 @@
+// HubTabs.cs - What DrainTarPit declares to the KY hub (F6, MIGRATION_DECISIONS B11): its title and ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// PatchInstaller.cs - Applies the mod's Harmony patches (all patch classes live in Integrations/Harmony)
+
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// HoseCheck.cs - Console `dtp hosecheck` (T-44, user: World Hose Style = Solid but the hoses still look ...
+
 using System.Text;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -17,6 +19,8 @@ namespace DrainTarPit.Debug;
 /// </summary>
 internal static class HoseCheck
 {
+    private const float Number50 = 50f;
+
     private const float Reach = 12f;
 
     /// Expected outcome: a report about one hose (the returned text says which), or why none was found.
@@ -38,7 +42,7 @@ internal static class HoseCheck
         DtpPiece piece = null;
         Transform cam = GameCamera.instance.transform;
         RaycastHit hit;
-        if (Physics.Raycast(cam.position, cam.forward, out hit, 50f, ~0, QueryTriggerInteraction.Ignore) &&
+        if (Physics.Raycast(cam.position, cam.forward, out hit, Number50, ~0, QueryTriggerInteraction.Ignore) &&
             hit.collider != null)
         {
             piece = hit.collider.GetComponentInParent<DtpPiece>();

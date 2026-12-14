@@ -1,3 +1,5 @@
+// PumpUtil.cs - Small helpers of the hand pump (split out of PumpController, release gate G04)
+
 using System;
 using System.Reflection;
 using DrainTarPit.Core;
@@ -10,20 +12,22 @@ namespace DrainTarPit.Pump;
 /// <summary>Small helpers of the hand pump (split out of PumpController, release gate G04).</summary>
 internal static class PumpUtil
 {
+    private const double Number2 = 2d;
+
     private static readonly MethodInfo MTakeInput = AccessTools.Method(typeof(Player), "TakeInput");
 
     internal static bool InputAllowed(Player p)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.InputAllowed", 2d, $"PumpUtil.InputAllowed(p={p})");
+            ModLog.Every("PumpUtil.InputAllowed", Number2, $"PumpUtil.InputAllowed(p={p})");
         }
 
         if (p == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:266", 2d,
+                ModLog.Every("PumpUtil.InputAllowed:266", Number2,
                     $"PumpUtil.InputAllowed: returns false (line 266) - inputs (p={p})");
             }
 
@@ -34,7 +38,7 @@ internal static class PumpUtil
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:267", 2d,
+                ModLog.Every("PumpUtil.InputAllowed:267", Number2,
                     $"PumpUtil.InputAllowed: returns true (line 267) - inputs (p={p})");
             }
 
@@ -45,7 +49,7 @@ internal static class PumpUtil
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:46", 2d,
+                ModLog.Every("PumpUtil.InputAllowed:46", Number2,
                     $"PumpUtil.InputAllowed: returns (bool)MTakeInput.Invoke(p, null) (line 46) - inputs (p={p})");
             }
 

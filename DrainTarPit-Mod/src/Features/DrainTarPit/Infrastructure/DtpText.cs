@@ -1,3 +1,5 @@
+// DtpText.cs - The player-facing English text of DrainTarPit (pieces, hover texts, messages). Keys ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;

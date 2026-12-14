@@ -1,3 +1,5 @@
+// CommaFixTests.cs - A decimal COMMA typed in the .cfg (the habit in most of Europe) is read by BepInEx as ...
+
 using System;
 using System.Globalization;
 using System.IO;

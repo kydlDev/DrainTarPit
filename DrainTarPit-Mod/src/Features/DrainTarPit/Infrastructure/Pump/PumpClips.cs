@@ -1,3 +1,5 @@
+// PumpClips.cs - / Which player clip belongs to a pump phase (the lower-case names PlayerPumpAnimations ...
+
 using System;
 using DrainTarPit.Core;
 using DrainTarPit.Effects;
@@ -10,6 +12,11 @@ namespace DrainTarPit.Pump;
 /// takes.
 internal static class PumpClips
 {
+    private const double Number2 = 2d;
+    private const float Number0p2 = 0.2f;
+    private const float Number0p05 = 0.05f;
+    private const float Number0p1 = 0.1f;
+
     // When the piston moves (for the stroke sounds, PumpFx.StrokeTiming). Read from the pump's clips in Unity
     // (PistonRod local y, 2026-10-20): Push 0.5 s = piston from its lowest to its highest point, Pull 0.633 s = back
     // down; in the 1.2 s Cycle loop the top is reached at about 42 % of the loop, the bottom at its end. The player's
@@ -20,7 +27,7 @@ internal static class PumpClips
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.ClipOf", 2d, $"PumpClips.ClipOf(p={p})");
+            ModLog.Every("PumpClips.ClipOf", Number2, $"PumpClips.ClipOf(p={p})");
         }
 
         switch (p)
@@ -29,7 +36,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:15", 2d,
+                    ModLog.Every("PumpClips.ClipOf:15", Number2,
                         $"PumpClips.ClipOf: returns \"pumpenter\" (line 32) - inputs (p={p})");
                 }
 
@@ -39,7 +46,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:16", 2d,
+                    ModLog.Every("PumpClips.ClipOf:16", Number2,
                         $"PumpClips.ClipOf: returns \"pumpidle\" (line 42) - inputs (p={p})");
                 }
 
@@ -49,7 +56,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:17", 2d,
+                    ModLog.Every("PumpClips.ClipOf:17", Number2,
                         $"PumpClips.ClipOf: returns \"pumppush\" (line 52) - inputs (p={p})");
                 }
 
@@ -59,7 +66,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:18", 2d,
+                    ModLog.Every("PumpClips.ClipOf:18", Number2,
                         $"PumpClips.ClipOf: returns \"pumppull\" (line 62) - inputs (p={p})");
                 }
 
@@ -69,7 +76,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:19", 2d,
+                    ModLog.Every("PumpClips.ClipOf:19", Number2,
                         $"PumpClips.ClipOf: returns \"pumpcycle\" (line 72) - inputs (p={p})");
                 }
 
@@ -79,7 +86,7 @@ internal static class PumpClips
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpClips.ClipOf:20", 2d,
+                    ModLog.Every("PumpClips.ClipOf:20", Number2,
                         $"PumpClips.ClipOf: returns \"pumpexit\" (line 82) - inputs (p={p})");
                 }
 
@@ -90,7 +97,8 @@ internal static class PumpClips
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpClips.ClipOf:92", 2d, $"PumpClips.ClipOf: returns null (line 92) - inputs (p={p})");
+                ModLog.Every("PumpClips.ClipOf:92", Number2,
+                    $"PumpClips.ClipOf: returns null (line 92) - inputs (p={p})");
             }
 
             return null;
@@ -104,14 +112,14 @@ internal static class PumpClips
             ModLog.Verbose($"PumpClips.StrokeLength(): tick={Environment.TickCount}");
         }
 
-        return Mathf.Max(0.1f, PlayerPumpAnimations.Length("pumppush") + PlayerPumpAnimations.Length("pumppull"));
+        return Mathf.Max(Number0p1, PlayerPumpAnimations.Length("pumppush") + PlayerPumpAnimations.Length("pumppull"));
     }
 
     /// A single stroke (tap): Push then Pull, starting now.
     public static PumpFx.StrokeTiming TapTiming()
     {
         float push = PlayerPumpAnimations.Length("pumppush"), pull = PlayerPumpAnimations.Length("pumppull");
-        if (push <= 0.05f || pull <= 0.05f)
+        if (push <= Number0p05 || pull <= 0.05f)
         {
             ModLog.Verbose("Pump timing: player clips not found (push " + push.ToString("0.00") + " s, pull " +
                            pull.ToString("0.00") + " s), the pump clip lengths are used");
@@ -119,11 +127,11 @@ internal static class PumpClips
 
         var strokeA = new PumpFx.StrokeTiming();
         strokeA.StartIn = 0f;
-        strokeA.Up = push > 0.05f ? push : FallbackPush;
-        strokeA.Down = pull > 0.05f ? pull : FallbackPull;
+        strokeA.Up = push > Number0p05 ? push : FallbackPush;
+        strokeA.Down = pull > Number0p05 ? pull : FallbackPull;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.TapTiming:124", 2d, $"PumpClips.TapTiming: returns {strokeA} (line 124)");
+            ModLog.Every("PumpClips.TapTiming:124", Number2, $"PumpClips.TapTiming: returns {strokeA} (line 124)");
         }
 
         return strokeA;
@@ -134,7 +142,7 @@ internal static class PumpClips
     public static PumpFx.StrokeTiming CycleTiming(float startIn)
     {
         float len = PlayerPumpAnimations.Length("pumpcycle");
-        if (len < 0.2f)
+        if (len < Number0p2)
         {
             ModLog.Verbose("Pump timing: player cycle clip not found, [Pump] CycleStrokeSeconds " +
                            ModSettings.CycleStrokeSeconds.Value.ToString("0.00") + " s used");
@@ -147,7 +155,7 @@ internal static class PumpClips
         strokeB.Down = len * (1f - CycleTopAt);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.CycleTiming:143", 2d,
+            ModLog.Every("PumpClips.CycleTiming:143", Number2,
                 $"PumpClips.CycleTiming: returns {strokeB} (line 143) - inputs (startIn={startIn})");
         }
 

@@ -1,3 +1,5 @@
+// PieceTiltPatches.cs - Patch_Update Placement Ghost
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -12,11 +14,13 @@ namespace DrainTarPit.Building;
 [HarmonyPatch(typeof(Player), "UpdatePlacementGhost")]
 internal static class Patch_UpdatePlacementGhost
 {
+    private const double Number22 = 2d;
+
     private static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacementGhost.Prefix", 2d,
+            ModLog.Every("Patch_UpdatePlacementGhost.Prefix", Number22,
                 $"Patch_UpdatePlacementGhost.Prefix(__instance={__instance})");
         }
 
@@ -79,11 +83,13 @@ internal static class Patch_UpdatePlacementGhost
 [HarmonyPatch(typeof(Player), "UpdatePlacement")]
 internal static class Patch_UpdatePlacement
 {
+    private const double Number2 = 2d;
+
     private static void Prefix(Player __instance, ref int __state)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacement.Prefix", 2d,
+            ModLog.Every("Patch_UpdatePlacement.Prefix", Number2,
                 $"Patch_UpdatePlacement.Prefix(__instance={__instance}, __state={__state})");
         }
 
@@ -94,7 +100,7 @@ internal static class Patch_UpdatePlacement
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacement.Postfix", 2d,
+            ModLog.Every("Patch_UpdatePlacement.Postfix", Number2,
                 $"Patch_UpdatePlacement.Postfix(__instance={__instance}, takeInput={takeInput}, __state={__state})");
         }
 

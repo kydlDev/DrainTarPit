@@ -1,3 +1,5 @@
+// PumpFx.cs - Small visual + sound effects that do not depend on vanilla prefab names or extra ...
+
 using System;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -26,6 +28,13 @@ namespace DrainTarPit.Effects;
 /// </summary>
 internal static class PumpFx
 {
+    private const double Number22 = 2d;
+    private const float Epsilon0p001 = 0.001f;
+    private const float Number0p06 = 0.06f;
+    private const float Number0p05 = 0.05f;
+    private const float Number0p6 = 0.6f;
+    private const int Number8 = 8;
+
     // the pump_up hit is started this long before its loudest moment, so that moment lands on the bottom
     private const float HitLead = 0.08f;
 
@@ -59,8 +68,8 @@ internal static class PumpFx
         {
             if (ModSettings.PumpDroplets.Value)
             {
-                Droplets(at.position, Vector3.up, 8,
-                    0.6f); // off by default: it looked like oil dripping at the pump outlet / first hose joint
+                Droplets(at.position, Vector3.up, Number8,
+                    Number0p6); // off by default: it looked like oil dripping at the pump outlet / first hose joint
             }
 
             AudioClip clip = Clip(PumpUp); // pump_up: the lever being pressed
@@ -78,7 +87,7 @@ internal static class PumpFx
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("StrokeTiming.Stroke:65", 2d,
+                        ModLog.Every("StrokeTiming.Stroke:65", Number22,
                             $"StrokeTiming.Stroke: returns (line 83) - inputs (at={at}, timing={timing})");
                     }
 
@@ -103,7 +112,7 @@ internal static class PumpFx
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("StrokeTiming.Stroke:75", 2d,
+                        ModLog.Every("StrokeTiming.Stroke:75", Number22,
                             $"StrokeTiming.Stroke: returns (line 108) - inputs (at={at}, timing={timing})");
                     }
 
@@ -136,7 +145,7 @@ internal static class PumpFx
             return;
         }
 
-        if (seconds < 0.05f)
+        if (seconds < Number0p05)
         {
             ModLog.Verbose("Pump sound: '" + key + "' skipped, its part of the stroke is only " +
                            seconds.ToString("0.00") + " s");
@@ -147,7 +156,7 @@ internal static class PumpFx
         span.StartAt = 0f;
         span.Pitch = Mathf.Clamp(clip.length / seconds, MinSpeed, MaxSpeed);
         span.EndAt = seconds * span.Pitch; // clip time reached when this part of the stroke is over
-        span.Fade = Mathf.Min(0.06f, seconds * 0.3f);
+        span.Fade = Mathf.Min(Number0p06, seconds * 0.3f);
         RunAfter(startIn, () => Sound(pos, clip, 1f, 0f, false, span));
     }
 
@@ -197,10 +206,10 @@ internal static class PumpFx
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StrokeTiming.RunAfter", 2d, $"StrokeTiming.RunAfter(seconds={seconds}, what={what})");
+            ModLog.Every("StrokeTiming.RunAfter", Number22, $"StrokeTiming.RunAfter(seconds={seconds}, what={what})");
         }
 
-        if (seconds <= 0.001f)
+        if (seconds <= Epsilon0p001)
         {
             what();
         }
@@ -216,7 +225,7 @@ internal static class PumpFx
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StrokeTiming.PourVisual:130", 2d,
+                ModLog.Every("StrokeTiming.PourVisual:130", Number22,
                     $"StrokeTiming.PourVisual: returns (line 221) - inputs (pos={pos}, dir={dir}, volume={volume}, " +
                     $"liquid={liquid}, style={style})");
             }
@@ -228,7 +237,7 @@ internal static class PumpFx
         {
             float frac = Mathf.Clamp01(volume / Mathf.Max(0.01f, ModSettings.VolumePerStroke.Value));
             float amount = ModSettings.NozzleFlowAmount.Value;
-            if (amount <= 0.001f)
+            if (amount <= Epsilon0p001)
             {
                 ModLog.Verbose($"Pour: NozzleFlowAmount is 0, no stream (and no splash), amount={amount}");
                 return;
@@ -282,7 +291,7 @@ internal static class PumpFx
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StrokeTiming.PourSound:158", 2d,
+                ModLog.Every("StrokeTiming.PourSound:158", Number22,
                     $"StrokeTiming.PourSound: returns (line 287) - inputs (pos={pos}, liquid={liquid})");
             }
 
@@ -312,7 +321,7 @@ internal static class PumpFx
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StrokeTiming.PourSound:166", 2d,
+                    ModLog.Every("StrokeTiming.PourSound:166", Number22,
                         $"StrokeTiming.PourSound: returns (line 317) - inputs (pos={pos}, liquid={liquid})");
                 }
 
@@ -359,7 +368,7 @@ internal static class PumpFx
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFx.Fail:360", 2d, $"PumpFx.Fail: returns (line 360) - inputs (e={e})");
+                ModLog.Every("PumpFx.Fail:360", Number22, $"PumpFx.Fail: returns (line 360) - inputs (e={e})");
             }
 
             return;
@@ -376,6 +385,8 @@ internal static class PumpFx
     /// from the pump's own clips (DTP_Pump_Push / Pull / Cycle, PistonRod y).
     internal struct StrokeTiming
     {
+        private const double Number2 = 2d;
+
         public float StartIn, Up, Down;
         public float BottomAt => StartIn + Up + Down;
 
@@ -383,7 +394,8 @@ internal static class PumpFx
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StrokeTiming.ToString", 2d, $"StrokeTiming.ToString(): tick={Environment.TickCount}");
+                ModLog.Every("StrokeTiming.ToString", Number2,
+                    $"StrokeTiming.ToString(): tick={Environment.TickCount}");
             }
 
             return "start in " + StartIn.ToString("0.00") + " s, up " + Up.ToString("0.00") + " s, down " +

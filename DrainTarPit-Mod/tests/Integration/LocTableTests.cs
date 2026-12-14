@@ -1,3 +1,5 @@
+// LocTableTests.cs - The player-facing English text table of DrainTarPit (DrainTarPit.DtpText.En; English ...
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;

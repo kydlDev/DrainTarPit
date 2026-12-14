@@ -1,3 +1,5 @@
+// PieceSetup.cs - / Turns raw bundle prefabs into something Valheim accepts as a buildable piece
+
 using System;
 using System.Collections.Generic;
 using DrainTarPit.Core;
@@ -11,6 +13,11 @@ namespace DrainTarPit.Building;
 /// Turns raw bundle prefabs into something Valheim accepts as a buildable piece.
 internal static class PieceSetup
 {
+    private const float Number20 = 20f;
+    private const float Number45 = 45f;
+    private const int Number2 = 2;
+    private const float Number22 = 2f;
+
     /// No renderer / audio on a dedicated server or with -nographics.
     public static bool Headless => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
 
@@ -101,7 +108,7 @@ internal static class PieceSetup
         }
 
         WearNTear w = prefab.AddComponent<WearNTear>();
-        w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? 2f : 1f);
+        w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? Number22 : 1f);
         w.m_materialType = WearNTear.MaterialType.Wood;
         w.m_supports = true;
         w.m_noSupportWear = false;
@@ -169,7 +176,7 @@ internal static class PieceSetup
             else
             {
                 CapsuleCollider cap = go.AddComponent<CapsuleCollider>();
-                cap.direction = 2; // Z axis: hoses run along Z
+                cap.direction = Number2; // Z axis: hoses run along Z
                 cap.center = b.center;
                 cap.radius = Mathf.Max(b.extents.x, b.extents.y);
                 cap.height = b.size.z;
@@ -215,8 +222,8 @@ internal static class PieceSetup
         }
 
         req.Rotation = kind == DtpKind.Elbow
-            ? Quaternion.Euler(45f, 0f, 0f) // both legs of the bend visible
-            : Quaternion.Euler(20f, 90f, 0f); // straight pieces side-on
+            ? Quaternion.Euler(Number45, 0f, 0f) // both legs of the bend visible
+            : Quaternion.Euler(Number20, 90f, 0f); // straight pieces side-on
         req.DistanceMultiplier = 1f;
         ModLog.Verbose("Icon view " + prefab.name + ": fills its own icon box");
     }

@@ -1,3 +1,5 @@
+// PumpFingers.cs - / Fingers and thumb of a hand pinned to the lever: the four fingers curl around the ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -9,6 +11,10 @@ namespace DrainTarPit.Pump;
 /// the fist and curls under it.
 internal static class PumpFingers
 {
+    private const double Number2 = 2d;
+    private const float Number10 = 10f;
+    private const float Epsilon0p001 = 0.001f;
+
     // finger bone chains that curl (index .. little); the thumb keeps its animation pose
     private static readonly HumanBodyBones[][] RightFingers =
     {
@@ -68,7 +74,7 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Curl", 2d,
+            ModLog.Every("PumpFingers.Curl", Number2,
                 $"PumpFingers.Curl(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl})");
         }
 
@@ -95,7 +101,7 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Thumb", 2d,
+            ModLog.Every("PumpFingers.Thumb", Number2,
                 $"PumpFingers.Thumb(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl}, spread={spread})");
         }
 
@@ -105,7 +111,7 @@ internal static class PumpFingers
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFingers.Thumb:54", 2d,
+                ModLog.Every("PumpFingers.Thumb:54", Number2,
                     $"PumpFingers.Thumb: returns (line 54) - inputs (a={a}, isRight={isRight}, f={f}, n={n}, " +
                     $"curl={curl}, spread={spread})");
             }
@@ -128,7 +134,7 @@ internal static class PumpFingers
             }
 
             var delta = Quaternion.AngleAxis(ThumbAngles[j] * curl, axis);
-            if (j == 0 && spread > 0.001f && idx != null && lit != null)
+            if (j == 0 && spread > Epsilon0p001 && idx != null && lit != null)
             {
                 float sign;
                 if (!ThumbSign.TryGetValue(b0, out sign))
@@ -138,7 +144,7 @@ internal static class PumpFingers
                     Transform tip = a.GetBoneTransform(chain[2]) ?? a.GetBoneTransform(chain[1]);
                     Vector3 side = (idx.position - lit.position).normalized;
                     Vector3 d = (tip != null ? tip.position : b0.position + f * 0.05f) - b0.position;
-                    sign = Vector3.Dot(Quaternion.AngleAxis(10f, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
+                    sign = Vector3.Dot(Quaternion.AngleAxis(Number10, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
                     ThumbSign[b0] = sign;
                 }
 
@@ -154,14 +160,15 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Release", 2d, $"PumpFingers.Release(p={p})");
+            ModLog.Every("PumpFingers.Release", Number2, $"PumpFingers.Release(p={p})");
         }
 
         if (ThumbSign.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFingers.Release:85", 2d, $"PumpFingers.Release: returns (line 85) - inputs (p={p})");
+                ModLog.Every("PumpFingers.Release:85", Number2,
+                    $"PumpFingers.Release: returns (line 85) - inputs (p={p})");
             }
 
             return;

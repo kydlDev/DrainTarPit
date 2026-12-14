@@ -1,3 +1,5 @@
+// DrainTarPitFeature.cs - The whole mod as one feature (user decision 2026-11-03). Gate: [General] Enable Mod ...
+
 using DrainTarPit.Core;
 using KydlCore.Common;
 using KydlCore.Core;

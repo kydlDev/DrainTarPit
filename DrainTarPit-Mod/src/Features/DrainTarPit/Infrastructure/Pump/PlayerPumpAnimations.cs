@@ -1,3 +1,5 @@
+// PlayerPumpAnimations.cs - Plays the bundle's Humanoid player clips ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -27,6 +29,10 @@ namespace DrainTarPit.Pump;
 /// </summary>
 internal static class PlayerPumpAnimations
 {
+    private const double Number22 = 2d;
+    private const float Number0p05 = 0.05f;
+    private const float Epsilon0p001 = 0.001f;
+
     private const double IdleHoldTime = 0.1; // Idle is calm (all legs constant) between 0 and 0.2 s
     private static readonly FieldInfo FAnimator = AccessTools.Field(typeof(Character), "m_animator");
     private static readonly Dictionary<string, AnimationClip> Cache = new();
@@ -45,7 +51,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.IndexOf", 2d, $"PlayerPumpAnimations.IndexOf(name={name})");
+            ModLog.Every("PlayerPumpAnimations.IndexOf", Number22, $"PlayerPumpAnimations.IndexOf(name={name})");
         }
 
         name = name.ToLowerInvariant();
@@ -55,7 +61,7 @@ internal static class PlayerPumpAnimations
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlayerPumpAnimations.IndexOf:56", 2d,
+                    ModLog.Every("PlayerPumpAnimations.IndexOf:56", Number22,
                         $"PlayerPumpAnimations.IndexOf: returns {i} (line 56) - inputs (name={name})");
                 }
 
@@ -65,7 +71,7 @@ internal static class PlayerPumpAnimations
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.IndexOf:60", 2d,
+            ModLog.Every("PlayerPumpAnimations.IndexOf:60", Number22,
                 $"PlayerPumpAnimations.IndexOf: returns -1 (line 60) - inputs (name={name})");
         }
 
@@ -85,7 +91,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.TryDetect", 2d, $"PlayerPumpAnimations.TryDetect(p={p})");
+            ModLog.Every("PlayerPumpAnimations.TryDetect", Number22, $"PlayerPumpAnimations.TryDetect(p={p})");
         }
     }
 
@@ -93,14 +99,14 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.Get", 2d, $"G.Get(name={name})");
+            ModLog.Every("G.Get", Number22, $"G.Get(name={name})");
         }
 
         if (Plugin.Bundle == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Get:81", 2d, $"G.Get: returns null (line 81) - inputs (name={name})");
+                ModLog.Every("G.Get:81", Number22, $"G.Get: returns null (line 81) - inputs (name={name})");
             }
 
             return null;
@@ -112,7 +118,7 @@ internal static class PlayerPumpAnimations
             AnimationClip getResult = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Get:93", 2d, $"G.Get: returns {getResult} (line 93)");
+                ModLog.Every("G.Get:93", Number22, $"G.Get: returns {getResult} (line 93)");
             }
 
             return getResult;
@@ -125,7 +131,7 @@ internal static class PlayerPumpAnimations
             AnimationClip getValue = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Get:106", 2d, $"G.Get: returns {getValue} (line 106)");
+                ModLog.Every("G.Get:106", Number22, $"G.Get: returns {getValue} (line 106)");
             }
 
             return getValue;
@@ -136,7 +142,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.AnimatorOf", 2d, $"PlayerPumpAnimations.AnimatorOf(p={p})");
+            ModLog.Every("PlayerPumpAnimations.AnimatorOf", Number22, $"PlayerPumpAnimations.AnimatorOf(p={p})");
         }
 
         return p == null ? null : FAnimator.GetValue(p) as Animator;
@@ -146,13 +152,13 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.Length", 2d, $"PlayerPumpAnimations.Length(name={name})");
+            ModLog.Every("PlayerPumpAnimations.Length", Number22, $"PlayerPumpAnimations.Length(name={name})");
         }
 
         AnimationClip c = Get(name);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerPumpAnimations.Length:141", 2d,
+            ModLog.Every("PlayerPumpAnimations.Length:141", Number22,
                 $"PlayerPumpAnimations.Length: returns c != null ? c.length : 0f (line 141) - inputs (name={name})");
         }
 
@@ -164,7 +170,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.CreateGraph", 2d, $"G.CreateGraph(a={a})");
+            ModLog.Every("G.CreateGraph", Number22, $"G.CreateGraph(a={a})");
         }
 
         int n = ClipNames.Length;
@@ -198,7 +204,7 @@ internal static class PlayerPumpAnimations
             G createGraph = g;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.CreateGraph:165", 2d, $"G.CreateGraph: returns {createGraph} (line 165)");
+                ModLog.Every("G.CreateGraph:165", Number22, $"G.CreateGraph: returns {createGraph} (line 165)");
             }
 
             return createGraph;
@@ -212,7 +218,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.ApplyWeights", 2d, $"G.ApplyWeights(g={g})");
+            ModLog.Every("G.ApplyWeights", Number22, $"G.ApplyWeights(g={g})");
         }
 
         float s = g.Blend >= 1f ? 1f : g.Blend * g.Blend * (3f - 2f * g.Blend); // smoothstep
@@ -237,7 +243,8 @@ internal static class PlayerPumpAnimations
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Play:204", 2d, $"G.Play: returns (line 204) - inputs (p={p}, clipName={clipName})");
+                ModLog.Every("G.Play:204", Number22,
+                    $"G.Play: returns (line 204) - inputs (p={p}, clipName={clipName})");
             }
 
             return;
@@ -285,7 +292,7 @@ internal static class PlayerPumpAnimations
 
             Array.Copy(g.W, g.W0, g.W.Length); // the cross-fade starts from whatever is on screen right now
             float dur = ModSettings.ClipBlendSeconds.Value;
-            if (hadCur && dur > 0.001f)
+            if (hadCur && dur > Epsilon0p001)
             {
                 g.Blend = 0f;
                 g.BlendDur = dur;
@@ -317,14 +324,14 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.Release", 2d, $"G.Release(p={p})");
+            ModLog.Every("G.Release", Number22, $"G.Release(p={p})");
         }
 
         if (p == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Release:291", 2d, $"G.Release: returns (line 291) - inputs (p={p})");
+                ModLog.Every("G.Release:291", Number22, $"G.Release: returns (line 291) - inputs (p={p})");
             }
 
             return;
@@ -342,7 +349,7 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.Kill", 2d, $"G.Kill(g={g})");
+            ModLog.Every("G.Kill", Number22, $"G.Kill(g={g})");
         }
 
         try
@@ -365,14 +372,14 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("G.Tick", 2d, $"G.Tick: {Graphs.Count} animation graph(s)");
+            ModLog.Every("G.Tick", Number22, $"G.Tick: {Graphs.Count} animation graph(s)");
         }
 
         if (Graphs.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("G.Tick:171", 2d,
+                ModLog.Every("G.Tick:171", Number22,
                     $"G.Tick: returns (line 340) - when Graphs.Count == 0: Graphs.Count={Graphs.Count}");
             }
 
@@ -391,11 +398,11 @@ internal static class PlayerPumpAnimations
 
             if (g.Blend < 1f && g.HasCur)
             {
-                g.Blend = g.BlendDur > 0.001f ? Mathf.Min(1f, g.Blend + Time.deltaTime / g.BlendDur) : 1f;
+                g.Blend = g.BlendDur > Epsilon0p001 ? Mathf.Min(1f, g.Blend + Time.deltaTime / g.BlendDur) : 1f;
                 ApplyWeights(g);
             }
 
-            if (g.HasCur && g.Loop && g.Clip != null && g.Clip.length > 0.05f)
+            if (g.HasCur && g.Loop && g.Clip != null && g.Clip.length > Number0p05)
             {
                 AnimationClipPlayable cur = g.Clips[g.Cur];
                 double t = cur.GetTime();
@@ -425,14 +432,14 @@ internal static class PlayerPumpAnimations
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Runner.EnsureRunner", 2d, $"Runner.EnsureRunner: host exists={_host != null}");
+            ModLog.Every("Runner.EnsureRunner", Number22, $"Runner.EnsureRunner: host exists={_host != null}");
         }
 
         if (_host != null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Runner.EnsureRunner:197", 2d,
+                ModLog.Every("Runner.EnsureRunner:197", Number22,
                     $"Runner.EnsureRunner: returns (line 400) - when _host != null: _host={_host}");
             }
 
@@ -528,11 +535,13 @@ internal static class PlayerPumpAnimations
 
     private sealed class Runner : MonoBehaviour
     {
+        private const double Number2 = 2d;
+
         private void Update()
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Runner.Update", 2d, $"Runner.Update(): tick={Environment.TickCount}");
+                ModLog.Every("Runner.Update", Number2, $"Runner.Update(): tick={Environment.TickCount}");
             }
 
             Tick();

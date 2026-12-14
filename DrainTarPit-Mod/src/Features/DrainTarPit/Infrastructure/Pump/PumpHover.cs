@@ -1,3 +1,5 @@
+// PumpHover.cs - The hover text of the hand pump (split out of PumpController, release gate G04)
+
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
@@ -9,6 +11,8 @@ namespace DrainTarPit.Pump;
 /// <summary>The hover text of the hand pump (split out of PumpController, release gate G04).</summary>
 internal static class PumpHover
 {
+    private const float Number0p25 = 0.25f;
+
     internal static string Text(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other,
         ZNetView nview, DtpPiece piece, ref string hoverDesc, ref float hoverDescAt)
     {
@@ -47,7 +51,7 @@ internal static class PumpHover
         }
 
         // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
-        if (piece != null && (hoverDesc == null || Time.unscaledTime - hoverDescAt > 0.25f))
+        if (piece != null && (hoverDesc == null || Time.unscaledTime - hoverDescAt > Number0p25))
         {
             hoverDesc = DrainService.Describe(piece);
             hoverDescAt = Time.unscaledTime;

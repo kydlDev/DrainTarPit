@@ -1,3 +1,5 @@
+// PumpStroke.cs - One pump stroke (split out of PumpController, release gate G04): stamina, hose + pit ...
+
 using DrainTarPit.Building;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
@@ -63,10 +65,9 @@ internal static class PumpStroke
         PumpFx.Stroke(fxPoint, soundTiming);
         if (!r.SlugStarted)
         {
-            TarFlow.Stroke(piece,
-                // dry stroke: the slug is shown, no pour follows it (a stroke that takes tar started its slug in
-                // DrainService.Stroke)
-                false);
+            // dry stroke: the slug is shown, no pour follows it (a stroke that takes tar started its slug in
+            // DrainService.Stroke)
+            TarFlow.Stroke(piece, false);
         }
 
         if (r.Dry)

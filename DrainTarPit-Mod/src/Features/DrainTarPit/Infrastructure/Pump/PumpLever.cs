@@ -1,3 +1,5 @@
+// PumpLever.cs - / The pump prefab's lever Animator: sets a parameter whatever its declared type is ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -9,6 +11,8 @@ namespace DrainTarPit.Pump;
 /// about a missing one.
 internal sealed class PumpLever
 {
+    private const double Number2 = 2d;
+
     private readonly Animator _anim;
 
     // Animator.parameters allocates a new array on every access and Set runs several times per frame, so the declared
@@ -33,7 +37,7 @@ internal sealed class PumpLever
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpLever.Set:22", 2d,
+                ModLog.Every("PumpLever.Set:22", Number2,
                     $"PumpLever.Set: returns (line 33) - inputs (param={param}, value={value})");
             }
 
@@ -72,7 +76,7 @@ internal sealed class PumpLever
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpLever.Set:37", 2d,
+                    ModLog.Every("PumpLever.Set:37", Number2,
                         $"PumpLever.Set: returns (line 72) - inputs (param={param}, value={value})");
                 }
 

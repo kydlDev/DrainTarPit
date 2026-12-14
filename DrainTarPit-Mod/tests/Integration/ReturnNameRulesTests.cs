@@ -1,3 +1,5 @@
+// ReturnNameRulesTests.cs - A variable that holds a returned value is named after what it holds (user 2026-12-11: ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

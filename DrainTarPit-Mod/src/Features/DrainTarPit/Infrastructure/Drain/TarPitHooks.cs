@@ -1,3 +1,5 @@
+// TarPitHooks.cs - Harmony hooks on LiquidVolume (Awake / Update / OnDestroy / GetSurface) and the RPC ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -13,6 +15,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static partial class TarPitHooks
 {
+    private const double Number2 = 2d;
+
     // --- Harmony hooks ------------------------------------------------------------------------------------------ The
     // three RPCs live on the pit's ZNetView. ZNetView.Register throws on a duplicate, and the ZDO may not exist yet
     // when LiquidVolume.Awake runs (component order), so registration is retried from Update until it has happened
@@ -46,7 +50,7 @@ internal static partial class TarPitHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitHooks.EnsureRegistered:34", 2d,
+                ModLog.Every("TarPitHooks.EnsureRegistered:34", Number2,
                     $"TarPitHooks.EnsureRegistered: returns (line 34) - inputs (vol={vol})");
             }
 

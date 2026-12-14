@@ -1,3 +1,5 @@
+// PumpObserver.cs - / Another player is on the pump: mirrors the pump's ZDO on this client. The lever ...
+
 using System;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -13,6 +15,8 @@ namespace DrainTarPit.Pump;
 /// the hands get the same IK.
 internal sealed class PumpObserver
 {
+    private const double Number2 = 2d;
+
     private readonly Transform _fxPoint; // fx_outlet, for the droplet / sound effects
     private readonly PumpLever _lever;
     private readonly ZNetView _nview;
@@ -56,7 +60,7 @@ internal sealed class PumpObserver
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.Update", 2d,
+            ModLog.Every("PumpObserver.Update", Number2,
                 $"PumpObserver.Update: headless={PieceSetup.Headless}, remote={Remote != null}");
         }
 
@@ -64,7 +68,7 @@ internal sealed class PumpObserver
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpObserver.Update:37", 2d,
+                ModLog.Every("PumpObserver.Update:37", Number2,
                     $"PumpObserver.Update: returns (line 63) - when PieceSetup.Headless: " +
                     $"PieceSetup.Headless={PieceSetup.Headless}");
             }
@@ -77,7 +81,7 @@ internal sealed class PumpObserver
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpObserver.Update:39", 2d,
+                ModLog.Every("PumpObserver.Update:39", Number2,
                     $"PumpObserver.Update: returns (line 76) - when z == null: z={z}");
             }
 
@@ -97,7 +101,7 @@ internal sealed class PumpObserver
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpObserver.Update:43", 2d,
+                    ModLog.Every("PumpObserver.Update:43", Number2,
                         $"PumpObserver.Update: returns (line 96) - when Remote != null || _seenPhaseSeq != -1 || " +
                         $"_owner.IsActive: Remote={Remote}, _seenPhaseSeq={_seenPhaseSeq}, " +
                         $"_owner.IsActive={_owner.IsActive}");
@@ -192,7 +196,7 @@ internal sealed class PumpObserver
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.End", 2d, $"PumpObserver.End: remote={Remote != null}");
+            ModLog.Every("PumpObserver.End", Number2, $"PumpObserver.End: remote={Remote != null}");
         }
 
         if (Remote != null)

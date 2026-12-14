@@ -1,3 +1,5 @@
+// PumpZdo.cs - / The pump's ZDO keys and RPC names: who is mounted, the player-clip phase, the lever ...
+
 using DrainTarPit.Core;
 using KydlCore.Common;
 
@@ -8,6 +10,8 @@ namespace DrainTarPit.Pump;
 /// strings.
 internal static class PumpZdo
 {
+    private const double Number2 = 2d;
+
     public const string Strokes = "DTP_strokes";
 
     public const string SplashSeq = "DTP_splashSeq",
@@ -18,9 +22,8 @@ internal static class PumpZdo
     public const string User = "DTP_user", UserName = "DTP_userName", Phase = "DTP_phase", PhaseSeq = "DTP_phaseSeq";
     public const string Active = "DTP_active", Pumping = "DTP_pumping", PumpSeq = "DTP_pumpSeq";
 
-    public const string
-        // what the pump is moving (PumpLiquid as int), so every client colours the slug / pour the same way
-        Liquid = "DTP_pumpLiquid";
+    // what the pump is moving (PumpLiquid as int), so every client colours the slug / pour the same way
+    public const string Liquid = "DTP_pumpLiquid";
 
     public const string RpcMount = "DTP_Mount", RpcMountReply = "DTP_MountReply";
 
@@ -28,7 +31,7 @@ internal static class PumpZdo
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpZdo.IsAlive", 2d, $"PumpZdo.IsAlive(playerId={playerId})");
+            ModLog.Every("PumpZdo.IsAlive", Number2, $"PumpZdo.IsAlive(playerId={playerId})");
         }
 
         var pl = Player.GetPlayer(playerId);
@@ -36,7 +39,7 @@ internal static class PumpZdo
             bool isAlive = pl != null && !pl.IsDead();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpZdo.IsAlive:20", 2d, $"PumpZdo.IsAlive: returns {isAlive} (line 20)");
+                ModLog.Every("PumpZdo.IsAlive:20", Number2, $"PumpZdo.IsAlive: returns {isAlive} (line 20)");
             }
 
             return isAlive;

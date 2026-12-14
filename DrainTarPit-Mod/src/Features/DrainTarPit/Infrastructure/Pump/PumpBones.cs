@@ -1,3 +1,5 @@
+// PumpBones.cs - / Bones that the hand IK, the fingers and the reach bend rotate on top of the ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -10,6 +12,9 @@ namespace DrainTarPit.Pump;
 /// remembered and put back first whenever the bone still holds exactly what we set last time.
 internal static class PumpBones
 {
+    private const float Number0p01 = 0.01f;
+    private const double Number2 = 2d;
+
     private static readonly Dictionary<Transform, Saved> Memo = new();
 
     /// Puts a bone back to the animator's pose when it still holds exactly what we set last frame (the animator did not
@@ -18,13 +23,13 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.Begin", 2d, $"Saved.Begin(t={t})");
+            ModLog.Every("Saved.Begin", Number2, $"Saved.Begin(t={t})");
         }
 
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
-            if (Quaternion.Angle(t.localRotation, s.Applied) < 0.01f)
+            if (Quaternion.Angle(t.localRotation, s.Applied) < Number0p01)
             {
                 t.localRotation = s.Base;
             }
@@ -43,7 +48,7 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpBones.End", 2d, $"PumpBones.End(t={t})");
+            ModLog.Every("PumpBones.End", Number2, $"PumpBones.End(t={t})");
         }
 
         Saved s;
@@ -58,13 +63,13 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.ApplyDelta", 2d, $"Saved.ApplyDelta(t={t}, worldDelta={worldDelta})");
+            ModLog.Every("Saved.ApplyDelta", Number2, $"Saved.ApplyDelta(t={t}, worldDelta={worldDelta})");
         }
 
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
-            if (Quaternion.Angle(t.localRotation, s.Applied) < 0.01f)
+            if (Quaternion.Angle(t.localRotation, s.Applied) < Number0p01)
             {
                 t.localRotation = s.Base; // the animator did not rewrite it: start from the original pose
             }
@@ -88,14 +93,14 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.Release", 2d, $"Saved.Release(p={p})");
+            ModLog.Every("Saved.Release", Number2, $"Saved.Release(p={p})");
         }
 
         if (Memo.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Saved.Release:94", 2d, $"Saved.Release: returns (line 94) - inputs (p={p})");
+                ModLog.Every("Saved.Release:94", Number2, $"Saved.Release: returns (line 94) - inputs (p={p})");
             }
 
             return;
@@ -116,7 +121,7 @@ internal static class PumpBones
                 continue;
             }
 
-            if (Quaternion.Angle(t.localRotation, kv.Value.Applied) < 0.01f)
+            if (Quaternion.Angle(t.localRotation, kv.Value.Applied) < Number0p01)
             {
                 t.localRotation = kv.Value.Base;
             }

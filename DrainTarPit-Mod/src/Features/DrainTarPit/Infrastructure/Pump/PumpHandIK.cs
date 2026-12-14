@@ -1,3 +1,5 @@
+// PumpHandIK.cs - Keeps the mounted player's hands on the lever handle. The player clips are authored ...
+
 using System.Collections.Generic;
 using DrainTarPit.Core;
 using KydlCore.Common;
@@ -21,6 +23,13 @@ namespace DrainTarPit.Pump;
 /// </summary>
 internal static class PumpHandIK
 {
+    private const double Number2 = 2d;
+    private const float Epsilon6 = 1e-6f;
+    private const float Number0p01 = 0.01f;
+    private const float Epsilon8 = 1e-8f;
+    private const float Epsilon0p001 = 0.001f;
+    private const int Number3 = 3;
+
     private const float
         WristToPalm = 0.06f; // fallback (no finger bones): the grip point is the palm, the hand bone sits at the wrist
 
@@ -52,18 +61,18 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.IsPinned", 2d, $"PumpHandIK.IsPinned(p={p})");
+            ModLog.Every("PumpHandIK.IsPinned", Number2, $"PumpHandIK.IsPinned(p={p})");
         }
 
         int f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.IsPinned:59", 2d,
+            ModLog.Every("PumpHandIK.IsPinned:59", Number2,
                 $"PumpHandIK.IsPinned: returns p != null && Pinned.TryGetValue(p, out f) && Time.frameCount - f <= 3 " +
                 $"(line 59) - inputs (p={p})");
         }
 
-        return p != null && Pinned.TryGetValue(p, out f) && Time.frameCount - f <= 3;
+        return p != null && Pinned.TryGetValue(p, out f) && Time.frameCount - f <= Number3;
     }
 
     /// Returns how many metres the wrist target is out of (comfortable) arm reach for the worse of the two hands (0 =
@@ -92,7 +101,7 @@ internal static class PumpHandIK
         Vector3 rightGrip = centre + handle.right * (rightIsPlusX ? spread : -spread);
         Vector3 leftGrip = centre + handle.right * (rightIsPlusX ? -spread : spread);
 
-        if (ModSettings.BendToReach.Value && weight > 0.001f)
+        if (ModSettings.BendToReach.Value && weight > Epsilon0p001)
         {
             PumpReachBend.Apply(p, a, rightGrip, leftGrip, weight);
         }
@@ -103,7 +112,7 @@ internal static class PumpHandIK
             float max = Mathf.Max(r, l);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Apply:97", 2d, $"PumpHandIK.Apply: returns {max} (line 97)");
+                ModLog.Every("PumpHandIK.Apply:97", Number2, $"PumpHandIK.Apply: returns {max} (line 97)");
             }
 
             return max;
@@ -115,7 +124,7 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.Release", 2d, $"PumpHandIK.Release(p={p})");
+            ModLog.Every("PumpHandIK.Release", Number2, $"PumpHandIK.Release(p={p})");
         }
 
         if (p != null)
@@ -149,7 +158,7 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.Hand", 2d,
+            ModLog.Every("PumpHandIK.Hand", Number2,
                 $"PumpHandIK.Hand(a={a}, isRight={isRight}, palmTarget={palmTarget}, handle={handle}, w={w})");
         }
 
@@ -160,7 +169,7 @@ internal static class PumpHandIK
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Hand:85", 2d,
+                ModLog.Every("PumpHandIK.Hand:85", Number2,
                     $"PumpHandIK.Hand: returns 0f (line 155) - inputs (a={a}, isRight={isRight}, " +
                     $"palmTarget={palmTarget}, handle={handle}, w={w})");
             }
@@ -193,7 +202,7 @@ internal static class PumpHandIK
             float handResult = short_;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Hand:187", 2d, $"PumpHandIK.Hand: returns {handResult} (line 187)");
+                ModLog.Every("PumpHandIK.Hand:187", Number2, $"PumpHandIK.Hand: returns {handResult} (line 187)");
             }
 
             return handResult;
@@ -204,7 +213,7 @@ internal static class PumpHandIK
         {
             Quaternion roll = want * Quaternion.Inverse(Quaternion.LookRotation(f, n));
             Vector3 forearm = C.position - B.position;
-            if (forearm.sqrMagnitude > 1e-6f)
+            if (forearm.sqrMagnitude > Epsilon6)
             {
                 Quaternion twist = TwistAround(roll, forearm.normalized);
                 B.rotation =
@@ -221,14 +230,14 @@ internal static class PumpHandIK
 
         // 4) fingers: curl around the bar, axis = across the knuckles (finger direction x palm normal)
         float curl = ModSettings.FingerCurl.Value * w;
-        if (curl > 0.001f && HandFrame(a, C, isRight, out f, out n, out palm))
+        if (curl > Epsilon0p001 && HandFrame(a, C, isRight, out f, out n, out palm))
         {
             PumpFingers.Curl(a, isRight, f, n, curl);
         }
 
         // 5) thumb: swung away from the fist, then curled down and under the bar (opposing the fingers)
         float tc = ModSettings.ThumbCurl.Value * w, ts = ModSettings.ThumbSpread.Value * w;
-        if ((tc > 0.001f || ts > 0.001f) && HandFrame(a, C, isRight, out f, out n, out palm))
+        if ((tc > Epsilon0p001 || ts > 0.001f) && HandFrame(a, C, isRight, out f, out n, out palm))
         {
             PumpFingers.Thumb(a, isRight, f, n, tc, ts);
         }
@@ -237,7 +246,7 @@ internal static class PumpHandIK
             float handValue = short_;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Hand:231", 2d, $"PumpHandIK.Hand: returns {handValue} (line 231)");
+                ModLog.Every("PumpHandIK.Hand:231", Number2, $"PumpHandIK.Hand: returns {handValue} (line 231)");
             }
 
             return handValue;
@@ -251,7 +260,8 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.HandFrame", 2d, $"PumpHandIK.HandFrame(a={a}, hand={hand}, isRight={isRight})");
+            ModLog.Every("PumpHandIK.HandFrame", Number2,
+                $"PumpHandIK.HandFrame(a={a}, hand={hand}, isRight={isRight})");
         }
 
         f = n = Vector3.zero;
@@ -266,7 +276,7 @@ internal static class PumpHandIK
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.HandFrame:144", 2d,
+                ModLog.Every("PumpHandIK.HandFrame:144", Number2,
                     $"PumpHandIK.HandFrame: returns false (line 261) - inputs (a={a}, hand={hand}, isRight={isRight})");
             }
 
@@ -274,11 +284,11 @@ internal static class PumpHandIK
         }
 
         Vector3 toMid = mid.position - hand.position;
-        if (toMid.sqrMagnitude < 1e-6f)
+        if (toMid.sqrMagnitude < Epsilon6)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.HandFrame:147", 2d,
+                ModLog.Every("PumpHandIK.HandFrame:147", Number2,
                     $"PumpHandIK.HandFrame: returns false (line 273) - inputs (a={a}, hand={hand}, isRight={isRight})");
             }
 
@@ -288,11 +298,11 @@ internal static class PumpHandIK
         f = toMid.normalized;
         Vector3 across = idx.position - lit.position; // little finger -> index finger
         n = Vector3.Cross(f, across); // right hand: out of the palm; the left hand is mirrored
-        if (n.sqrMagnitude < 1e-8f)
+        if (n.sqrMagnitude < Epsilon8)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.HandFrame:151", 2d,
+                ModLog.Every("PumpHandIK.HandFrame:151", Number2,
                     $"PumpHandIK.HandFrame: returns false (line 287) - inputs (a={a}, hand={hand}, isRight={isRight})");
             }
 
@@ -309,7 +319,7 @@ internal static class PumpHandIK
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.HandFrame:155", 2d,
+                ModLog.Every("PumpHandIK.HandFrame:155", Number2,
                     $"PumpHandIK.HandFrame: returns true (line 304) - inputs (a={a}, hand={hand}, isRight={isRight})");
             }
 
@@ -322,18 +332,18 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.TwistAround", 2d, $"PumpHandIK.TwistAround(q={q}, axis={axis})");
+            ModLog.Every("PumpHandIK.TwistAround", Number2, $"PumpHandIK.TwistAround(q={q}, axis={axis})");
         }
 
         var r = new Vector3(q.x, q.y, q.z);
         var proj = Vector3.Project(r, axis);
         float m = Mathf.Sqrt(proj.x * proj.x + proj.y * proj.y + proj.z * proj.z + q.w * q.w);
-        if (m < 1e-6f)
+        if (m < Epsilon6)
         {
             Quaternion twistAround = Quaternion.identity;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.TwistAround:165", 2d,
+                ModLog.Every("PumpHandIK.TwistAround:165", Number2,
                     $"PumpHandIK.TwistAround: returns {twistAround} (line 328)");
             }
 
@@ -344,7 +354,7 @@ internal static class PumpHandIK
             var twistAroundResult = new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.TwistAround:166", 2d,
+                ModLog.Every("PumpHandIK.TwistAround:166", Number2,
                     $"PumpHandIK.TwistAround: returns {twistAroundResult} (line 339)");
             }
 
@@ -358,18 +368,18 @@ internal static class PumpHandIK
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandIK.Arm", 2d,
+            ModLog.Every("PumpHandIK.Arm", Number2,
                 $"PumpHandIK.Arm(A={A}, B={B}, C={C}, wristTarget={wristTarget}, w={w}, side={side}, " +
                 $"isRight={isRight})");
         }
 
         Vector3 pa = A.position, pb = B.position, pc = C.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < 0.01f || l2 < 0.01f)
+        if (l1 < Number0p01 || l2 < 0.01f)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Arm:175", 2d,
+                ModLog.Every("PumpHandIK.Arm:175", Number2,
                     $"PumpHandIK.Arm: returns 0f (line 364) - inputs (A={A}, B={B}, C={C}, " +
                     $"wristTarget={wristTarget}, w={w}, side={side}, isRight={isRight})");
             }
@@ -387,12 +397,12 @@ internal static class PumpHandIK
         // Low-pass filtered on top.
         Vector3 outward = (isRight ? 1f : -1f) * side;
         var hint = Vector3.ProjectOnPlane(Vector3.down + outward * 0.45f, dir);
-        if (hint.sqrMagnitude < 1e-6f)
+        if (hint.sqrMagnitude < Epsilon6)
         {
             hint = Vector3.ProjectOnPlane(outward, dir);
         }
 
-        if (hint.sqrMagnitude < 1e-6f)
+        if (hint.sqrMagnitude < Epsilon6)
         {
             hint = Vector3.ProjectOnPlane(-A.up, dir);
         }
@@ -400,7 +410,7 @@ internal static class PumpHandIK
         hint.Normalize();
         Vector3 want = hint;
         Vector3 pole;
-        if (Poles.TryGetValue(A, out pole) && pole.sqrMagnitude > 1e-6f)
+        if (Poles.TryGetValue(A, out pole) && pole.sqrMagnitude > Epsilon6)
         {
             float k = 1f - Mathf.Exp(-PoleSmooth * Mathf.Max(Time.deltaTime, 0.001f));
             pole = Vector3.Slerp(pole, want, k);
@@ -411,7 +421,7 @@ internal static class PumpHandIK
         }
 
         pole = Vector3.ProjectOnPlane(pole, dir);
-        if (pole.sqrMagnitude < 1e-6f)
+        if (pole.sqrMagnitude < Epsilon6)
         {
             pole = hint;
         }
@@ -436,7 +446,7 @@ internal static class PumpHandIK
             float armResult = shortfall;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpHandIK.Arm:430", 2d, $"PumpHandIK.Arm: returns {armResult} (line 430)");
+                ModLog.Every("PumpHandIK.Arm:430", Number2, $"PumpHandIK.Arm: returns {armResult} (line 430)");
             }
 
             return armResult;

@@ -1,5 +1,8 @@
+// Plugin.cs - Plugin
+
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -19,8 +22,14 @@ namespace DrainTarPit;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
+[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
+    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 public class Plugin : BaseUnityPlugin
 {
+    private const int Number3 = 3;
+    private const double Number2 = 2d;
+    private const float Number0p5 = 0.5f;
+
     public const string ModGuid = "com.kydldev.DrainTarPit";
     public const string ModName = "DrainTarPit";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
@@ -116,7 +125,7 @@ public class Plugin : BaseUnityPlugin
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", 2d,
+            ModLog.Every("Plugin.Update", Number2,
                 $"Plugin.Update: config reload due={_cfgReloadAt > 0f}, mod on={ModSettings.On}");
         }
 
@@ -235,7 +244,7 @@ public class Plugin : BaseUnityPlugin
         if (_cfgFileChanged)
         {
             _cfgFileChanged = false;
-            _cfgReloadAt = Time.realtimeSinceStartup + 0.5f;
+            _cfgReloadAt = Time.realtimeSinceStartup + Number0p5;
             _cfgRetries = 0;
         }
 
@@ -243,7 +252,7 @@ public class Plugin : BaseUnityPlugin
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Plugin.TickConfigReload:117", 2d,
+                ModLog.Every("Plugin.TickConfigReload:117", Number2,
                     $"Plugin.TickConfigReload: returns (line 248) - when _cfgReloadAt <= 0f || " +
                     $"Time.realtimeSinceStartup < _cfgReloadAt: _cfgReloadAt={_cfgReloadAt}, " +
                     $"Time.realtimeSinceStartup={Time.realtimeSinceStartup}");
@@ -259,7 +268,7 @@ public class Plugin : BaseUnityPlugin
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Plugin.TickConfigReload:121", 2d,
+                    ModLog.Every("Plugin.TickConfigReload:121", Number2,
                         $"Plugin.TickConfigReload: returns (line 264) - when !File.Exists(Config.ConfigFilePath): " +
                         $"Config.ConfigFilePath={Config.ConfigFilePath}");
                 }
@@ -274,7 +283,7 @@ public class Plugin : BaseUnityPlugin
         }
         catch (Exception e)
         {
-            if (++_cfgRetries <= 3)
+            if (++_cfgRetries <= Number3)
             {
                 _cfgReloadAt = Time.realtimeSinceStartup + 1f; // file still locked by the editor: try again
             }

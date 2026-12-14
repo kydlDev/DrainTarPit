@@ -1,3 +1,5 @@
+// PumpPhase.cs - / What the mounted player (and with it the lever) is doing. Every phase except None ...
+
 namespace DrainTarPit.Pump;
 
 /// What the mounted player (and with it the lever) is doing. Every phase except None has a player clip

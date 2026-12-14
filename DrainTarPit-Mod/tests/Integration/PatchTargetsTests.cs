@@ -1,3 +1,5 @@
+// PatchTargetsTests.cs - Game-update guard (user, 2026-10-28: "more automated testing, game logic included"): ...
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

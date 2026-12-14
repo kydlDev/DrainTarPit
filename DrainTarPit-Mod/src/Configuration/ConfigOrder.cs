@@ -1,3 +1,5 @@
+// ConfigOrder.cs - The tag BepInEx's Configuration Manager (F1) reads: Order sets where a setting sits ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ModSettingsPump.cs - [Pump]. T-068 (user, config review 2026-10-21): only AutoReach stays in the player's ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using KydlCore.Common;

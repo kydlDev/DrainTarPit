@@ -1,3 +1,5 @@
+// SuiteRulesTests.cs - Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5, MIGRATION_DECISIONS C14): ...
+
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;

@@ -1,3 +1,5 @@
+// PumpPatches.cs - / Lets the pump play the Exit clip before the player is released, and cleans up when ...
+
 using System;
 using System.Reflection;
 using DrainTarPit.Core;
@@ -10,11 +12,13 @@ namespace DrainTarPit.Pump;
 [HarmonyPatch(typeof(Player), "AttachStop")]
 internal static class Patch_PlayerAttachStop
 {
+    private const double Number23 = 2d;
+
     private static bool Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_PlayerAttachStop.Prefix", 2d,
+            ModLog.Every("Patch_PlayerAttachStop.Prefix", Number23,
                 $"Patch_PlayerAttachStop.Prefix(__instance={__instance})");
         }
 
@@ -23,7 +27,7 @@ internal static class Patch_PlayerAttachStop
             bool prefix = c == null || c.AllowAttachStop();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_PlayerAttachStop.Prefix:21", 2d,
+                ModLog.Every("Patch_PlayerAttachStop.Prefix:21", Number23,
                     $"Patch_PlayerAttachStop.Prefix: returns {prefix} (line 26)");
             }
 
@@ -35,7 +39,7 @@ internal static class Patch_PlayerAttachStop
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_PlayerAttachStop.Postfix", 2d,
+            ModLog.Every("Patch_PlayerAttachStop.Postfix", Number23,
                 $"Patch_PlayerAttachStop.Postfix(__instance={__instance})");
         }
 
@@ -52,11 +56,13 @@ internal static class Patch_PlayerAttachStop
 [HarmonyPatch(typeof(Player), "OnDamaged")]
 internal static class Patch_PumpUserDamaged
 {
+    private const double Number22 = 2d;
+
     private static void Postfix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_PumpUserDamaged.Postfix", 2d,
+            ModLog.Every("Patch_PumpUserDamaged.Postfix", Number22,
                 $"Patch_PumpUserDamaged.Postfix(__instance={__instance})");
         }
 
@@ -75,6 +81,8 @@ internal static class Patch_PumpUserDamaged
 [HarmonyPatch]
 internal static class Patch_NoLookIkOnPump
 {
+    private const double Number2 = 2d;
+
     private static readonly FieldInfo FChar = AccessTools.Field(typeof(CharacterAnimEvent), "m_character");
 
     private static bool Prepare()
@@ -101,14 +109,15 @@ internal static class Patch_NoLookIkOnPump
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_NoLookIkOnPump.Prefix", 2d, $"Patch_NoLookIkOnPump.Prefix(__instance={__instance})");
+            ModLog.Every("Patch_NoLookIkOnPump.Prefix", Number2,
+                $"Patch_NoLookIkOnPump.Prefix(__instance={__instance})");
         }
 
         if (PumpHandIK.Pinned.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_NoLookIkOnPump.Prefix:58", 2d,
+                ModLog.Every("Patch_NoLookIkOnPump.Prefix:58", Number2,
                     $"Patch_NoLookIkOnPump.Prefix: returns true (line 103) - inputs (__instance={__instance})");
             }
 
@@ -120,7 +129,7 @@ internal static class Patch_NoLookIkOnPump
             bool prefix = !PumpHandIK.IsPinned(p);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_NoLookIkOnPump.Prefix:60", 2d,
+                ModLog.Every("Patch_NoLookIkOnPump.Prefix:60", Number2,
                     $"Patch_NoLookIkOnPump.Prefix: returns {prefix} (line 115)");
             }
 

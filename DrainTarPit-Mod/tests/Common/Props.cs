@@ -1,3 +1,5 @@
+// Props.cs - Property-based tests (Claude\testing\TEST_QUALITY.md). A property is a rule that must ...
+
 using System;
 using FsCheck;
 

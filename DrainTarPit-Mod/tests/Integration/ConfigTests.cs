@@ -1,3 +1,5 @@
+// ConfigTests.cs - The mod's real config binding (DrainTarPit.ModSettings.Bind) run against real BepInEx ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

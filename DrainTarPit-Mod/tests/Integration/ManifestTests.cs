@@ -1,3 +1,5 @@
+// ManifestTests.cs - manifest.json, dependencies, version consistency and Hexium's package rules ...
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,10 +20,8 @@ public class ManifestTests
 {
     private static readonly Regex DependencyFormat = new(@"^[A-Za-z0-9_]+-[A-Za-z0-9_]+-\d+\.\d+\.\d+$");
 
-    private static readonly Regex
-        SemVer = new(
-            // Hexium: Major.Minor.Patch, optional -alpha.X / -beta.X / -rc.X
-            @"^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$");
+    // Hexium: Major.Minor.Patch, optional -alpha.X / -beta.X / -rc.X
+    private static readonly Regex SemVer = new(@"^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$");
 
     private static string ModFile(string name)
     {

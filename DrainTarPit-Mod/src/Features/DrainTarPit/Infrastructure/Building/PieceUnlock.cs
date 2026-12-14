@@ -1,3 +1,5 @@
+// PieceUnlock.cs - When the character learns the pieces (user, 2026-11-04): the pipes (hoses, elbow, ...
+
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -13,6 +15,9 @@ namespace DrainTarPit.Building;
 /// </summary>
 internal static class PieceUnlock
 {
+    private const double Number2 = 2d;
+    private const float Number22 = 2f;
+
     private static float _next;
 
     /// Is this one of the six pieces of the mod (prefab name as registered)? Expected outcome: true for a registered
@@ -21,14 +26,14 @@ internal static class PieceUnlock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceUnlock.IsOurs", 2d, $"PieceUnlock.IsOurs(prefabName={prefabName})");
+            ModLog.Every("PieceUnlock.IsOurs", Number2, $"PieceUnlock.IsOurs(prefabName={prefabName})");
         }
 
         {
             bool isOurs = PieceUnlockRules.IsOurs(PieceRegistrar.Registered, prefabName);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceUnlock.IsOurs:21", 2d, $"PieceUnlock.IsOurs: returns {isOurs} (line 21)");
+                ModLog.Every("PieceUnlock.IsOurs:21", Number2, $"PieceUnlock.IsOurs: returns {isOurs} (line 21)");
             }
 
             return isOurs;
@@ -41,7 +46,7 @@ internal static class PieceUnlock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceUnlock.Open", 2d, $"PieceUnlock.Open(p={p}, prefabName={prefabName})");
+            ModLog.Every("PieceUnlock.Open", Number2, $"PieceUnlock.Open(p={p}, prefabName={prefabName})");
         }
 
         {
@@ -49,7 +54,7 @@ internal static class PieceUnlock
                 PieceLearning.KnowsMaterial(p, PieceUnlockRules.Needs(PieceUnlockRules.Clean(prefabName)));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceUnlock.Open:28", 2d, $"PieceUnlock.Open: returns {knowsMaterial} (line 28)");
+                ModLog.Every("PieceUnlock.Open:28", Number2, $"PieceUnlock.Open: returns {knowsMaterial} (line 28)");
             }
 
             return knowsMaterial;
@@ -62,7 +67,8 @@ internal static class PieceUnlock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceUnlock.Tick", 2d, $"PieceUnlock.Tick: time={Time.time:0.0}, next check at {_next:0.0}");
+            ModLog.Every("PieceUnlock.Tick", Number2,
+                $"PieceUnlock.Tick: time={Time.time:0.0}, next check at {_next:0.0}");
         }
 
         if (Time.time < _next)
@@ -70,7 +76,7 @@ internal static class PieceUnlock
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PieceUnlock.Tick:37", 2d,
+                    ModLog.Every("PieceUnlock.Tick:37", Number2,
                         $"PieceUnlock.Tick: returns 0 (line 37) - next check at {_next:0.0}, time={Time.time:0.0}");
                 }
 
@@ -78,14 +84,14 @@ internal static class PieceUnlock
             }
         }
 
-        _next = Time.time + 2f;
+        _next = Time.time + Number22;
         Player p = Player.m_localPlayer;
         if (p == null || !ModSettings.On)
         {
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PieceUnlock.Tick:44", 2d,
+                    ModLog.Every("PieceUnlock.Tick:44", Number2,
                         $"PieceUnlock.Tick: returns 0 (line 44) - next check at {_next:0.0}, time={Time.time:0.0}");
                 }
 
@@ -97,7 +103,7 @@ internal static class PieceUnlock
             int tick = LearnOpenPieces(p);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceUnlock.Tick:47", 2d, $"PieceUnlock.Tick: returns {tick} (line 47)");
+                ModLog.Every("PieceUnlock.Tick:47", Number2, $"PieceUnlock.Tick: returns {tick} (line 47)");
             }
 
             return tick;
@@ -123,7 +129,7 @@ internal static class PieceUnlock
             int learnOpenPieces = learned;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceUnlock.LearnOpenPieces:63", 2d,
+                ModLog.Every("PieceUnlock.LearnOpenPieces:63", Number2,
                     $"PieceUnlock.LearnOpenPieces: returns {learnOpenPieces} (line 63)");
             }
 

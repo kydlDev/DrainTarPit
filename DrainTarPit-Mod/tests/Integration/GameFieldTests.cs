@@ -1,3 +1,5 @@
+// GameFieldTests.cs - Game fields the mod reads by name (Traverse / AccessTools strings, not patch ...
+
 using System.IO;
 using System.Linq;
 using Mono.Cecil;

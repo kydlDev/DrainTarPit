@@ -1,3 +1,5 @@
+// PieceUnlockPatches.cs - Build menu visibility of the mod's pieces: tar unlocks the pipes, iron the pump (see
+
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
@@ -11,11 +13,13 @@ namespace DrainTarPit.Building;
 [HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Piece), typeof(Player.RequirementMode))]
 internal static class Player_HaveRequirements_Unlock
 {
+    private const double Number2 = 2d;
+
     private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Player_HaveRequirements_Unlock.Postfix", 2d,
+            ModLog.Every("Player_HaveRequirements_Unlock.Postfix", Number2,
                 $"Player_HaveRequirements_Unlock.Postfix(__instance={__instance}, piece={piece}, mode={mode}, " +
                 $"__result={__result})");
         }
@@ -25,7 +29,7 @@ internal static class Player_HaveRequirements_Unlock
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Player_HaveRequirements_Unlock.Postfix:16", 2d,
+                    ModLog.Every("Player_HaveRequirements_Unlock.Postfix:16", Number2,
                         $"Player_HaveRequirements_Unlock.Postfix: returns (line 16) - inputs " +
                         $"(__instance={__instance}, piece={piece}, mode={mode}, __result={__result})");
                 }

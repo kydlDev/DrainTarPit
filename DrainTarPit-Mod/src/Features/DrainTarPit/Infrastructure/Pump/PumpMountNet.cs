@@ -1,3 +1,5 @@
+// PumpMountNet.cs - / Who is on the pump. Mounting is arbitrated by the pump's current owner (RPC ...
+
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -9,6 +11,9 @@ namespace DrainTarPit.Pump;
 /// lever flags into the ZDO.
 internal sealed class PumpMountNet
 {
+    private const double Number2 = 2d;
+    private const float Number3 = 3f;
+
     private readonly ZNetView _nview;
     private readonly PumpController _owner;
     private float _pendingUntil;
@@ -49,7 +54,7 @@ internal sealed class PumpMountNet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpMountNet.TimedOut", 2d,
+            ModLog.Every("PumpMountNet.TimedOut", Number2,
                 $"PumpMountNet.TimedOut: pending={Pending}, until {_pendingUntil:0.0}, time={Time.time:0.0}");
         }
 
@@ -57,7 +62,7 @@ internal sealed class PumpMountNet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpMountNet.TimedOut:37", 2d,
+                ModLog.Every("PumpMountNet.TimedOut:37", Number2,
                     $"PumpMountNet.TimedOut: returns false (line 57) - when !_pending || Time.time <= _pendingUntil: " +
                     $"_pending={Pending}, Time.time={Time.time}, _pendingUntil={_pendingUntil}");
             }
@@ -69,7 +74,7 @@ internal sealed class PumpMountNet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpMountNet.TimedOut:39", 2d,
+                ModLog.Every("PumpMountNet.TimedOut:39", Number2,
                     $"PumpMountNet.TimedOut: returns true (line 69) - request timed out at {_pendingUntil:0.0}, " +
                     $"time={Time.time:0.0}");
             }
@@ -235,7 +240,7 @@ internal sealed class PumpMountNet
         } // no ZDO (should not happen): local only
 
         Pending = true;
-        _pendingUntil = Time.time + 3f;
+        _pendingUntil = Time.time + Number3;
         var pkg = new ZPackage();
         pkg.Write(p.GetPlayerID());
         pkg.Write(p.GetPlayerName());
@@ -247,7 +252,7 @@ internal sealed class PumpMountNet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpMountNet.Release", 2d, $"PumpMountNet.Release: view={_nview != null}");
+            ModLog.Every("PumpMountNet.Release", Number2, $"PumpMountNet.Release: view={_nview != null}");
         }
 
         ZDO z = Zdo;
@@ -255,7 +260,7 @@ internal sealed class PumpMountNet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpMountNet.Release:95", 2d,
+                ModLog.Every("PumpMountNet.Release:95", Number2,
                     $"PumpMountNet.Release: returns (line 255) - when z == null: z={z}");
             }
 
@@ -279,7 +284,7 @@ internal sealed class PumpMountNet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpMountNet.WritePhase", 2d, $"PumpMountNet.WritePhase(phase={phase})");
+            ModLog.Every("PumpMountNet.WritePhase", Number2, $"PumpMountNet.WritePhase(phase={phase})");
         }
 
         ZDO z = Zdo;
@@ -287,7 +292,7 @@ internal sealed class PumpMountNet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpMountNet.WritePhase:104", 2d,
+                ModLog.Every("PumpMountNet.WritePhase:104", Number2,
                     $"PumpMountNet.WritePhase: returns (line 287) - inputs (phase={phase})");
             }
 
@@ -302,7 +307,8 @@ internal sealed class PumpMountNet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpMountNet.WriteFlag", 2d, $"PumpMountNet.WriteFlag(key={key}, v={v}, hasUser={hasUser})");
+            ModLog.Every("PumpMountNet.WriteFlag", Number2,
+                $"PumpMountNet.WriteFlag(key={key}, v={v}, hasUser={hasUser})");
         }
 
         ZDO z = Zdo;

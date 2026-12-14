@@ -1,3 +1,5 @@
+// SettingsTests.cs - User rule: the player config holds only what a player should change, everything else ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

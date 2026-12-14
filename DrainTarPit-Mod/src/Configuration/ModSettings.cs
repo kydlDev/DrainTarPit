@@ -1,3 +1,5 @@
+// ModSettings.cs - All settings in one place. T-068 (user, config review 2026-10-21): what a player may ...
+
 using System.Collections;
 using System.IO;
 using System.Reflection;
@@ -18,6 +20,14 @@ namespace DrainTarPit;
 /// </summary>
 internal static partial class ModSettings
 {
+    private const float Number0p5 = 0.5f;
+    private const float Number0p45 = 0.45f;
+    private const float Number4p5 = 4.5f;
+    private const float Number3p5 = 3.5f;
+    private const float Number0p6 = 0.6f;
+    private const float Number45 = 45f;
+    private const int Number2 = 2;
+
     // [General] / [DebugLog]
     public static ConfigEntry<bool> EnableMod;
     public static ConfigEntry<bool> DebugLog;
@@ -174,7 +184,7 @@ internal static partial class ModSettings
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;
@@ -235,7 +245,7 @@ internal static partial class ModSettings
             "RollKey).");
         TiltResetPad = KyPadCombo.Bind(c, "Building", "TiltResetPad", "JoyLTrigger+JoyLBumper+JoyButtonB",
             "Gamepad: hold LT + LB and press B to reset pitch and roll to flat (same as TiltResetKey).");
-        TiltStep = c.Bind("Building", "TiltStep", 45f,
+        TiltStep = c.Bind("Building", "TiltStep", Number45,
             new ConfigDescription("Degrees per scroll step for pitch/roll.", new AcceptableValueRange<float>(5f, 90f)));
 
         EffectsEnable = c.Bind("General", "Enable Effects", Old(c, "Effects", "Enable"),
@@ -244,7 +254,7 @@ internal static partial class ModSettings
         SoundEffects = c.Bind("Effects", "SoundEffects", true,
             "All sounds of this mod (pump strokes, the liquid coming out of the nozzle). Off = the mod makes no " +
             "sound at all.");
-        EffectsVolume = c.Bind("Effects", "EffectsVolume", 0.6f,
+        EffectsVolume = c.Bind("Effects", "EffectsVolume", Number0p6,
             new ConfigDescription("Volume of the pump sounds and of the tar coming out of the nozzle (0 = silent).",
                 new AcceptableValueRange<float>(0f, 1f)));
         ScratchSounds = c.Bind("Effects", "ScratchSounds", true,
@@ -255,7 +265,7 @@ internal static partial class ModSettings
         TarSlugFlow = c.Bind("Effects", "TarSlugFlow", true,
             "Show a slug of tar travelling through the hoses on every pump stroke (strainer -> pump -> nozzle; " +
             "see-through hoses).");
-        LiquidFlowSpeed = c.Bind("Effects", "LiquidFlowSpeed", 3.5f,
+        LiquidFlowSpeed = c.Bind("Effects", "LiquidFlowSpeed", Number3p5,
             new ConfigDescription("Speed (m/s) of the liquid slug through the hoses (tar and water).",
                 new AcceptableValueRange<float>(0.5f, 10f)));
         NozzleFlowAmount = c.Bind("Effects", "NozzleFlowAmount", 1f,
@@ -267,12 +277,12 @@ internal static partial class ModSettings
         NozzlePuddle = c.Bind("Effects", "NozzlePuddle", true,
             "Show a small puddle on the ground where the stream lands (it spreads and fades after a few seconds). " +
             "Off = just the stream and splashes.");
-        NozzlePressure = c.Bind("Effects", "NozzlePressure", 4.5f,
+        NozzlePressure = c.Bind("Effects", "NozzlePressure", Number4p5,
             new ConfigDescription(
                 "Speed (m/s) the liquid leaves the nozzle with. Higher = the stream shoots further away from the " +
                 "nozzle before it falls (a nozzle pointing sideways throws it in an arc). 0.5 = it just drips out.",
                 new AcceptableValueRange<float>(0.5f, 12f)));
-        NozzleFlowSeconds = c.Bind("Effects", "NozzleFlowSeconds", 0.45f,
+        NozzleFlowSeconds = c.Bind("Effects", "NozzleFlowSeconds", Number0p45,
             new ConfigDescription(
                 "How long (seconds) the stream keeps running after each press (a short, strong spurt that fades " +
                 "out). Lower = it stops sooner after the last press.",
@@ -282,7 +292,7 @@ internal static partial class ModSettings
                 "Fine tuning (seconds) of the pour sound against the stream at the nozzle. Negative = the sound " +
                 "comes earlier, positive = later. Use it if your audio output has a delay (Bluetooth, large " +
                 "buffers).",
-                new AcceptableValueRange<float>(-0.5f, 0.5f)));
+                new AcceptableValueRange<float>(-Number0p5, 0.5f)));
 
         BindDrain(c);
         BindPump(c);

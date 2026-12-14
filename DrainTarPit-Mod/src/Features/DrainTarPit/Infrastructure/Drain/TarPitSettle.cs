@@ -1,3 +1,5 @@
+// TarPitSettle.cs - Things that settle around a pool: items woken when liquid goes away, floating items ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -15,6 +17,10 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitSettle
 {
+    private const float Number0p35 = 0.35f;
+    private const float Number0p3 = 0.3f;
+    private const float Number1p5 = 1.5f;
+
     // --- floating items --------------------------------------------------------------------------------------------
     // Tar items (and anything else with a Floating component) that lie on the pit are held up by
     // Floating.CustomFixedUpdate, which pushes the body up towards the liquid level it was last given (m_tarLevel).
@@ -37,7 +43,8 @@ internal static class TarPitSettle
 
         try
         {
-            foreach (Collider col in Physics.OverlapSphere(center, radius + 1.5f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (Collider col in Physics.OverlapSphere(center, radius + Number1p5, ~0,
+                         QueryTriggerInteraction.Ignore))
             {
                 if (col == null)
                 {
@@ -91,7 +98,7 @@ internal static class TarPitSettle
                 }
 
                 float surf = v.GetSurface(pos);
-                if (pos.y <= surf + 0.3f)
+                if (pos.y <= surf + Number0p3)
                 {
                     continue; // in / on the liquid: Floating handles it
                 }
@@ -102,7 +109,7 @@ internal static class TarPitSettle
                         : FFloatTar; // the level the item was last given by this kind of liquid
                 bool stale = lvl != null && (float)lvl.GetValue(f) > surf + 0.02f;
                 if (!stale && !(rb.IsSleeping() &&
-                                !Physics.Raycast(pos, Vector3.down, 0.35f, ~0, QueryTriggerInteraction.Ignore)))
+                                !Physics.Raycast(pos, Vector3.down, Number0p35, ~0, QueryTriggerInteraction.Ignore)))
                 {
                     continue; // lying on something: leave it alone
                 }

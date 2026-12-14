@@ -1,3 +1,5 @@
+// ModInstaller.cs - Composition root: the mod's KY hub page (title + settings tab) and its feature in the ...
+
 using BepInEx.Configuration;
 using DrainTarPit.Core;
 using DrainTarPit.Presentation.Hub.Registration;

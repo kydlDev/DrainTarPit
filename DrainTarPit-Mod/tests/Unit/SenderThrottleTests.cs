@@ -1,3 +1,5 @@
+// SenderThrottleTests.cs - The per-sender rate limit of the drain / deposit RPCs (SenderThrottle, bug #9: the old ...
+
 using DrainTarPit.Drain;
 
 namespace DrainTarPit.Tests.Unit;

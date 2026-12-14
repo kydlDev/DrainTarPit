@@ -1,3 +1,5 @@
+// SenderThrottleBoundaryTests.cs - Edges of SenderThrottle that decide real behaviour: exactly at the gap, the same ...
+
 using DrainTarPit.Drain;
 
 namespace DrainTarPit.Tests.Unit;
