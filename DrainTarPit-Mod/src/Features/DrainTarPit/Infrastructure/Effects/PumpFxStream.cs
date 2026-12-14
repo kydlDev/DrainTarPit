@@ -29,7 +29,7 @@ namespace DrainTarPit.Effects;
         "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
         "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
         "refactor")]
-internal static class PumpFxStream
+internal static partial class PumpFxStream
 {
     private const float Number0p853 = 0.85f;
     private const float Number23 = 2f;
@@ -497,69 +497,5 @@ internal static class PumpFxStream
 
             return matValue;
         }
-    }
-
-    internal static void Droplets(Vector3 pos, Vector3 up, int count, float power)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpFxStream.Droplets", Number2,
-                $"PumpFxStream.Droplets(pos={pos}, up={up}, count={count}, power={power})");
-        }
-
-        Material mat = Mat();
-        if (mat == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpFxStream.Droplets:222", Number2,
-                    $"PumpFxStream.Droplets: returns (line 222) - inputs (pos={pos}, up={up}, count={count}, " +
-                    $"power={power})");
-            }
-
-            return;
-        }
-
-        var go = new GameObject("DTP_fx");
-        go.transform.position = pos;
-        go.transform.rotation = Quaternion.LookRotation(up);
-        ParticleSystem ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-        ParticleSystem.MainModule main = ps.main;
-        main.duration = Number0p5;
-        main.loop = false;
-        main.playOnAwake = false;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(Number0p8 * power, Number2p4 * power);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
-        main.startColor =
-            new ParticleSystem.MinMaxGradient(new Color(0.05f, 0.04f, 0.03f, 1f), new Color(0.2f, 0.14f, 0.07f, 1f));
-        main.gravityModifier = Number1p4;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = Number64;
-        main.stopAction = ParticleSystemStopAction.Destroy;
-
-        ParticleSystem.EmissionModule em = ps.emission;
-        em.enabled = true;
-        em.rateOverTime = 0f;
-        em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
-        ParticleSystem.ShapeModule shape = ps.shape;
-        shape.enabled = true;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = Number28;
-        shape.radius = Number0p04;
-
-        ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
-        col.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
-        col.color = g;
-
-        ParticleSystemRenderer r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = mat;
-        r.renderMode = ParticleSystemRenderMode.Billboard;
-        ps.Play();
     }
 }

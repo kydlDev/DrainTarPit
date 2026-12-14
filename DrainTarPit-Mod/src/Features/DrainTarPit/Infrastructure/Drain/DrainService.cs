@@ -1,12 +1,10 @@
 // DrainService.cs - Stroke Result
 
-using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Effects;
-using DrainTarPit.Pump;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -43,7 +41,7 @@ internal sealed class StrokeResult
         "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
         "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
         "refactor")]
-internal static class DrainService
+internal static partial class DrainService
 {
     private const double Number2 = 2d;
     private const float Number0p01 = 0.01f;
@@ -472,114 +470,6 @@ internal static class DrainService
 
             return strokeWater;
         }
-    }
-
-    /// The pump's ZDO carries what the pump is moving, so every client that sees the pump colours the slug and the pour
-    /// the same way.
-    private static void MarkLiquid(ZNetView pumpView, PumpLiquid liquid)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Check.MarkLiquid", Number2, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
-        }
-
-        if (pumpView == null || !pumpView.IsValid() || !pumpView.IsOwner())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.MarkLiquid:171", Number2,
-                    $"Check.MarkLiquid: returns (line 171) - inputs (pumpView={pumpView}, liquid={liquid})");
-            }
-
-            return;
-        }
-
-        ZDO zdo = pumpView.GetZDO();
-        if (zdo != null && zdo.GetInt(PumpZdo.Liquid) != (int)liquid)
-        {
-            zdo.Set(PumpZdo.Liquid, (int)liquid);
-        }
-    }
-
-    /// Called on the pumping client with the volume that really came out of the source. The pump only moves the LIQUID
-    /// - Tar items, meat or anything else lying in the pit is never touched. The liquid pours out of the outlet pipe /
-    /// nozzle (stream, splashes, puddle, sound) and, for tar, is deposited where the stream lands NOT now but when the
-    /// slug of this stroke has travelled through the hoses and reaches the nozzle (PumpFx.PourWhenArrives); the pit
-    /// owner's answer only says how much came out. The pour is also written to the pump's ZDO (counter + position +
-    /// volume) right away, so every other client that has the pump loaded shows it too, lined up with its own copy of
-    /// the slug (PumpObserver.Update). With WaterAndTarPools the liquid is deposited into a real pool where the stream
-    /// lands (PoolHooks.Deposit).
-    internal static void Poured(ZNetView pumpView, Vector3 nozzleTip, float volume, PumpLiquid liquid = PumpLiquid.Tar)
-    {
-        if (volume <= 0f)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.Poured:184", Number2,
-                    $"Check.Poured: returns (line 184) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
-                    $"volume={volume}, liquid={liquid})");
-            }
-
-            return;
-        }
-
-        Vector3 dir = Vector3.down; // fallback when the nozzle cannot be found
-        DtpPiece piece = pumpView != null && pumpView.IsValid() ? pumpView.GetComponent<DtpPiece>() : null;
-        if (piece != null)
-        {
-            ChainResult outlet = HoseNetwork.Trace(piece, "outlet", DtpKind.Nozzle);
-            if (outlet.Ok && outlet.Terminal != null)
-            {
-                dir = outlet.Terminal.NozzleDir;
-            }
-        }
-
-        // start the spurt in FRONT of the nozzle's open end (the stretched droplets trail back along the stream)
-        Vector3 at = nozzleTip + dir * 0.2f;
-        // the liquid lands where the stream lands and fills the hole / basin / moat there T-069: only with
-        // WaterAndTarPools (PoolHooks.Deposit); without it the liquid just pours out visually
-        Action deposit = null;
-        if (PoolHooks.Deposit != null && (liquid == PumpLiquid.Tar || liquid == PumpLiquid.Water))
-        {
-            deposit = () => PoolHooks.Deposit(at, dir, volume, liquid);
-        }
-        else
-        {
-            ModLog.Verbose("Pour: " + volume.ToString("0.00") + " m3 of " + liquid + " pours out visually only (" +
-                           (PoolHooks.Deposit == null ? "WaterAndTarPools not installed" : "nothing to deposit") + ")");
-        }
-
-        PumpFx.PourWhenArrives(piece, at, dir, volume, deposit, liquid);
-        if (pumpView == null || !pumpView.IsValid())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.Poured:199", Number2,
-                    $"Check.Poured: returns (line 199) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
-                    $"volume={volume}, liquid={liquid})");
-            }
-
-            return;
-        }
-
-        if (!pumpView.IsOwner())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.Poured:200", Number2,
-                    $"Check.Poured: returns (line 200) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
-                    $"volume={volume}, liquid={liquid})");
-            }
-
-            return;
-        } // someone else took over the pump meanwhile; they cannot hear this stroke
-
-        ZDO zdo = pumpView.GetZDO();
-        zdo.Set(PumpZdo.Liquid, (int)liquid);
-        zdo.Set(PumpZdo.Nozzle, at);
-        zdo.Set(PumpZdo.NozzleDir, dir);
-        zdo.Set(PumpZdo.SplashVol, volume);
-        zdo.Set(PumpZdo.SplashSeq, zdo.GetInt(PumpZdo.SplashSeq) + 1);
     }
 
     private sealed class Check

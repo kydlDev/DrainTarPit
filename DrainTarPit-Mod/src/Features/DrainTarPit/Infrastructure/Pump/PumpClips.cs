@@ -100,16 +100,16 @@ internal static class PumpClips
 
                 return "pumpexit";
             }
-        }
-
-        {
-            if (RuleLog.IsOn())
+            default:
             {
-                ModLog.Every("PumpClips.ClipOf:92", Number2,
-                    $"PumpClips.ClipOf: returns null (line 92) - inputs (p={p})");
-            }
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("PumpClips.ClipOf:92", Number2,
+                        $"PumpClips.ClipOf: returns null (line 92) - inputs (p={p})");
+                }
 
-            return null;
+                return null;
+            }
         }
     }
 

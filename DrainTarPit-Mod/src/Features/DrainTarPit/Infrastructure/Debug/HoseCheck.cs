@@ -110,6 +110,10 @@ internal static class HoseCheck
             look = (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
                    z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00");
         }
+        else
+        {
+            // a negative stored style means no look was stamped: it stays "none"
+        }
 
         sb.Append("hosecheck " + piece.name + " (" + how + ") @ " + piece.transform.position.ToString("0.0") +
                   ": stored build look " +

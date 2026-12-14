@@ -34,7 +34,7 @@ namespace DrainTarPit.Pump;
         "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
         "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
         "refactor")]
-internal static class PumpReachBend
+internal static partial class PumpReachBend
 {
     private const float Number1p5 = 1.5f;
     private const float Epsilon0p0012 = 0.001f;
@@ -491,39 +491,6 @@ internal static class PumpReachBend
         foreach (Transform t in dead)
         {
             HipPos.Remove(t);
-        }
-    }
-
-    private static void Prune<T>(Dictionary<Animator, T> map, Player p)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("HipRefState.Prune", Number2, $"HipRefState.Prune(map={map}, p={p})");
-        }
-
-        if (map.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HipRefState.Prune:209", Number2,
-                    $"HipRefState.Prune: returns (line 209) - inputs (map={map}, p={p})");
-            }
-
-            return;
-        }
-
-        var dead = new List<Animator>();
-        foreach (KeyValuePair<Animator, T> kv in map)
-        {
-            if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform)))
-            {
-                dead.Add(kv.Key);
-            }
-        }
-
-        foreach (Animator k in dead)
-        {
-            map.Remove(k);
         }
     }
 

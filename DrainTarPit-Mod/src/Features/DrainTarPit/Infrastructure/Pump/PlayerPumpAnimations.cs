@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Text;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
@@ -40,7 +39,7 @@ namespace DrainTarPit.Pump;
         "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
         "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
         "refactor")]
-internal static class PlayerPumpAnimations
+internal static partial class PlayerPumpAnimations
 {
     private const double Number22 = 2d;
     private const float Number0p05 = 0.05f;
@@ -462,73 +461,6 @@ internal static class PlayerPumpAnimations
         _host = new GameObject("DTP_PumpAnimRunner");
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<Runner>();
-    }
-
-    internal static string Describe(Player p)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Runner.Describe(p={p})");
-        }
-
-        Animator a = AnimatorOf(p);
-        if (a == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Runner.Describe: returns \"no animator\" (line 423) - inputs (p={p})");
-            }
-
-            return "no animator";
-        }
-
-        G g;
-        bool has = Graphs.TryGetValue(p, out g) && g.Graph.IsValid();
-        var sb = new StringBuilder();
-        string clipName = g.Clip != null ? g.Clip.name : "?";
-        string graphText = has ? "playing '" + clipName + "'" : "none";
-        sb.Append("humanoid=" + a.isHuman + "; pump clips in bundle=" + Ready + "; graph=" + graphText);
-        sb.Append("; " + ModSettings.AttachBool.Value + "=" + HasParam(a, ModSettings.AttachBool.Value));
-        {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Runner.Describe: returns {toString} (line 439)");
-            }
-
-            return toString;
-        }
-    }
-
-    private static string HasParam(Animator a, string n)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Runner.HasParam(a={a}, n={n})");
-        }
-
-        foreach (AnimatorControllerParameter p in a.parameters)
-        {
-            if (p.name == n)
-            {
-                string hasParam = a.GetBool(n).ToString();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"Runner.HasParam: returns {hasParam} (line 460)");
-                }
-
-                return hasParam;
-            }
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Runner.HasParam: returns \"param missing\" (line 470) - inputs (a={a}, n={n})");
-            }
-
-            return "param missing";
-        }
     }
 
     private sealed class G
