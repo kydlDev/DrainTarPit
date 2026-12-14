@@ -39,6 +39,7 @@ public class ConfigTests
         }
         catch (IOException)
         {
+            // the file may still be locked; the test only needs it gone when it can be
         }
     }
 
@@ -331,6 +332,10 @@ public class ConfigTests
             else if (max is int && (int)max < int.MaxValue - 2000)
             {
                 beyond = ((int)max + 1000).ToString(CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                // nothing else to do for this case
             }
 
             if (beyond == null)

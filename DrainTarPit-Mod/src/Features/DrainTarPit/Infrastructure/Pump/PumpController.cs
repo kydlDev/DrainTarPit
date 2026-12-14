@@ -225,6 +225,10 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
             {
                 PlayerPumpAnimations.Release(_observer.Remote);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
         catch (Exception e)
         {
@@ -322,6 +326,10 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
             else if (TryStroke(user))
             {
                 Stroke();
+            }
+            else
+            {
+                // nothing else to do for this case
             }
 
             {
@@ -937,14 +945,23 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
         }
 
         bool loops = _phase == PumpPhase.Idle || _phase == PumpPhase.Cycle;
-        _phaseEnd = clip == null ? 0f :
-            loops ? float.MaxValue : Time.time + Mathf.Max(Number0p1, PlayerPumpAnimations.Length(clip));
+        _phaseEnd = 0f;
+        if (clip != null)
+        {
+            _phaseEnd = loops ? float.MaxValue : Time.time + Mathf.Max(Number0p1, PlayerPumpAnimations.Length(clip));
+        }
 
         switch (_phase)
         {
-            case PumpPhase.Enter: SetActive(true); break;
-            case PumpPhase.Push: Stroke(); break;
-            case PumpPhase.Exit: SetActive(false); break;
+            case PumpPhase.Enter:
+                SetActive(true);
+                break;
+            case PumpPhase.Push:
+                Stroke();
+                break;
+            case PumpPhase.Exit:
+                SetActive(false);
+                break;
             case PumpPhase.Cycle:
                 _cycleLen = PlayerPumpAnimations.Length("pumpcycle");
                 if (_cycleLen < Number0p2)
@@ -1058,8 +1075,14 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
                     }
 
                     return;
-                case PumpPhase.Push: SetPhase(PumpPhase.Pull); break; // the lever goes Push -> Pull on its own
-                default: SetPhase(PumpPhase.Idle); break; // Enter / Pull / Cycle finished
+                // the lever goes Push -> Pull on its own
+                case PumpPhase.Push:
+                    SetPhase(PumpPhase.Pull);
+                    break;
+                // Enter / Pull / Cycle finished
+                default:
+                    SetPhase(PumpPhase.Idle);
+                    break;
             }
         }
 
@@ -1088,6 +1111,10 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
                 {
                     SetPhase(PumpPhase.Push);
                 }
+            }
+            else
+            {
+                // nothing else to do for this case
             }
         }
 

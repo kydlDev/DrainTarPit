@@ -475,8 +475,9 @@ internal static class PlayerPumpAnimations
         G g;
         bool has = Graphs.TryGetValue(p, out g) && g.Graph.IsValid();
         var sb = new StringBuilder();
-        sb.Append("humanoid=" + a.isHuman + "; pump clips in bundle=" + Ready + "; graph=" +
-                  (has ? "playing '" + (g.Clip != null ? g.Clip.name : "?") + "'" : "none"));
+        string clipName = g.Clip != null ? g.Clip.name : "?";
+        string graphText = has ? "playing '" + clipName + "'" : "none";
+        sb.Append("humanoid=" + a.isHuman + "; pump clips in bundle=" + Ready + "; graph=" + graphText);
         sb.Append("; " + ModSettings.AttachBool.Value + "=" + HasParam(a, ModSettings.AttachBool.Value));
         {
             string toString = sb.ToString();

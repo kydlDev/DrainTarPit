@@ -22,6 +22,9 @@ namespace DrainTarPit.Visuals;
 /// </summary>
 internal static class MaterialFixer
 {
+    private const float Number0p01 = 0.01f;
+    private const int Number2553 = 255;
+
     private const float Number1002 = 100f;
     private const float Number2552 = 255f;
 
@@ -409,7 +412,8 @@ internal static class MaterialFixer
             byte[] lut = new byte[256];
             for (int i = 0; i < Number256; i++)
             {
-                lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0, 255);
+                lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0,
+                    Number2553);
             }
 
             Color32[] px = t.GetPixels32();
@@ -853,6 +857,10 @@ internal static class MaterialFixer
         {
             c.SetColor("_Color", sn == "Sprites/Default" ? new Color(1f, 1f, 1f, a) : new Color(0.55f, 0.5f, 0.4f, a));
         }
+        else
+        {
+            // nothing else to do for this case
+        }
     }
 
     private static Material Clear(Material src, Shader std, float opacity)
@@ -864,7 +872,7 @@ internal static class MaterialFixer
         }
 
         Material c;
-        opacity = Mathf.Clamp(Mathf.Round(opacity * Number100) / Number1002, 0.01f,
+        opacity = Mathf.Clamp(Mathf.Round(opacity * Number100) / Number1002, Number0p01,
             1f); // one material per whole percent
         string key = src.GetInstanceID() + "|" + Mathf.RoundToInt(opacity * 100f);
         if (ClearCache.TryGetValue(key, out c) && c != null)

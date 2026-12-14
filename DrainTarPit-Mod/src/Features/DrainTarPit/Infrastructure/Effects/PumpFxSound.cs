@@ -22,6 +22,9 @@ namespace DrainTarPit.Effects;
     Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class PumpFxSound
 {
+    private const uint LcgMultiplier = 1664525u; // the classic LCG pair (Numerical Recipes)
+    private const uint LcgIncrement = 1013904223u;
+
     private const float Number0p7 = 0.7f;
 
     private const double Number22 = 2d;
@@ -192,9 +195,11 @@ internal static class PumpFxSound
             }
         }
 
-        ModLog.Verbose("Sound: SFX mixer group " + (_group != null
-            ? "'" + _group.name + "' of mixer '" + (_group.audioMixer != null ? _group.audioMixer.name : "?") + "'"
-            : "not found (sounds play without a group)"));
+        string mixerName = _group != null && _group.audioMixer != null ? _group.audioMixer.name : "?";
+        string groupText = _group != null
+            ? "'" + _group.name + "' of mixer '" + mixerName + "'"
+            : "not found (sounds play without a group)";
+        ModLog.Verbose("Sound: SFX mixer group " + groupText);
         return _group;
     }
 
@@ -461,7 +466,12 @@ internal static class PumpFxSound
             voice.FadeStart = Mathf.Max(0f, span.EndAt - Mathf.Max(Number0p012, span.Fade) * pitch);
         }
 
-        float from = span.StartAt >= 0f ? span.StartAt : skipLead ? Analyze(clip).y : 0f;
+        float from = span.StartAt;
+        if (from < 0f)
+        {
+            from = skipLead ? Analyze(clip).y : 0f;
+        }
+
         if (from > Epsilon0p005)
         {
             try
@@ -500,7 +510,7 @@ internal static class PumpFxSound
             ModLog.Every("SfxVoice.NextNoise", Number22, $"SfxVoice.NextNoise(seed={seed})");
         }
 
-        seed = seed * 1664525u + 1013904223u;
+        seed = seed * LcgMultiplier + LcgIncrement;
         {
             float nextNoise = (seed >> 8) / 8388608f - 1f;
             if (RuleLog.IsOn())

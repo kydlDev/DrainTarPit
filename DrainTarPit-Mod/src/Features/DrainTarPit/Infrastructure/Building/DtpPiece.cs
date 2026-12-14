@@ -113,6 +113,10 @@ public class DtpPiece : MonoBehaviour
             {
                 KeepHoseLook(nv);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
     }
 

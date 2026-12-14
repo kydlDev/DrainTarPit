@@ -1,6 +1,7 @@
 // PumpUtil.cs - Small helpers of the hand pump (split out of PumpController, release gate G04)
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;
@@ -10,6 +11,9 @@ using UnityEngine;
 namespace DrainTarPit.Pump;
 
 /// <summary>Small helpers of the hand pump (split out of PumpController, release gate G04).</summary>
+[SuppressMessage("Major Code Smell", "S1168:Empty arrays and collections should be returned instead of null",
+    Justification =
+        "null means \"no value\" here and every caller tests for it; an empty array would hide the difference")]
 internal static class PumpUtil
 {
     private const double Number2 = 2d;

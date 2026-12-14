@@ -128,6 +128,10 @@ public class PatchTargetsTests
             {
                 t.Kind = Convert.ToInt32(arg.Value);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (strings.Count == 1)
@@ -139,6 +143,10 @@ public class PatchTargetsTests
             t.Type = t.Type ?? new TypeReference("", strings[0], null, null);
             t.Method = strings[1];
         } // (string type, string method)
+        else
+        {
+            // nothing else to do for this case
+        }
 
         return t;
     }
@@ -213,7 +221,8 @@ public class PatchTargetsTests
             {
                 case 1:
                     hits = ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
-                        .ToList(); break;
+                        .ToList();
+                    break;
                 case 2:
                     hits = ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
                         .ToList(); break;

@@ -14,6 +14,9 @@ namespace DrainTarPit.Pump;
 /// how far the hands are out of reach) and smoothed, so the player follows the lever.
 internal static class PumpReachBend
 {
+    private const float Number1p5 = 1.5f;
+    private const float Epsilon0p0012 = 0.001f;
+
     private const float Number0p012 = 0.01f;
     private const int Number23 = 2;
 
@@ -116,8 +119,9 @@ internal static class PumpReachBend
         Transform lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         Transform lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm);
         Transform lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
-        if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null ||
-            lC == null)
+        bool rightMissing = rA == null || rB == null || rC == null;
+        bool leftMissing = lA == null || lB == null || lC == null;
+        if (hips == null || BB[0] == null || rightMissing || leftMissing)
         {
             if (RuleLog.IsOn())
             {
@@ -132,7 +136,7 @@ internal static class PumpReachBend
         float maxDeg = ModSettings.MaxBackBend.Value,
             maxDrop = ModSettings.MaxKneeBend.Value,
             hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
-        if (maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= 0.001f)
+        if (maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= Epsilon0p0012)
         {
             if (RuleLog.IsOn())
             {
@@ -151,7 +155,9 @@ internal static class PumpReachBend
         Transform uR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
         Transform kR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
         Transform fR = a.GetBoneTransform(HumanBodyBones.RightFoot);
-        bool legs = uL != null && kL != null && fL != null && uR != null && kR != null && fR != null;
+        bool leftLeg = uL != null && kL != null && fL != null;
+        bool rightLeg = uR != null && kR != null && fR != null;
+        bool legs = leftLeg && rightLeg;
 
         // the animator's pose (undo what we added last frame if the animator did not rewrite the bones)
         Vector3[] hp;
@@ -318,7 +324,7 @@ internal static class PumpReachBend
         st[1] = Mathf.Lerp(st[1], wantDrop, wantDrop > st[1] ? ka : k);
         // still out of reach with the hips held: let the hips follow the clip again for a while (fast on, slow off)
         float relaxTo = resid > 0.01f ? 1f : 0f;
-        st[Number22] = Mathf.Lerp(st[Number23], relaxTo, relaxTo > st[2] ? ka : 1f - Mathf.Exp(-1.5f * dt));
+        st[Number22] = Mathf.Lerp(st[Number23], relaxTo, relaxTo > st[Number22] ? ka : 1f - Mathf.Exp(-Number1p5 * dt));
         if (resid > Number0p01 && ModSettings.DebugLog.Value && Time.time > _nextReachLog)
         {
             _nextReachLog = Time.time + 1f;

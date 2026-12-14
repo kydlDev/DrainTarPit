@@ -31,6 +31,7 @@ public class CommaFixTests
         }
         catch (IOException)
         {
+            // the file may still be locked; the test only needs it gone when it can be
         }
     }
 

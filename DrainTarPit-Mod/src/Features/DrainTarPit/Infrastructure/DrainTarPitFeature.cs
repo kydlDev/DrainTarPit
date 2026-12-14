@@ -31,9 +31,10 @@ internal sealed class DrainTarPitFeature : IFeature
         }
 
         bool all = ModSettings.EnableMod != null && ModSettings.EnableMod.Value;
-        bool any = (ModSettings.BuildingEnable != null && ModSettings.BuildingEnable.Value)
-                   || (ModSettings.DrainEnable != null && ModSettings.DrainEnable.Value)
-                   || (ModSettings.EffectsEnable != null && ModSettings.EffectsEnable.Value);
+        bool building = ModSettings.BuildingEnable != null && ModSettings.BuildingEnable.Value;
+        bool drain = ModSettings.DrainEnable != null && ModSettings.DrainEnable.Value;
+        bool effects = ModSettings.EffectsEnable != null && ModSettings.EffectsEnable.Value;
+        bool any = building || drain || effects;
         {
             bool isEnabled = Functions.IsOn(all, any);
             if (RuleLog.IsOn())

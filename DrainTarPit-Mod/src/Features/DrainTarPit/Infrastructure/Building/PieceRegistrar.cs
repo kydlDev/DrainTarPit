@@ -15,6 +15,9 @@ namespace DrainTarPit.Building;
 /// Registers every bundle prefab as a Hammer > Misc piece and refreshes the icons once a world is loaded.
 internal static class PieceRegistrar
 {
+    private const int Number23 = 2;
+    private const int Number5 = 5;
+
     private const int Number22 = 2;
     private const int Number10 = 10;
 
@@ -48,10 +51,14 @@ internal static class PieceRegistrar
         {
             // asset names inside the bundle are lowercase paths
             Register("assets/prefabs/dtp_pump_manual.prefab", "dtp_piece_pump",
-                true, new[] { Req("Wood", Number10), Req("Iron", 5), Req("LeatherScraps", Number4), Req("Resin", 5) });
+                true,
+                new[]
+                {
+                    Req("Wood", Number10), Req("Iron", Number5), Req("LeatherScraps", Number4), Req("Resin", Number5)
+                });
 
             Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer", false,
-                new[] { Req("Iron", Number2), Req("LeatherScraps", Number22), Req("Tar", 2) });
+                new[] { Req("Iron", Number2), Req("LeatherScraps", Number22), Req("Tar", Number23) });
             Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", false,
                 new[] { Req("Iron", Number2), Req("LeatherScraps", 1), Req("Tar", Number22) });
             Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", false,

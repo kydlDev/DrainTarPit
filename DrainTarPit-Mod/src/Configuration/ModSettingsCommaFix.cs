@@ -1,6 +1,7 @@
 // ModSettingsCommaFix.cs - A number typed with a decimal COMMA (`DrainRadius = 3,5`, the habit in most of Europe) ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -19,6 +20,9 @@ namespace DrainTarPit;
 ///     clamped by the entry's range as usual) and a warning names the line. Setting the value writes it back with a
 ///     dot, so the warning appears once. Text entries and whole numbers are never touched.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1168:Empty arrays and collections should be returned instead of null",
+    Justification =
+        "null means \"no value\" here and every caller tests for it; an empty array would hide the difference")]
 internal static class ModSettingsCommaFix
 {
     private const double Number2 = 2d;

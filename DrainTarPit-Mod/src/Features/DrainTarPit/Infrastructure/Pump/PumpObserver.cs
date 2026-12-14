@@ -141,6 +141,10 @@ internal sealed class PumpObserver
             PumpFx.Stroke(_fxPoint, timing);
             TarFlow.Stroke(_piece, true, liquid);
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         int sp = z.GetInt(PumpZdo.SplashSeq);
         if (_seenSplash == -1)
@@ -158,6 +162,10 @@ internal sealed class PumpObserver
                     z.GetFloat(PumpZdo.SplashVol, 1f), null, liquid);
             }
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         int ps = z.GetInt(PumpZdo.PumpSeq);
         if (_seenPumpSeq == -1)
@@ -168,6 +176,10 @@ internal sealed class PumpObserver
         {
             _seenPumpSeq = ps;
             _lever.Set("pump", true);
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         int seq = z.GetInt(PumpZdo.PhaseSeq);

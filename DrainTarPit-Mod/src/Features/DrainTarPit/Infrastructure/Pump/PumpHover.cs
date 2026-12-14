@@ -1,5 +1,6 @@
 // PumpHover.cs - The hover text of the hand pump (split out of PumpController, release gate G04)
 
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
@@ -9,6 +10,9 @@ using UnityEngine;
 namespace DrainTarPit.Pump;
 
 /// <summary>The hover text of the hand pump (split out of PumpController, release gate G04).</summary>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters",
+    Justification =
+        "Hover text takes the pump state flat from one caller; a parameter object would only move the same values")]
 internal static class PumpHover
 {
     private const float Number0p25 = 0.25f;

@@ -232,8 +232,10 @@ internal static class TarFlow
 
         if (!Enabled || pump == null)
         {
-            ModLog.Verbose("TarFlow: stroke not shown (" + (pump == null ? "no pump" :
-                _disabled ? "switched off after an error this session" : "TarFlow / Effects off or no graphics") + ")");
+            string why = _disabled
+                ? "switched off after an error this session"
+                : "TarFlow / Effects off or no graphics";
+            ModLog.Verbose("TarFlow: stroke not shown (" + (pump == null ? "no pump" : why) + ")");
             return;
         }
 
@@ -267,10 +269,10 @@ internal static class TarFlow
             go = new GameObject("slug");
             go.transform.SetParent(_host.transform, false);
             MeshRenderer mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = liquid == PumpLiquid.Water
-                ? WaterMat(PoolHooks.ColourFor(pump, intake != null ? intake.Pts[0] : null,
-                    outlet != null ? outlet.Pts[outlet.Pts.Count - 1] : null))
-                : Mat(liquid);
+            Vector3? from = intake != null ? intake.Pts[0] : null;
+            Vector3? to = outlet != null ? outlet.Pts[outlet.Pts.Count - 1] : null;
+            mr.sharedMaterial =
+                liquid == PumpLiquid.Water ? WaterMat(PoolHooks.ColourFor(pump, from, to)) : Mat(liquid);
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
             mesh = new Mesh { name = "DTP_slug" };

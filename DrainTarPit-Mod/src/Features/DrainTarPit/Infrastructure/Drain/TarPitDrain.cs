@@ -172,8 +172,9 @@ internal static class TarPitDrain
         float radius = pkg.ReadSingle(), volume = pkg.ReadSingle();
         Vector3 nozzle = pkg.ReadVector3();
         ZDOID pumpId = pkg.ReadZDOID();
-        if (float.IsNaN(radius) || float.IsNaN(volume) || float.IsInfinity(radius) || float.IsInfinity(volume) ||
-            volume <= 0f || radius <= 0f)
+        bool badRadius = float.IsNaN(radius) || float.IsInfinity(radius) || radius <= 0f;
+        bool badVolume = float.IsNaN(volume) || float.IsInfinity(volume) || volume <= 0f;
+        if (badRadius || badVolume)
         {
             ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, bad numbers (radius " +
                            radius + ", volume " + volume + ")");
@@ -307,6 +308,10 @@ internal static class TarPitDrain
                 else if (zdo.GetFloat(VarBaseline) <= 0f)
                 {
                     zdo.Set(VarBaseline, ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld)); // carry the old key over
+                }
+                else
+                {
+                    // nothing else to do for this case
                 }
 
                 zdo.Set(VarRefillTime, NowMs());

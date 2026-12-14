@@ -26,9 +26,11 @@ internal static class TarPitDebug
         Vector2 g = ToGrid(v, p);
         ZNetView nv = Nview(v);
         ZDO zdo = nv != null && nv.IsValid() ? nv.GetZDO() : null;
-        string s = (zdo != null && ZdoKeys.Bool(zdo, ZPool, ZPoolOld) ? "[pump pool] " : "[vanilla] ") + "grid " +
+        bool pumpPool = zdo != null && ZdoKeys.Bool(zdo, ZPool, ZPoolOld);
+        bool owned = nv != null && nv.IsValid() && nv.IsOwner();
+        string s = (pumpPool ? "[pump pool] " : "[vanilla] ") + "grid " +
                    v.m_width + "x" + v.m_width + "@" + v.m_scale + "m, owner=" +
-                   (nv != null && nv.IsValid() && nv.IsOwner());
+                   owned;
         if (!InGrid(v, g))
         {
             string describeAt = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", you are outside its grid";

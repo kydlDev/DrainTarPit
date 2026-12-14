@@ -80,7 +80,12 @@ internal static class PumpFx
             AudioClip clip = Clip(PumpUp); // pump_up: the lever being pressed
             if (clip == null && !Loading(PumpUp))
             {
-                clip = _stroke != null ? _stroke : _stroke = MakeStroke(); // fallback: synthesised
+                if (_stroke == null)
+                {
+                    _stroke = MakeStroke(); // fallback: synthesised
+                }
+
+                clip = _stroke;
             }
 
             Vector3 pos = at.position;

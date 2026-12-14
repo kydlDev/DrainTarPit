@@ -33,13 +33,27 @@ internal class DtpCommands : KyCommand
         string sub = args.Length > 0 ? args[0].ToLowerInvariant() : "info";
         switch (sub)
         {
-            case "info": Info(); break;
-            case "spawn": Spawn(args.Length > 1 ? args[1] : "DTP_Pump_Manual"); break;
-            case "anim": Anim(args.Length > 1 ? args[1].ToLowerInvariant() : ""); break;
-            case "pits": Pits(); break;
-            case "hosecheck": Print(HoseCheck.Run()); break;
-            case "state": State(); break;
-            case "clips": Print(PlayerPumpAnimations.Describe(Player.m_localPlayer)); break;
+            case "info":
+                Info();
+                break;
+            case "spawn":
+                Spawn(args.Length > 1 ? args[1] : "DTP_Pump_Manual");
+                break;
+            case "anim":
+                Anim(args.Length > 1 ? args[1].ToLowerInvariant() : "");
+                break;
+            case "pits":
+                Pits();
+                break;
+            case "hosecheck":
+                Print(HoseCheck.Run());
+                break;
+            case "state":
+                State();
+                break;
+            case "clips":
+                Print(PlayerPumpAnimations.Describe(Player.m_localPlayer));
+                break;
             default:
                 // T-069: WaterAndTarPools adds its own sub-commands (ptest, meshdump, cleanpools)
                 if (PoolHooks.Commands.TryGetValue(sub, out Action<string[]> extra))
@@ -213,7 +227,12 @@ internal class DtpCommands : KyCommand
         FieldInfo f = AccessTools.Field(typeof(Character), name);
         object v = f != null ? f.GetValue(c) : null;
         {
-            string charField = v is float ? ((float)v).ToString("0.00") : v != null ? v.ToString() : "?";
+            string charField = v != null ? v.ToString() : "?";
+            if (v is float asFloat)
+            {
+                charField = asFloat.ToString("0.00");
+            }
+
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpCommands.CharField: returns {charField} (line 94)");
@@ -295,9 +314,15 @@ internal class DtpCommands : KyCommand
 
         switch (what)
         {
-            case "active": pump.SetActive(true); break;
-            case "off": pump.SetActive(false); break;
-            case "pump": pump.Stroke(); break;
+            case "active":
+                pump.SetActive(true);
+                break;
+            case "off":
+                pump.SetActive(false);
+                break;
+            case "pump":
+                pump.Stroke();
+                break;
             default:
                 Print("dtp anim <active|pump|off>");
                 if (RuleLog.IsOn())

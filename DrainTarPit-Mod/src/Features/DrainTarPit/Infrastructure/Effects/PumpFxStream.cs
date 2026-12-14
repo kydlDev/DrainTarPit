@@ -16,6 +16,9 @@ namespace DrainTarPit.Effects;
     Justification = "Composition root of the feature; splitting would only move the same dependencies")]
 internal static class PumpFxStream
 {
+    private const float Number0p853 = 0.85f;
+    private const float Number23 = 2f;
+
     private const float Number0p8 = 0.8f;
     private const float Number0p852 = 0.85f;
     private const float Number70 = 70f;
@@ -84,13 +87,10 @@ internal static class PumpFxStream
         {
             n = Physics.RaycastNonAlloc(pos + Vector3.up * Number0p12, Vector3.down, GroundHits, Number12, ~0,
                 QueryTriggerInteraction.Ignore);
-            if (n >= GroundHits.Length)
+            if (n >= GroundHits.Length && RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Warn("GroundBelow: " + n + " hits fill the buffer at " + pos.ToString("0.0") +
-                                ", lower hits may be missed");
-                }
+                ModLog.Warn("GroundBelow: " + n + " hits fill the buffer at " + pos.ToString("0.0") +
+                            ", lower hits may be missed");
             }
 
             for (int i = 0; i < n; i++)
@@ -176,7 +176,7 @@ internal static class PumpFxStream
                 what = "sea / lake surface";
             }
         }
-        catch (NullReferenceException e)
+        catch (Exception e) when (e is NullReferenceException || e is MissingReferenceException)
         {
             if (RuleLog.IsOn())
             {
@@ -248,7 +248,7 @@ internal static class PumpFxStream
         for (int i = 0; i < Number32; i++)
         {
             float h = Mathf.Max(0.15f, pos.y - groundY);
-            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + 2f * g * h)) / g, Number0p1, Number33);
+            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + Number23 * g * h)) / g, Number0p1, Number33);
             land = new Vector3(pos.x + v.x * fall, groundY, pos.z + v.z * fall);
             if (!sideways)
             {
@@ -407,7 +407,7 @@ internal static class PumpFxStream
         }
 
         Color lit = body + glow; // unlit particles: the glow is added to the colour itself
-        dark = new Color(lit.r * Number0p85, lit.g * Number0p852, lit.b * 0.85f, WaterDark.a);
+        dark = new Color(lit.r * Number0p85, lit.g * Number0p852, lit.b * Number0p853, WaterDark.a);
         light = Color.Lerp(lit, Color.white, Number0p45);
         light.a = WaterLight.a;
         puddle = new Color(lit.r, lit.g, lit.b, WaterPuddle.a);
