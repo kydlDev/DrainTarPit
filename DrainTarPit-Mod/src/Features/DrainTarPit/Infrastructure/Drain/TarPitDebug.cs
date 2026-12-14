@@ -16,7 +16,7 @@ internal static class TarPitDebug
 {
     /// Debug text (dtp pits): what this volume says about world point p - inside its grid?, tar depth there, tar
     /// surface height, kind, owner.
-    public static string DescribeAt(LiquidVolume v, Vector3 p)
+    internal static string DescribeAt(LiquidVolume v, Vector3 p)
     {
         if (RuleLog.IsOn())
         {

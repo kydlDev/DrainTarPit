@@ -22,6 +22,9 @@ namespace DrainTarPit.Visuals;
 /// </summary>
 internal static class MaterialFixer
 {
+    private const float Number1002 = 100f;
+    private const float Number2552 = 255f;
+
     private const double Number2 = 2d;
     private const int Number3000 = 3000;
     private const float Number22 = 2f;
@@ -81,7 +84,7 @@ internal static class MaterialFixer
     private static bool WantsClear => ModSettings.EffBuildStyle == HoseStyleOption.Transparent &&
                                       SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
 
-    public static Shader ResolveShader()
+    internal static Shader ResolveShader()
     {
         if (_resolved)
         {
@@ -207,7 +210,7 @@ internal static class MaterialFixer
         ModLog.Info("Shader properties: " + sb);
     }
 
-    public static void Apply(GameObject prefab)
+    internal static void Apply(GameObject prefab)
     {
         if (RuleLog.IsOn())
         {
@@ -406,7 +409,7 @@ internal static class MaterialFixer
             byte[] lut = new byte[256];
             for (int i = 0; i < Number256; i++)
             {
-                lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * 255f), 0, 255);
+                lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0, 255);
             }
 
             Color32[] px = t.GetPixels32();
@@ -468,7 +471,7 @@ internal static class MaterialFixer
     }
 
     /// Called from the config events (any thread): every loaded hose is shown again in the next Tick (main thread).
-    public static void RequestWorldRefresh()
+    internal static void RequestWorldRefresh()
     {
         _worldRefreshPending = true;
         ModLog.Verbose($"Hoses: world look refresh queued for the next frame (pending={_worldRefreshPending})");
@@ -485,7 +488,7 @@ internal static class MaterialFixer
     }
 
     /// Registers a straight hose / elbow prefab and gives it the current look. Call after Apply.
-    public static void MakeHosesClear(GameObject prefab)
+    internal static void MakeHosesClear(GameObject prefab)
     {
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || !IsHose(prefab.name))
         {
@@ -622,7 +625,7 @@ internal static class MaterialFixer
     }
 
     /// Called from the config events (any thread): the refresh itself runs in Tick, on the main thread.
-    public static void RequestRefresh()
+    internal static void RequestRefresh()
     {
         _refreshPending = true;
         ModLog.Verbose(
@@ -630,7 +633,7 @@ internal static class MaterialFixer
     }
 
     /// Called every frame from Plugin.Update (one bool check).
-    public static void Tick()
+    internal static void Tick()
     {
         if (_worldRefreshPending)
         {
@@ -743,7 +746,7 @@ internal static class MaterialFixer
     }
 
     /// Same, for an explicit style / opacity (a placed hose re-applies the look it was built with).
-    public static int ApplyLook(GameObject root, HoseStyleOption style, float opacity)
+    internal static int ApplyLook(GameObject root, HoseStyleOption style, float opacity)
     {
         bool clear = style == HoseStyleOption.Transparent && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
         Shader std = clear ? ResolveClearShader() : null;
@@ -861,7 +864,8 @@ internal static class MaterialFixer
         }
 
         Material c;
-        opacity = Mathf.Clamp(Mathf.Round(opacity * Number100) / 100f, 0.01f, 1f); // one material per whole percent
+        opacity = Mathf.Clamp(Mathf.Round(opacity * Number100) / Number1002, 0.01f,
+            1f); // one material per whole percent
         string key = src.GetInstanceID() + "|" + Mathf.RoundToInt(opacity * 100f);
         if (ClearCache.TryGetValue(key, out c) && c != null)
         {

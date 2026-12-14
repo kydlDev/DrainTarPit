@@ -24,6 +24,14 @@ namespace DrainTarPit;
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 [SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
     Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
+[SuppressMessage("Major Code Smell", "S2931:Classes with \"IDisposable\" members should implement \"IDisposable\"",
+    Justification = "The plugin and its watcher live as long as the game process")]
+[SuppressMessage("Major Code Smell", "S2696:Instance members should not write to \"static\" fields",
+    Justification = "The plugin instance sets its own static singleton once in Awake")]
+[SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
+    Justification = "Public constants are the stable ZDO/prefab keys that other mods and saved worlds read")]
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
 public class Plugin : BaseUnityPlugin
 {
     private const int Number3 = 3;
@@ -58,7 +66,7 @@ public class Plugin : BaseUnityPlugin
             () => ModSettings.DebugLog != null &&
                   ModSettings.DebugLog.Value); // first line of the session: "{date&time} - NEW LOG SESSION STARTS HERE"
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
@@ -95,7 +103,7 @@ public class Plugin : BaseUnityPlugin
         ModLog.Verbose("Plugin: ModInstaller " + (installed ? "installed" : "reported a problem"));
 
         _harmony = new Harmony(ModGuid);
-        PatchInstaller.Apply(_harmony, Assembly.GetExecutingAssembly());
+        PatchInstaller.Apply(_harmony, typeof(Plugin).Assembly);
         ModLog.Info("WaterAndTarPools " + (PoolHooks.PoolsInstalled
             ? "is loaded (" + PoolHooks.PoolsMod + ")"
             : "is loaded after this mod or not installed (pools / water come with it)"));
@@ -174,7 +182,7 @@ public class Plugin : BaseUnityPlugin
                 $"next to the DLL)");
         }
 
-        var asm = Assembly.GetExecutingAssembly();
+        Assembly asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))

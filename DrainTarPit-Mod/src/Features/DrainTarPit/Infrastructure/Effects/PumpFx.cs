@@ -1,6 +1,7 @@
 // PumpFx.cs - Small visual + sound effects that do not depend on vanilla prefab names or extra ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
@@ -26,8 +27,12 @@ namespace DrainTarPit.Effects;
 ///     PumpFxSound = recordings, voices and the synthesised fallback; PumpFxStream = the spurt / splashes / puddle /
 ///     droplets particle systems.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
+    Justification = "Small value type used as a plain record; never compared or used as a key")]
 internal static class PumpFx
 {
+    private const float Number0p3 = 0.3f;
+
     private const double Number22 = 2d;
     private const float Epsilon0p001 = 0.001f;
     private const float Number0p06 = 0.06f;
@@ -56,7 +61,7 @@ internal static class PumpFx
     /// One stroke. With [Effects] ScratchSounds (default on): the 'up' scratch while the piston rises, the 'down'
     /// scratch while it falls, and the pump_up hit exactly when it reaches the bottom (user, 2026-10-20). Off: the old
     /// single pump_up recording from the start of the stroke.
-    public static void Stroke(Transform at, StrokeTiming timing)
+    internal static void Stroke(Transform at, StrokeTiming timing)
     {
         if (!Enabled || at == null)
         {
@@ -156,13 +161,13 @@ internal static class PumpFx
         span.StartAt = 0f;
         span.Pitch = Mathf.Clamp(clip.length / seconds, MinSpeed, MaxSpeed);
         span.EndAt = seconds * span.Pitch; // clip time reached when this part of the stroke is over
-        span.Fade = Mathf.Min(Number0p06, seconds * 0.3f);
+        span.Fade = Mathf.Min(Number0p06, seconds * Number0p3);
         RunAfter(startIn, () => Sound(pos, clip, 1f, 0f, false, span));
     }
 
     /// The liquid coming out at the nozzle. `volume` = m3 that really left the pit with this stroke (scales length and
     /// thickness). Plays right now; PourWhenArrives is the version that waits for the tar to get through the hoses.
-    public static void Pour(Vector3 pos, Vector3 dir, float volume, PumpLiquid liquid = PumpLiquid.Tar)
+    internal static void Pour(Vector3 pos, Vector3 dir, float volume, PumpLiquid liquid = PumpLiquid.Tar)
     {
         if (RuleLog.IsOn())
         {
@@ -178,7 +183,7 @@ internal static class PumpFx
     /// PourSoundOffset), and `atNozzle` (the tar deposit, which then adds its own flight time). Without a slug to
     /// follow (TarFlow off, [Effects] SyncPour off) it happens right away. Pours and strokes are matched in order, see
     /// TarFlow.ClaimArrival.
-    public static void PourWhenArrives(DtpPiece pump, Vector3 pos, Vector3 dir, float volume, Action atNozzle = null,
+    internal static void PourWhenArrives(DtpPiece pump, Vector3 pos, Vector3 dir, float volume, Action atNozzle = null,
         PumpLiquid liquid = PumpLiquid.Tar)
     {
         float delay = ModSettings.SyncPour.Value ? TarFlow.ClaimArrival(pump) : -1f;
@@ -338,7 +343,7 @@ internal static class PumpFx
     }
 
     /// Loads the sounds at startup so the first stroke is not silent (no-op on a dedicated server / effects off).
-    public static void Preload()
+    internal static void Preload()
     {
         if (RuleLog.IsOn())
         {
@@ -387,8 +392,8 @@ internal static class PumpFx
     {
         private const double Number2 = 2d;
 
-        public float StartIn, Up, Down;
-        public float BottomAt => StartIn + Up + Down;
+        internal float StartIn, Up, Down;
+        internal float BottomAt => StartIn + Up + Down;
 
         public override string ToString()
         {

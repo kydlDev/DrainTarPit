@@ -1,6 +1,7 @@
 // PumpFxStream.cs - / The particle effects of the pump (PumpFx): the spurt out of the nozzle with its ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
@@ -11,8 +12,18 @@ namespace DrainTarPit.Effects;
 
 /// The particle effects of the pump (PumpFx): the spurt out of the nozzle with its splashes and puddle, and the
 /// droplets at the pump.
+[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
+    Justification = "Composition root of the feature; splitting would only move the same dependencies")]
 internal static class PumpFxStream
 {
+    private const float Number0p8 = 0.8f;
+    private const float Number0p852 = 0.85f;
+    private const float Number70 = 70f;
+    private const float Number330 = 330f;
+    private const float Number1p06 = 1.06f;
+    private const float Number33 = 3f;
+    private const float Number0p12 = 0.1f;
+
     private const float Number0p04 = 0.04f;
     private const float Number28 = 28f;
     private const int Number64 = 64;
@@ -71,7 +82,7 @@ internal static class PumpFxStream
         int n = 0;
         try
         {
-            n = Physics.RaycastNonAlloc(pos + Vector3.up * 0.1f, Vector3.down, GroundHits, Number12, ~0,
+            n = Physics.RaycastNonAlloc(pos + Vector3.up * Number0p12, Vector3.down, GroundHits, Number12, ~0,
                 QueryTriggerInteraction.Ignore);
             if (n >= GroundHits.Length)
             {
@@ -237,7 +248,7 @@ internal static class PumpFxStream
         for (int i = 0; i < Number32; i++)
         {
             float h = Mathf.Max(0.15f, pos.y - groundY);
-            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + 2f * g * h)) / g, Number0p1, 3f);
+            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + 2f * g * h)) / g, Number0p1, Number33);
             land = new Vector3(pos.x + v.x * fall, groundY, pos.z + v.z * fall);
             if (!sideways)
             {
@@ -263,7 +274,7 @@ internal static class PumpFxStream
         main.loop = false;
         main.playOnAwake = false;
         main.startLifetime = fall + Number0p05;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * Number0p94, speed * 1.06f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * Number0p94, speed * Number1p06);
         main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.14f);
         main.startColor = new ParticleSystem.MinMaxGradient(dark, light);
         main.gravityModifier = 1f;
@@ -274,7 +285,7 @@ internal static class PumpFxStream
         em.enabled = true;
         var burst = new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.12f, 1f), new Keyframe(0.55f, 0.55f),
             new Keyframe(1f, 0f));
-        em.rateOverTime = new ParticleSystem.MinMaxCurve((Number190 + 330f * frac) * amount, burst);
+        em.rateOverTime = new ParticleSystem.MinMaxCurve((Number190 + Number330 * frac) * amount, burst);
         ParticleSystem.ShapeModule shape = ps.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Cone;
@@ -308,7 +319,7 @@ internal static class PumpFxStream
         m2.stopAction = ParticleSystemStopAction.Destroy;
         ParticleSystem.EmissionModule e2 = ps2.emission;
         e2.enabled = true;
-        e2.rateOverTime = new ParticleSystem.MinMaxCurve((70f + Number160 * frac) * amount, burst);
+        e2.rateOverTime = new ParticleSystem.MinMaxCurve((Number70 + Number160 * frac) * amount, burst);
         ParticleSystem.ShapeModule s2 = ps2.shape;
         s2.enabled = true;
         s2.shapeType = ParticleSystemShapeType.Cone;
@@ -396,7 +407,7 @@ internal static class PumpFxStream
         }
 
         Color lit = body + glow; // unlit particles: the glow is added to the colour itself
-        dark = new Color(lit.r * Number0p85, lit.g * 0.85f, lit.b * 0.85f, WaterDark.a);
+        dark = new Color(lit.r * Number0p85, lit.g * Number0p852, lit.b * 0.85f, WaterDark.a);
         light = Color.Lerp(lit, Color.white, Number0p45);
         light.a = WaterLight.a;
         puddle = new Color(lit.r, lit.g, lit.b, WaterPuddle.a);
@@ -505,7 +516,7 @@ internal static class PumpFxStream
         main.loop = false;
         main.playOnAwake = false;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f * power, Number2p4 * power);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(Number0p8 * power, Number2p4 * power);
         main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
         main.startColor =
             new ParticleSystem.MinMaxGradient(new Color(0.05f, 0.04f, 0.03f, 1f), new Color(0.2f, 0.14f, 0.07f, 1f));

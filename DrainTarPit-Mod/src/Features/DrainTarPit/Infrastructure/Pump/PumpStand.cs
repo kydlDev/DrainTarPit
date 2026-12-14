@@ -28,7 +28,7 @@ internal sealed class PumpStand
     private Vector3 _fwd = Vector3.forward; // horizontal direction player -> lever, fixed when mounting
     private float _pendingNeed; // AutoReach shortfall seen during a stroke, applied when the pose is calm
 
-    public PumpStand(Transform point, Transform lever)
+    internal PumpStand(Transform point, Transform lever)
     {
         if (RuleLog.IsOn())
         {
@@ -78,7 +78,7 @@ internal sealed class PumpStand
     }
 
     /// Turns the stand point towards the lever, forgets the old AutoReach shift and moves it to the configured spot.
-    public void Begin()
+    internal void Begin()
     {
         if (RuleLog.IsOn())
         {
@@ -112,7 +112,7 @@ internal sealed class PumpStand
     }
 
     /// The player left: back to the prefab position.
-    public void End()
+    internal void End()
     {
         if (RuleLog.IsOn())
         {
@@ -135,7 +135,7 @@ internal sealed class PumpStand
         _pendingNeed = 0f;
     }
 
-    public void Restore()
+    internal void Restore()
     {
         if (RuleLog.IsOn())
         {
@@ -177,7 +177,7 @@ internal sealed class PumpStand
     /// the lever until it is, and only then lift him a little. Only ever grows. The player must not slide while
     /// pumping: during Push / Pull / Cycle the shortfall is only remembered and applied in the calm Enter / Idle
     /// phases, so after a stroke or two nothing moves any more.
-    public void AutoReach(float need, PumpPhase phase)
+    internal void AutoReach(float need, PumpPhase phase)
     {
         if (RuleLog.IsOn())
         {

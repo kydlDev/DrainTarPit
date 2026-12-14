@@ -24,7 +24,7 @@ internal sealed class PumpObserver
     private readonly DtpPiece _piece;
     private int _seenPhaseSeq = -1, _seenPumpSeq = -1, _seenStrokes = -1, _seenSplash = -1;
 
-    public PumpObserver(PumpController owner, ZNetView nview, DtpPiece piece, PumpLever lever, Transform fxPoint)
+    internal PumpObserver(PumpController owner, ZNetView nview, DtpPiece piece, PumpLever lever, Transform fxPoint)
     {
         if (RuleLog.IsOn())
         {
@@ -41,12 +41,12 @@ internal sealed class PumpObserver
     }
 
     /// The player mounted on this pump when that is somebody else (we only mirror).
-    public Player Remote { get; private set; }
+    internal Player Remote { get; private set; }
 
-    public PumpPhase RemotePhase { get; private set; }
+    internal PumpPhase RemotePhase { get; private set; }
 
     /// The local player took the pump over: drop the mirrored player without releasing its clips.
-    public void ForgetRemote()
+    internal void ForgetRemote()
     {
         if (RuleLog.IsOn())
         {
@@ -56,7 +56,7 @@ internal sealed class PumpObserver
         Remote = null;
     }
 
-    public void Update()
+    internal void Update()
     {
         if (RuleLog.IsOn())
         {

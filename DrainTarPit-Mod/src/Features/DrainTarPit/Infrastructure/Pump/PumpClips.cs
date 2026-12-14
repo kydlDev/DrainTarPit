@@ -12,6 +12,8 @@ namespace DrainTarPit.Pump;
 /// takes.
 internal static class PumpClips
 {
+    private const float Number0p052 = 0.05f;
+
     private const double Number2 = 2d;
     private const float Number0p2 = 0.2f;
     private const float Number0p05 = 0.05f;
@@ -23,7 +25,7 @@ internal static class PumpClips
     // clips have the same lengths; those lengths are used when the clips are found.
     private const float FallbackPush = 0.5f, FallbackPull = 0.633f, CycleTopAt = 0.42f;
 
-    public static string ClipOf(PumpPhase p)
+    internal static string ClipOf(PumpPhase p)
     {
         if (RuleLog.IsOn())
         {
@@ -105,7 +107,7 @@ internal static class PumpClips
         }
     }
 
-    public static float StrokeLength()
+    internal static float StrokeLength()
     {
         if (RuleLog.IsOn())
         {
@@ -116,10 +118,10 @@ internal static class PumpClips
     }
 
     /// A single stroke (tap): Push then Pull, starting now.
-    public static PumpFx.StrokeTiming TapTiming()
+    internal static PumpFx.StrokeTiming TapTiming()
     {
         float push = PlayerPumpAnimations.Length("pumppush"), pull = PlayerPumpAnimations.Length("pumppull");
-        if (push <= Number0p05 || pull <= 0.05f)
+        if (push <= Number0p05 || pull <= Number0p052)
         {
             ModLog.Verbose("Pump timing: player clips not found (push " + push.ToString("0.00") + " s, pull " +
                            pull.ToString("0.00") + " s), the pump clip lengths are used");
@@ -139,7 +141,7 @@ internal static class PumpClips
 
     /// One Cycle loop that starts `startIn` seconds from now (the decision to go on is taken shortly before the running
     /// loop ends).
-    public static PumpFx.StrokeTiming CycleTiming(float startIn)
+    internal static PumpFx.StrokeTiming CycleTiming(float startIn)
     {
         float len = PlayerPumpAnimations.Length("pumpcycle");
         if (len < Number0p2)

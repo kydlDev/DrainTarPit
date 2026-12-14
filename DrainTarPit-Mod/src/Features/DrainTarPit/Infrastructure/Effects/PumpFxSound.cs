@@ -16,8 +16,14 @@ namespace DrainTarPit.Effects;
 /// synthesised stroke fallback.
 [SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
     Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
+[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
+    Justification = "Small value type used as a plain record; never compared or used as a key")]
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class PumpFxSound
 {
+    private const float Number0p7 = 0.7f;
+
     private const double Number22 = 2d;
     private const float Number2p2 = 2.2f;
     private const float Number0p2 = 0.2f;
@@ -528,7 +534,7 @@ internal static class PumpFxSound
             float thump = Mathf.Sin(2f * Mathf.PI * (70f - 30f * t) * t) * Mathf.Exp(-t * 16f);
             float gurgle = Mathf.Sin(2f * Mathf.PI * (160f + 60f * Mathf.Sin(2f * Mathf.PI * 14f * t)) * t) *
                            Mathf.Exp(-t * 7f) * 0.25f;
-            d[i] = lp * env * Number2p2 + thump * 0.7f + gurgle;
+            d[i] = lp * env * Number2p2 + thump * Number0p7 + gurgle;
         }
 
         {
@@ -578,11 +584,11 @@ internal static class PumpFxSound
     {
         private const float Number0p06 = 0.06f;
 
-        public float StartAt; // clip time (s) to start from; < 0 = from 0 (or the first audible sample with skipLead)
-        public float Pitch; // playback speed (1 = as recorded); also shifts the pitch, keep it near 1
-        public float EndAt; // clip time (s) by which the sound is faded out; <= 0 = no limit
-        public float Fade; // real seconds of that fade
-        public static Span Whole => new() { StartAt = -1f, Pitch = 1f, EndAt = -1f, Fade = Number0p06 };
+        internal float StartAt; // clip time (s) to start from; < 0 = from 0 (or the first audible sample with skipLead)
+        internal float Pitch; // playback speed (1 = as recorded); also shifts the pitch, keep it near 1
+        internal float EndAt; // clip time (s) by which the sound is faded out; <= 0 = no limit
+        internal float Fade; // real seconds of that fade
+        internal static Span Whole => new() { StartAt = -1f, Pitch = 1f, EndAt = -1f, Fade = Number0p06 };
     }
 
     /// Drives the volume of one sound: tail fade-out and the quick fade when a newer copy takes over.
@@ -591,8 +597,8 @@ internal static class PumpFxSound
         private const float Number0p01 = 0.01f;
         private const double Number2 = 2d;
 
-        public AudioSource Src;
-        public float Volume, PeakT = -1f, FadeStart = -1f, FadeEnd = -1f;
+        internal AudioSource Src;
+        internal float Volume, PeakT = -1f, FadeStart = -1f, FadeEnd = -1f;
         private float _outAt = -1f, _outLen = 0.08f;
 
         private void Update()
@@ -662,7 +668,7 @@ internal static class PumpFxSound
             Src.volume = v;
         }
 
-        public void FadeOut(float seconds)
+        internal void FadeOut(float seconds)
         {
             if (RuleLog.IsOn())
             {

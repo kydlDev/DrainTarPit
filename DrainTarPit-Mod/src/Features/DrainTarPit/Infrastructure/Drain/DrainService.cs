@@ -13,16 +13,16 @@ namespace DrainTarPit.Drain;
 
 internal sealed class StrokeResult
 {
-    public bool Dry; // valid, but nothing within reach of the strainer (tar only: water never runs dry)
-    public PumpLiquid Liquid; // what this stroke moves (the liquid the strainer is locked to)
-    public string Message; // player-facing reason when !Valid or Dry
-    public Vector3 NozzleTip;
+    internal bool Dry; // valid, but nothing within reach of the strainer (tar only: water never runs dry)
+    internal PumpLiquid Liquid; // what this stroke moves (the liquid the strainer is locked to)
+    internal string Message; // player-facing reason when !Valid or Dry
+    internal Vector3 NozzleTip;
 
-    public bool
+    internal bool
         SlugStarted; // the slug of this stroke is already shown (TarFlow.Stroke was called by DrainService.Stroke)
 
-    public bool Valid; // hose chains + liquid check passed (the stroke counts: animation, stamina)
-    public float Volume; // m3 requested from the source (estimate of what the owner removes)
+    internal bool Valid; // hose chains + liquid check passed (the stroke counts: animation, stamina)
+    internal float Volume; // m3 requested from the source (estimate of what the owner removes)
 }
 
 /// Validates the pump's hose chains and performs the actual drain for one pump stroke. The liquid is decided by the
@@ -314,7 +314,7 @@ internal static class DrainService
     }
 
     /// Multi-line status shown in the pump hover text.
-    public static string Describe(DtpPiece pump)
+    internal static string Describe(DtpPiece pump)
     {
         if (RuleLog.IsOn())
         {
@@ -349,7 +349,7 @@ internal static class DrainService
         }
     }
 
-    public static StrokeResult Stroke(DtpPiece pump, ZNetView pumpView)
+    internal static StrokeResult Stroke(DtpPiece pump, ZNetView pumpView)
     {
         var r = new StrokeResult();
         if (!ModSettings.DrainOn)
@@ -493,7 +493,7 @@ internal static class DrainService
     /// volume) right away, so every other client that has the pump loaded shows it too, lined up with its own copy of
     /// the slug (PumpObserver.Update). With WaterAndTarPools the liquid is deposited into a real pool where the stream
     /// lands (PoolHooks.Deposit).
-    public static void Poured(ZNetView pumpView, Vector3 nozzleTip, float volume, PumpLiquid liquid = PumpLiquid.Tar)
+    internal static void Poured(ZNetView pumpView, Vector3 nozzleTip, float volume, PumpLiquid liquid = PumpLiquid.Tar)
     {
         if (volume <= 0f)
         {
@@ -568,16 +568,16 @@ internal static class DrainService
 
     private sealed class Check
     {
-        public float Depth, Surface;
-        public ChainResult Intake, Outlet;
+        internal float Depth, Surface;
+        internal ChainResult Intake, Outlet;
 
-        public PumpLiquid
+        internal PumpLiquid
             Liquid; // what the strainer is locked to - or, for a strainer that is not locked yet, what it sits in now
 
-        public bool NeedsLock; // not locked yet: the first real stroke locks it (Stroke, never the hover text)
-        public LiquidVolume Pit;
-        public string Problem; // null = all good
-        public DtpPiece Strainer;
-        public Vector3 Tip, Nozzle, Center;
+        internal bool NeedsLock; // not locked yet: the first real stroke locks it (Stroke, never the hover text)
+        internal LiquidVolume Pit;
+        internal string Problem; // null = all good
+        internal DtpPiece Strainer;
+        internal Vector3 Tip, Nozzle, Center;
     }
 }

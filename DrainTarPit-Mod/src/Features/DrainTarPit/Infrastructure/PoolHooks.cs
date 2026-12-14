@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -22,14 +23,16 @@ namespace DrainTarPit;
 ///     The colour of the water in see-through hoses and in the nozzle stream: Key = the water style it came from
 ///     ("Game" = the fixed blue).
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
+    Justification = "Small value type used as a plain record; never compared or used as a key")]
 internal struct WaterColour
 {
     private const double Number22 = 2d;
 
-    public string Key;
-    public Color Body, Glow;
-    public static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
-    public static WaterColour Game => new() { Key = "Game", Body = GameBody, Glow = Color.black };
+    internal string Key;
+    internal Color Body, Glow;
+    internal static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
+    internal static WaterColour Game => new() { Key = "Game", Body = GameBody, Glow = Color.black };
 
     public override string ToString()
     {
@@ -47,6 +50,12 @@ internal struct WaterColour
 ///     only pours out visually, strainers never pump water (ModSettings.AllowWater stays off), the hose water is the
 ///     fixed blue. WaterAndTarPools fills them in its Awake.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3908:Generic event handlers should be used",
+    Justification = "Public hook delegates other mods subscribe to; their signature is the API")]
+[SuppressMessage("Major Code Smell", "S3906:Event Handlers should have the correct signature",
+    Justification = "Public hook delegates other mods subscribe to; their signature is the API")]
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
 internal static class PoolHooks
 {
     private const double Number2 = 2d;

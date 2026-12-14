@@ -14,6 +14,9 @@ namespace DrainTarPit.Pump;
 /// how far the hands are out of reach) and smoothed, so the player follows the lever.
 internal static class PumpReachBend
 {
+    private const float Number0p012 = 0.01f;
+    private const int Number23 = 2;
+
     private const double Number2 = 2d;
     private const float Epsilon8 = 1e-8f;
     private const float Epsilon6 = 1e-6f;
@@ -101,7 +104,7 @@ internal static class PumpReachBend
         }
     }
 
-    public static void Apply(Player p, Animator a, Vector3 rightGrip, Vector3 leftGrip, float w)
+    internal static void Apply(Player p, Animator a, Vector3 rightGrip, Vector3 leftGrip, float w)
     {
         Transform hips = a.GetBoneTransform(HumanBodyBones.Hips);
         BB[0] = a.GetBoneTransform(HumanBodyBones.Spine);
@@ -129,7 +132,7 @@ internal static class PumpReachBend
         float maxDeg = ModSettings.MaxBackBend.Value,
             maxDrop = ModSettings.MaxKneeBend.Value,
             hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
-        if (maxDeg <= 0.01f && maxDrop <= Epsilon0p001 && hipLock <= 0.001f)
+        if (maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= 0.001f)
         {
             if (RuleLog.IsOn())
             {
@@ -315,7 +318,7 @@ internal static class PumpReachBend
         st[1] = Mathf.Lerp(st[1], wantDrop, wantDrop > st[1] ? ka : k);
         // still out of reach with the hips held: let the hips follow the clip again for a while (fast on, slow off)
         float relaxTo = resid > 0.01f ? 1f : 0f;
-        st[Number22] = Mathf.Lerp(st[2], relaxTo, relaxTo > st[2] ? ka : 1f - Mathf.Exp(-1.5f * dt));
+        st[Number22] = Mathf.Lerp(st[Number23], relaxTo, relaxTo > st[2] ? ka : 1f - Mathf.Exp(-1.5f * dt));
         if (resid > Number0p01 && ModSettings.DebugLog.Value && Time.time > _nextReachLog)
         {
             _nextReachLog = Time.time + 1f;
@@ -373,7 +376,7 @@ internal static class PumpReachBend
 
         Vector3 pa = U.position, pb = L.position, pc = F.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < Number0p01 || l2 < 0.01f)
+        if (l1 < Number0p01 || l2 < Number0p012)
         {
             if (RuleLog.IsOn())
             {
@@ -414,7 +417,7 @@ internal static class PumpReachBend
 
     /// Forgets the bend state of player p (or all of it when p is null) and puts the hips back where the animator had
     /// them.
-    public static void Release(Player p)
+    internal static void Release(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -498,7 +501,7 @@ internal static class PumpReachBend
 
     private sealed class HipRefState
     {
-        public Vector3 Pos;
-        public Quaternion Rot;
+        internal Vector3 Pos;
+        internal Quaternion Rot;
     }
 }

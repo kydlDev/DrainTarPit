@@ -1,6 +1,7 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using DrainTarPit.Building;
 using DrainTarPit.Drain;
@@ -15,6 +16,8 @@ namespace DrainTarPit.Testing;
 ///     RetestKey (PageDown). Each returns "PASS: ..." / "FAIL: ..." / "SKIP: ..." with the numbers that decided it.
 ///     Read-only: nothing is changed.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class InGameTests
 {
     private static string Startup_ConfigBound()

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -11,17 +12,21 @@ using Object = UnityEngine.Object;
 namespace DrainTarPit.Building;
 
 /// Turns raw bundle prefabs into something Valheim accepts as a buildable piece.
+[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
+    Justification = "Composition root of the feature; splitting would only move the same dependencies")]
 internal static class PieceSetup
 {
+    private const float QuarterTurnDegrees = 90f;
+
     private const float Number20 = 20f;
     private const float Number45 = 45f;
     private const int Number2 = 2;
     private const float Number22 = 2f;
 
     /// No renderer / audio on a dedicated server or with -nographics.
-    public static bool Headless => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
+    internal static bool Headless => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
 
-    public static void Prepare(GameObject prefab)
+    internal static void Prepare(GameObject prefab)
     {
         // ZNetView so it persists and can be placed/removed in multiplayer
         ZNetView nv = prefab.GetComponent<ZNetView>();
@@ -223,13 +228,13 @@ internal static class PieceSetup
 
         req.Rotation = kind == DtpKind.Elbow
             ? Quaternion.Euler(Number45, 0f, 0f) // both legs of the bend visible
-            : Quaternion.Euler(Number20, 90f, 0f); // straight pieces side-on
+            : Quaternion.Euler(Number20, QuarterTurnDegrees, 0f); // straight pieces side-on
         req.DistanceMultiplier = 1f;
         ModLog.Verbose("Icon view " + prefab.name + ": fills its own icon box");
     }
 
     /// A piece shows a placeholder icon until the real one is rendered (the build menu needs an m_icon from the start).
-    public static Sprite Placeholder()
+    internal static Sprite Placeholder()
     {
         if (RuleLog.IsOn())
         {
@@ -258,7 +263,7 @@ internal static class PieceSetup
 
     /// Renders the real icon. Called a few seconds after a world is entered (textures resident, lighting ready);
     /// rendering during startup produced all-white icons.
-    public static Sprite RenderIcon(GameObject prefab)
+    internal static Sprite RenderIcon(GameObject prefab)
     {
         try
         {

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -27,6 +28,8 @@ namespace DrainTarPit.Pump;
 ///     links are derived from the placed pieces' positions (HoseNetwork), so nothing is stored for them.
 /// </summary>
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
+[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
+    Justification = "Composition root of the feature; splitting would only move the same dependencies")]
 public class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;

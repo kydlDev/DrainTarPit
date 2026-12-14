@@ -18,7 +18,7 @@ internal sealed class PumpMountNet
     private readonly PumpController _owner;
     private float _pendingUntil;
 
-    public PumpMountNet(PumpController owner, ZNetView nview)
+    internal PumpMountNet(PumpController owner, ZNetView nview)
     {
         if (RuleLog.IsOn())
         {
@@ -29,13 +29,13 @@ internal sealed class PumpMountNet
         _nview = nview;
     }
 
-    public ZDO Zdo => _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
+    internal ZDO Zdo => _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
 
     /// A mount request is waiting for the owner's answer.
-    public bool Pending { get; private set; }
+    internal bool Pending { get; private set; }
 
     // RPCs are registered in Start: ZNetView.Awake (which creates / loads the ZDO) is guaranteed to have run by then.
-    public void Register()
+    internal void Register()
     {
         if (RuleLog.IsOn())
         {
@@ -50,7 +50,7 @@ internal sealed class PumpMountNet
     }
 
     /// True once when the request got no answer in time.
-    public bool TimedOut()
+    internal bool TimedOut()
     {
         if (RuleLog.IsOn())
         {
@@ -84,7 +84,7 @@ internal sealed class PumpMountNet
     }
 
     /// Name of the player that holds the pump, or null when it is free / the holder is gone / it is `me`.
-    public string OccupiedByOther(Player me)
+    internal string OccupiedByOther(Player me)
     {
         if (RuleLog.IsOn())
         {
@@ -219,7 +219,7 @@ internal sealed class PumpMountNet
         }
     }
 
-    public void RequestMount(Player p)
+    internal void RequestMount(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -248,7 +248,7 @@ internal sealed class PumpMountNet
     }
 
     /// Clears the holder + lever state in the ZDO (called by whoever holds the pump).
-    public void Release()
+    internal void Release()
     {
         if (RuleLog.IsOn())
         {
@@ -280,7 +280,7 @@ internal sealed class PumpMountNet
         z.Set(PumpZdo.PhaseSeq, z.GetInt(PumpZdo.PhaseSeq) + 1);
     }
 
-    public void WritePhase(PumpPhase phase)
+    internal void WritePhase(PumpPhase phase)
     {
         if (RuleLog.IsOn())
         {
@@ -303,7 +303,7 @@ internal sealed class PumpMountNet
         z.Set(PumpZdo.PhaseSeq, z.GetInt(PumpZdo.PhaseSeq) + 1);
     }
 
-    public void WriteFlag(string key, bool v, bool hasUser)
+    internal void WriteFlag(string key, bool v, bool hasUser)
     {
         if (RuleLog.IsOn())
         {

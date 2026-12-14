@@ -21,7 +21,7 @@ internal sealed class PumpLever
     private readonly HashSet<string> _paramWarned = new();
     private RuntimeAnimatorController _paramsFor;
 
-    public PumpLever(Animator anim)
+    internal PumpLever(Animator anim)
     {
         if (RuleLog.IsOn())
         {
@@ -31,7 +31,7 @@ internal sealed class PumpLever
         _anim = anim;
     }
 
-    public void Set(string param, bool value)
+    internal void Set(string param, bool value)
     {
         if (_anim == null || _anim.runtimeAnimatorController == null)
         {
@@ -90,7 +90,7 @@ internal sealed class PumpLever
         }
     }
 
-    public string Describe()
+    internal string Describe()
     {
         if (RuleLog.IsOn())
         {

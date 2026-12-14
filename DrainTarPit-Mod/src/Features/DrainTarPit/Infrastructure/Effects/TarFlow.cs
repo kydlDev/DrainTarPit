@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
@@ -20,6 +21,9 @@ namespace DrainTarPit.Effects;
 ///     along that path; it is thinner than the bore, so it sits inside the hose wall. Skipped on a dedicated server and
 ///     when [Effects] TarFlow = false.
 /// </summary>
+[SuppressMessage("Major Code Smell",
+    "S3218:Inner class members should not shadow outer class \"static\" or type members",
+    Justification = "Nested type field deliberately mirrors the outer name")]
 internal static class TarFlow
 {
     private const double Number23 = 2d;
@@ -105,7 +109,7 @@ internal static class TarFlow
     /// Seconds from now until the slug of the oldest unclaimed stroke of this pump reaches the nozzle (0 = it is there
     /// already), and marks that slug as taken. -1 = no slug to follow (TarFlow off, none in flight): the caller should
     /// not wait.
-    public static float ClaimArrival(DtpPiece pump)
+    internal static float ClaimArrival(DtpPiece pump)
     {
         if (pump == null)
         {
@@ -157,7 +161,7 @@ internal static class TarFlow
 
     /// Runs `what` after `delay` seconds, on the same clock (Time.time) and in the same frame step as the slug
     /// animation.
-    public static void Schedule(float delay, Action what)
+    internal static void Schedule(float delay, Action what)
     {
         if (RuleLog.IsOn())
         {
@@ -213,7 +217,7 @@ internal static class TarFlow
 
     /// Called on every stroke (the pumping player and every client that sees the pump). `takesTar` = false for a stroke
     /// that found nothing to pump: its slug is shown, but no pour will follow it.
-    public static void Stroke(DtpPiece pump, bool takesTar = true, PumpLiquid liquid = PumpLiquid.Tar)
+    internal static void Stroke(DtpPiece pump, bool takesTar = true, PumpLiquid liquid = PumpLiquid.Tar)
     {
         // T-068: the slug of each liquid has its own switch ([Effects] TarSlugFlow / WaterSlugFlow)
         bool slugOn = liquid == PumpLiquid.Water
@@ -552,7 +556,7 @@ internal static class TarFlow
 
         Vector3 c = elbow.transform.TransformPoint(ElbowCorner);
         Vector3 u = (a - c).normalized, w = (b - c).normalized;
-        float r = BendRadius;
+        const float r = BendRadius;
         Vector3 t1 = c + u * r, t2 = c + w * r, o = c + (u + w) * r;
         path.Add(a);
         path.Add(t1);
@@ -784,11 +788,11 @@ internal static class TarFlow
         private const double Number22 = 2d;
         private const float Epsilon0p002 = 0.002f;
 
-        public readonly List<float> Cum = new();
-        public readonly List<Vector3> Pts = new();
-        public float Length;
+        internal readonly List<float> Cum = new();
+        internal readonly List<Vector3> Pts = new();
+        internal float Length;
 
-        public void Add(Vector3 p)
+        internal void Add(Vector3 p)
         {
             if (RuleLog.IsOn())
             {
@@ -818,18 +822,18 @@ internal static class TarFlow
 
     private sealed class Slug
     {
-        public Path A, B;
-        public bool Claimed, NoPour;
-        public GameObject Go;
-        public Mesh Mesh;
-        public DtpPiece Pump;
-        public float T0, Total;
+        internal Path A, B;
+        internal bool Claimed, NoPour;
+        internal GameObject Go;
+        internal Mesh Mesh;
+        internal DtpPiece Pump;
+        internal float T0, Total;
     }
 
     private sealed class Timed
     {
-        public float At;
-        public Action Do;
+        internal float At;
+        internal Action Do;
     }
 }
 

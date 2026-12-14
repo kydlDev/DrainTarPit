@@ -66,7 +66,7 @@ internal static class TarPitTracking
             "m_liquids"); // int[] per LiquidType: the game's enter / exit counter
 
     /// true when this volume's LiquidSurface(s) currently track `who` (a Character) as being inside it
-    public static bool Tracks(LiquidVolume v, object who)
+    internal static bool Tracks(LiquidVolume v, object who)
     {
         if (RuleLog.IsOn())
         {
@@ -583,7 +583,7 @@ internal static class TarPitTracking
             return "";
         }
 
-        int w = (int)LiquidType.Water, t = (int)LiquidType.Tar;
+        const int w = (int)LiquidType.Water, t = (int)LiquidType.Tar;
         {
             string countersResult = " counters water " + (w < a.Length ? a[w].ToString() : "?") + " tar " +
                                     (t < a.Length ? a[t].ToString() : "?") + " (must be 0 on dry ground)";

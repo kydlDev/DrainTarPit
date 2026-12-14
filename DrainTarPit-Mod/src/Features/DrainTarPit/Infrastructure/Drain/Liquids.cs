@@ -35,7 +35,7 @@ internal static class Liquids
     private const float DefaultWaterLevel = 30f;
     private static readonly FieldInfo FWaterLevel = AccessTools.Field(typeof(ZoneSystem), "m_waterLevel");
 
-    public static float WaterLevel()
+    internal static float WaterLevel()
     {
         if (RuleLog.IsOn())
         {
@@ -67,7 +67,7 @@ internal static class Liquids
         }
 
         {
-            float waterLevelValue = DefaultWaterLevel;
+            const float waterLevelValue = DefaultWaterLevel;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Liquids.WaterLevel:32", Number2,
@@ -80,7 +80,7 @@ internal static class Liquids
 
     /// true when there is at least MinWaterDepth of water over the terrain at the x/z of p. depth = water depth there,
     /// surfaceY = water surface height.
-    public static bool WaterDepthAt(Vector3 p, out float depth, out float surfaceY)
+    internal static bool WaterDepthAt(Vector3 p, out float depth, out float surfaceY)
     {
         if (RuleLog.IsOn())
         {
@@ -115,7 +115,7 @@ internal static class Liquids
     }
 
     /// What a strainer tip at `tip` is in right now: Tar, Water or None.
-    public static PumpLiquid Detect(Vector3 tip)
+    internal static PumpLiquid Detect(Vector3 tip)
     {
         if (RuleLog.IsOn())
         {
@@ -128,7 +128,7 @@ internal static class Liquids
         if (TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit, out depth, out surface, out at)
             && depth >= ModSettings.MinTarDepth.Value && tip.y <= surface + ModSettings.StrainerReach.Value)
         {
-            PumpLiquid detect = PumpLiquid.Tar;
+            const PumpLiquid detect = PumpLiquid.Tar;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Liquids.Detect:53", Number2, $"Liquids.Detect: returns {detect} (line 53)");
@@ -142,7 +142,7 @@ internal static class Liquids
                                          && depth >= ModSettings.MinTarDepth.Value &&
                                          tip.y <= surface + ModSettings.StrainerReach.Value)
         {
-            PumpLiquid detectResult = PumpLiquid.Water;
+            const PumpLiquid detectResult = PumpLiquid.Water;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Liquids.Detect:56", Number2, $"Liquids.Detect: returns {detectResult} (line 56)");
@@ -154,7 +154,7 @@ internal static class Liquids
         if (ModSettings.AllowWater.Value && WaterDepthAt(tip, out depth, out surface) &&
             tip.y <= surface + ModSettings.StrainerReach.Value)
         {
-            PumpLiquid detectValue = PumpLiquid.Water;
+            const PumpLiquid detectValue = PumpLiquid.Water;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Liquids.Detect:58", Number2, $"Liquids.Detect: returns {detectValue} (line 58)");
@@ -164,7 +164,7 @@ internal static class Liquids
         }
 
         {
-            PumpLiquid detect2 = PumpLiquid.None;
+            const PumpLiquid detect2 = PumpLiquid.None;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Liquids.Detect:59", Number2, $"Liquids.Detect: returns {detect2} (line 59)");
@@ -175,7 +175,7 @@ internal static class Liquids
     }
 
     /// Localized name ("tar" / "water") for status text.
-    public static string Name(PumpLiquid l)
+    internal static string Name(PumpLiquid l)
     {
         if (RuleLog.IsOn())
         {

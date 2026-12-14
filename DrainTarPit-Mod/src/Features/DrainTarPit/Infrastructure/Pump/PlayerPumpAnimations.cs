@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text;
 using DrainTarPit.Core;
@@ -27,6 +28,8 @@ namespace DrainTarPit.Pump;
 ///     arms out, feet apart - which showed as a flicker of the hands and feet at every Push -> Pull -> Idle change
 ///     (measured in the proxy-rig simulation: 7 one-frame glitches per run, none with fixed playables).
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class PlayerPumpAnimations
 {
     private const double Number22 = 2d;
@@ -45,7 +48,7 @@ internal static class PlayerPumpAnimations
     private static GameObject _host;
 
     /// true when the pump clips are in the bundle (nothing has to be detected any more).
-    public static bool Ready => Get("pumpidle") != null;
+    internal static bool Ready => Get("pumpidle") != null;
 
     private static int IndexOf(string name)
     {
@@ -79,7 +82,7 @@ internal static class PlayerPumpAnimations
     }
 
     // kept for the callers: no detection needed with the playable graph
-    public static void BeginDetect(Player p)
+    internal static void BeginDetect(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -87,7 +90,7 @@ internal static class PlayerPumpAnimations
         }
     }
 
-    public static void TryDetect(Player p)
+    internal static void TryDetect(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -95,7 +98,7 @@ internal static class PlayerPumpAnimations
         }
     }
 
-    public static AnimationClip Get(string name)
+    internal static AnimationClip Get(string name)
     {
         if (RuleLog.IsOn())
         {
@@ -138,7 +141,7 @@ internal static class PlayerPumpAnimations
         }
     }
 
-    public static Animator AnimatorOf(Player p)
+    internal static Animator AnimatorOf(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -148,7 +151,7 @@ internal static class PlayerPumpAnimations
         return p == null ? null : FAnimator.GetValue(p) as Animator;
     }
 
-    public static float Length(string name)
+    internal static float Length(string name)
     {
         if (RuleLog.IsOn())
         {
@@ -235,7 +238,7 @@ internal static class PlayerPumpAnimations
         }
     }
 
-    public static void Play(Player p, string clipName)
+    internal static void Play(Player p, string clipName)
     {
         Animator a = AnimatorOf(p);
         AnimationClip clip = Get(clipName);
@@ -320,7 +323,7 @@ internal static class PlayerPumpAnimations
     }
 
     /// Stops the pump clips on this player; the vanilla animator controller takes over again.
-    public static void Release(Player p)
+    internal static void Release(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -451,7 +454,7 @@ internal static class PlayerPumpAnimations
         _host.AddComponent<Runner>();
     }
 
-    public static string Describe(Player p)
+    internal static string Describe(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -519,18 +522,18 @@ internal static class PlayerPumpAnimations
 
     private sealed class G
     {
-        public Animator Anim;
-        public float Blend = 1f, BlendDur; // 0..1 progress of the cross-fade into Cur
-        public AnimationClip Clip;
-        public AnimationClipPlayable[] Clips; // one per ClipNames entry, created once, never removed
-        public int Cur = -1; // input of the clip that is playing now
-        public PlayableGraph Graph;
-        public bool[] Has; // false when the clip is missing from the bundle (input stays empty, weight 0)
-        public bool Loop;
-        public AnimationMixerPlayable Mixer;
-        public AnimationPlayableOutput Out;
-        public float[] W, W0; // current input weights / the weights when the last cross-fade started
-        public bool HasCur => Cur >= 0 && Has[Cur];
+        internal Animator Anim;
+        internal float Blend = 1f, BlendDur; // 0..1 progress of the cross-fade into Cur
+        internal AnimationClip Clip;
+        internal AnimationClipPlayable[] Clips; // one per ClipNames entry, created once, never removed
+        internal int Cur = -1; // input of the clip that is playing now
+        internal PlayableGraph Graph;
+        internal bool[] Has; // false when the clip is missing from the bundle (input stays empty, weight 0)
+        internal bool Loop;
+        internal AnimationMixerPlayable Mixer;
+        internal AnimationPlayableOutput Out;
+        internal float[] W, W0; // current input weights / the weights when the last cross-fade started
+        internal bool HasCur => Cur >= 0 && Has[Cur];
     }
 
     private sealed class Runner : MonoBehaviour

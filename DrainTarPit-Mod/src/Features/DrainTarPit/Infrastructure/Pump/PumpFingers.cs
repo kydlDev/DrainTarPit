@@ -70,7 +70,7 @@ internal static class PumpFingers
     private static readonly float[] FingerScale = { 0.9f, 1f, 1f, 1.1f };
 
     /// Curls the four fingers about the knuckle axis (finger direction f x palm normal n).
-    public static void Curl(Animator a, bool isRight, Vector3 f, Vector3 n, float curl)
+    internal static void Curl(Animator a, bool isRight, Vector3 f, Vector3 n, float curl)
     {
         if (RuleLog.IsOn())
         {
@@ -97,7 +97,7 @@ internal static class PumpFingers
 
     /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three
     /// joints curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
-    public static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
+    internal static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
     {
         if (RuleLog.IsOn())
         {
@@ -156,7 +156,7 @@ internal static class PumpFingers
     }
 
     /// Forgets the thumb decisions of player p (or all of them when p is null).
-    public static void Release(Player p)
+    internal static void Release(Player p)
     {
         if (RuleLog.IsOn())
         {

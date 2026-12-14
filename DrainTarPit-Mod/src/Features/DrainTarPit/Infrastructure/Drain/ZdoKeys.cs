@@ -94,7 +94,7 @@ internal static class ZdoKeys
 
         if (z == null)
         {
-            long result = 0L;
+            const long result = 0L;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ZdoKeys.Long:92", Number2, $"ZdoKeys.Long: returns {result} (line 92)");

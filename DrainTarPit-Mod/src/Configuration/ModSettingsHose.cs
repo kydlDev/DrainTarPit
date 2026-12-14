@@ -23,7 +23,7 @@ internal static class ModSettingsHose
 
     internal const string WorldSection = "World Hose Visuals", BuildSection = "Build Time Hose Visuals";
 
-    public static void Bind(ConfigFile c)
+    internal static void Bind(ConfigFile c)
     {
         if (RuleLog.IsOn())
         {
@@ -61,7 +61,7 @@ internal static class ModSettingsHose
 
     /// The live reactions. World: every loaded hose is shown again (the next frame, main thread). Build: the hose
     /// prefabs (= the build ghost and the next hose built) get the new look; already built hoses are not touched.
-    public static void Hook()
+    internal static void Hook()
     {
         WorldHoseEnable.SettingChanged += (s, e) =>
         {

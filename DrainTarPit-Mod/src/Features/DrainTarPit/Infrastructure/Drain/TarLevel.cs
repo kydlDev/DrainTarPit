@@ -30,7 +30,7 @@ internal static partial class TarLevel
 
     private sealed class Stamp
     {
-        public float Level = -10000f, WaterLevel = -10000f;
-        public float Time = -1f, WaterTime = -1f;
+        internal float Level = -10000f, WaterLevel = -10000f;
+        internal float Time = -1f, WaterTime = -1f;
     }
 }

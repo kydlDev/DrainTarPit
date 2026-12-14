@@ -1,6 +1,7 @@
 // ModSettings.cs - All settings in one place. T-068 (user, config review 2026-10-21): what a player may ...
 
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using BepInEx.Configuration;
@@ -18,6 +19,11 @@ namespace DrainTarPit;
 ///     water / pool settings are in the WaterAndTarPools mod's config; it sets the water Tunables below (AllowWater,
 ///     MinWaterDepth, ...).
 /// </summary>
+[SuppressMessage("Major Code Smell",
+    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
+    Justification = "Reads private game members that have no public API; guarded and logged")]
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
 internal static partial class ModSettings
 {
     private const float Number0p5 = 0.5f;
@@ -29,144 +35,144 @@ internal static partial class ModSettings
     private const int Number2 = 2;
 
     // [General] / [DebugLog]
-    public static ConfigEntry<bool> EnableMod;
-    public static ConfigEntry<bool> DebugLog;
+    internal static ConfigEntry<bool> EnableMod;
+    internal static ConfigEntry<bool> DebugLog;
 
     // [World Hose Visuals] / [Build Time Hose Visuals] (ModSettingsHose)
-    public static ConfigEntry<bool> WorldHoseEnable;
-    public static ConfigEntry<bool> BuildHoseEnable;
-    public static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle;
-    public static ConfigEntry<float> WorldHoseOpacity;
-    public static ConfigEntry<HoseStyleOption> BuildHoseStyle;
-    public static ConfigEntry<float> BuildHoseOpacity;
+    internal static ConfigEntry<bool> WorldHoseEnable;
+    internal static ConfigEntry<bool> BuildHoseEnable;
+    internal static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle;
+    internal static ConfigEntry<float> WorldHoseOpacity;
+    internal static ConfigEntry<HoseStyleOption> BuildHoseStyle;
+    internal static ConfigEntry<float> BuildHoseOpacity;
 
     // [Building]
-    public static ConfigEntry<bool> BuildingEnable;
-    public static ConfigEntry<KeyCode> TiltKey;
-    public static ConfigEntry<KeyCode> RollKey;
-    public static ConfigEntry<KeyCode> TiltResetKey;
+    internal static ConfigEntry<bool> BuildingEnable;
+    internal static ConfigEntry<KeyCode> TiltKey;
+    internal static ConfigEntry<KeyCode> RollKey;
+    internal static ConfigEntry<KeyCode> TiltResetKey;
 
     /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
-    public static KyPadCombo TiltPad, RollPad, TiltResetPad;
+    internal static KyPadCombo TiltPad, RollPad, TiltResetPad;
 
-    public static ConfigEntry<float> TiltStep;
+    internal static ConfigEntry<float> TiltStep;
 
     // [Effects]
-    public static ConfigEntry<bool> EffectsEnable;
-    public static ConfigEntry<bool> SoundEffects;
-    public static ConfigEntry<float> EffectsVolume;
-    public static ConfigEntry<bool> ScratchSounds;
-    public static ConfigEntry<bool> TarSplashSound;
-    public static ConfigEntry<bool> TarSlugFlow;
-    public static ConfigEntry<float> LiquidFlowSpeed;
-    public static ConfigEntry<float> NozzleFlowAmount;
-    public static ConfigEntry<bool> NozzlePuddle;
-    public static ConfigEntry<float> NozzlePressure;
-    public static ConfigEntry<float> NozzleFlowSeconds;
-    public static ConfigEntry<float> PourSoundOffset;
+    internal static ConfigEntry<bool> EffectsEnable;
+    internal static ConfigEntry<bool> SoundEffects;
+    internal static ConfigEntry<float> EffectsVolume;
+    internal static ConfigEntry<bool> ScratchSounds;
+    internal static ConfigEntry<bool> TarSplashSound;
+    internal static ConfigEntry<bool> TarSlugFlow;
+    internal static ConfigEntry<float> LiquidFlowSpeed;
+    internal static ConfigEntry<float> NozzleFlowAmount;
+    internal static ConfigEntry<bool> NozzlePuddle;
+    internal static ConfigEntry<float> NozzlePressure;
+    internal static ConfigEntry<float> NozzleFlowSeconds;
+    internal static ConfigEntry<float> PourSoundOffset;
 
     // [Drain] (ModSettingsDrain)
-    public static ConfigEntry<bool> DrainEnable;
-    public static ConfigEntry<float> VolumePerStroke;
-    public static ConfigEntry<float> DrainRadius;
-    public static ConfigEntry<float> StrainerSearchRadius;
-    public static ConfigEntry<float> StrainerReach;
-    public static ConfigEntry<float> MinTarDepth;
-    public static ConfigEntry<int> MaxChainPieces;
-    public static ConfigEntry<float> SnapTolerance;
-    public static ConfigEntry<float> RefillMinutes;
+    internal static ConfigEntry<bool> DrainEnable;
+    internal static ConfigEntry<float> VolumePerStroke;
+    internal static ConfigEntry<float> DrainRadius;
+    internal static ConfigEntry<float> StrainerSearchRadius;
+    internal static ConfigEntry<float> StrainerReach;
+    internal static ConfigEntry<float> MinTarDepth;
+    internal static ConfigEntry<int> MaxChainPieces;
+    internal static ConfigEntry<float> SnapTolerance;
+    internal static ConfigEntry<float> RefillMinutes;
 
     // [Drain] AutoReach (ModSettingsPump; the other pump values are Tunables)
-    public static ConfigEntry<bool> AutoReach;
+    internal static ConfigEntry<bool> AutoReach;
 
     // --- fixed values (Tunables): not in the config file, KydlTools can change them for testing
     // --------------------------------------------
-    public static readonly Tunable<string> TestOutDir = new("DebugLog", "TestOutDir", "",
+    internal static readonly Tunable<string> TestOutDir = new("DebugLog", "TestOutDir", "",
         "Folder where the console tests (dtp ptest ...) write their report DrainTarPit.PoolTests.txt. Empty = the " +
         "BepInEx config folder.");
 
-    public static readonly Tunable<string> ShaderName = new("Visuals", "ShaderName", "Custom/Piece",
+    internal static readonly Tunable<string> ShaderName = new("Visuals", "ShaderName", "Custom/Piece",
         "Valheim shader the pump / hose materials are swapped to; falls back to Custom/Piece, then Standard.");
 
-    public static readonly Tunable<bool> UseMaskMap = new("Visuals", "UseMaskMap", true,
+    internal static readonly Tunable<bool> UseMaskMap = new("Visuals", "UseMaskMap", true,
         "Use the packed mask textures for metallic / smoothness (off = scalar values).");
 
-    public static readonly Tunable<float> AlbedoBrightness = new("Visuals", "AlbedoBrightness", 1.5f, 0.1f, 4f,
+    internal static readonly Tunable<float> AlbedoBrightness = new("Visuals", "AlbedoBrightness", 1.5f, 0.1f, 4f,
         "Brightens the colour textures of all pump / hose pieces (gamma lift). Read when the pieces are prepared " +
         "(game start).");
 
-    public static readonly Tunable<float> PieceHealth = new("Building", "PieceHealth", 400f, 1f, 100000f,
+    internal static readonly Tunable<float> PieceHealth = new("Building", "PieceHealth", 400f, 1f, 100000f,
         "Health of the hoses, strainer, nozzle and pool sign; the pump has twice this. Structural support is not " +
         "changed.");
 
-    public static readonly Tunable<float> SoundTailSeconds = new("Effects", "SoundTailSeconds", 0.3f, 0f, 5f,
+    internal static readonly Tunable<float> SoundTailSeconds = new("Effects", "SoundTailSeconds", 0.3f, 0f, 5f,
         "The lever sound (pump_up) is faded out this many seconds after its loudest moment.");
 
-    public static readonly Tunable<bool> DrySound = new("Effects", "DrySound", true,
+    internal static readonly Tunable<bool> DrySound = new("Effects", "DrySound", true,
         "Pump sounds go to the game's Effects mixer group (no outdoor reverb), with the game's sound-effects volume.");
 
-    public static readonly Tunable<bool> PumpDroplets = new("Effects", "PumpDroplets", false,
+    internal static readonly Tunable<bool> PumpDroplets = new("Effects", "PumpDroplets", false,
         "Puff of droplets at the pump's outlet on every stroke.");
 
-    public static readonly Tunable<bool> SyncPour = new("Effects", "SyncPour", true,
+    internal static readonly Tunable<bool> SyncPour = new("Effects", "SyncPour", true,
         "Stream, splashes, puddle, pour sound and deposit happen when the slug of that stroke reaches the nozzle.");
 
-    public static readonly Tunable<float> TarSlugLength = new("Effects", "TarSlugLength", 2f, 0.1f, 10f,
+    internal static readonly Tunable<float> TarSlugLength = new("Effects", "TarSlugLength", 2f, 0.1f, 10f,
         "Length (m) of the liquid slug in the hoses.");
 
-    public static readonly Tunable<float> PitFlowBoost = new("Drain", "PitFlowBoost", 9f, 0f, 50f,
+    internal static readonly Tunable<float> PitFlowBoost = new("Drain", "PitFlowBoost", 9f, 0f, 50f,
         "While a pit is pumped its tar flows towards the hole faster: multiplies the pit's viscosity value (9 = " +
         "about 3x faster).");
 
-    public static readonly Tunable<float> PitFlowBoostSeconds = new("Drain", "PitFlowBoostSeconds", 20f, 0f, 300f,
+    internal static readonly Tunable<float> PitFlowBoostSeconds = new("Drain", "PitFlowBoostSeconds", 20f, 0f, 300f,
         "How long (s) after the last stroke a pit keeps PitFlowBoost.");
 
     // T-069: set by WaterAndTarPools from its config (without that mod: no water pumping, AllowWater stays off)
-    public static readonly Tunable<bool> AllowWater = new Tunable<bool>("Pools", "AllowWater", false,
+    internal static readonly Tunable<bool> AllowWater = new Tunable<bool>("Pools", "AllowWater", false,
             "Strainers built in water pump water (sea / lake / a pump pool). On while WaterAndTarPools is installed.")
         .SetFromConfigOf("WaterAndTarPools");
 
-    public static readonly Tunable<float> MinWaterDepth = new Tunable<float>("Pools", "MinWaterDepth", 0.3f, 0f, 5f,
+    internal static readonly Tunable<float> MinWaterDepth = new Tunable<float>("Pools", "MinWaterDepth", 0.3f, 0f, 5f,
             "Minimum water depth (m) at the strainer tip for it to count as 'in water' (WaterAndTarPools config).")
         .SetFromConfigOf("WaterAndTarPools");
 
-    public static readonly Tunable<bool> WaterSplashSound = new Tunable<bool>("Effects", "WaterSplashSound", true,
+    internal static readonly Tunable<bool> WaterSplashSound = new Tunable<bool>("Effects", "WaterSplashSound", true,
             "Water splash where the pumped water comes down (WaterAndTarPools config).")
         .SetFromConfigOf("WaterAndTarPools");
 
-    public static readonly Tunable<float> WaterSplashVolume = new Tunable<float>("Effects", "WaterSplashVolume", 0.6f,
+    internal static readonly Tunable<float> WaterSplashVolume = new Tunable<float>("Effects", "WaterSplashVolume", 0.6f,
         0f, 2f,
         "Volume of the water splash (WaterAndTarPools config).").SetFromConfigOf("WaterAndTarPools");
 
-    public static readonly Tunable<float> WaterSplashOffset = new("Effects", "WaterSplashOffset", -0.3f, -2f, 2f,
+    internal static readonly Tunable<float> WaterSplashOffset = new("Effects", "WaterSplashOffset", -0.3f, -2f, 2f,
         "Seconds added to the moment the water splash plays (negative = earlier).");
 
-    public static readonly Tunable<bool> WaterSlugFlow = new Tunable<bool>("Effects", "WaterSlugFlow", true,
+    internal static readonly Tunable<bool> WaterSlugFlow = new Tunable<bool>("Effects", "WaterSlugFlow", true,
             "Slug of water travelling through see-through hoses (WaterAndTarPools config).")
         .SetFromConfigOf("WaterAndTarPools");
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no pumping, no effects, no menus; built pieces stay
     /// in the world.
-    public static bool On => EnableMod == null || EnableMod.Value;
+    internal static bool On => EnableMod == null || EnableMod.Value;
 
     /// Each functionality below is on when the mod is on AND its own [Section] Enable is on.
-    public static bool BuildingOn => On && (BuildingEnable == null || BuildingEnable.Value);
+    internal static bool BuildingOn => On && (BuildingEnable == null || BuildingEnable.Value);
 
-    public static bool EffectsOn => On && (EffectsEnable == null || EffectsEnable.Value);
-    public static bool DrainOn => On && (DrainEnable == null || DrainEnable.Value);
+    internal static bool EffectsOn => On && (EffectsEnable == null || EffectsEnable.Value);
+    internal static bool DrainOn => On && (DrainEnable == null || DrainEnable.Value);
 
     /// Hose looks: with the section switched off the defaults apply (World: every hose shows the look it was built
     /// with;
     /// Build: solid).
-    public static WorldHoseStyleOption EffWorldStyle => WorldHoseEnable == null || WorldHoseEnable.Value
+    internal static WorldHoseStyleOption EffWorldStyle => WorldHoseEnable == null || WorldHoseEnable.Value
         ? WorldHoseStyle.Value
         : WorldHoseStyleOption.Default;
 
-    public static HoseStyleOption EffBuildStyle => BuildHoseEnable == null || BuildHoseEnable.Value
+    internal static HoseStyleOption EffBuildStyle => BuildHoseEnable == null || BuildHoseEnable.Value
         ? BuildHoseStyle.Value
         : (HoseStyleOption)BuildHoseStyle.DefaultValue;
 
-    public static float EffBuildOpacity => BuildHoseEnable == null || BuildHoseEnable.Value
+    internal static float EffBuildOpacity => BuildHoseEnable == null || BuildHoseEnable.Value
         ? BuildHoseOpacity.Value
         : (float)BuildHoseOpacity.DefaultValue;
 
@@ -212,7 +218,7 @@ internal static partial class ModSettings
         }
     }
 
-    public static void Bind(ConfigFile c)
+    internal static void Bind(ConfigFile c)
     {
         string[]
             savedLines =

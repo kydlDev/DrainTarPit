@@ -32,14 +32,14 @@ internal static class TarPits
     private const int Number22 = 2;
     private const float Number0p01 = 0.01f;
 
-    public const string RpcDrain = "DTP_Drain"; // client -> pit owner: remove tar
-    public const string RpcDrained = "DTP_Drained"; // pit owner -> requesting client: how much was really removed
+    internal const string RpcDrain = "DTP_Drain"; // client -> pit owner: remove tar
+    internal const string RpcDrained = "DTP_Drained"; // pit owner -> requesting client: how much was really removed
 
-    public const string
+    internal const string
         ZPool = "DTP_pool",
         ZPoolOld = "TPD_pool"; // ZDO flag on the pools the pump made (WaterAndTarPools; no self-refill)
 
-    public const string
+    internal const string
         RpcDeposit =
             "DTP_Deposit"; // client -> pit owner: pour tar INTO a tar volume (fills the basin around the point)
 
@@ -50,7 +50,7 @@ internal static class TarPits
         VarBaseline = "DTP_baseline",
         VarBaselineOld = "TPD_baseline"; // total volume (m3) before the first drain; used by refill
 
-    public static readonly List<LiquidVolume> All = new();
+    internal static readonly List<LiquidVolume> All = new();
 
     private static readonly FieldInfo FDepths = AccessTools.Field(typeof(LiquidVolume), "m_depths");
     private static readonly FieldInfo FHeights = AccessTools.Field(typeof(LiquidVolume), "m_heights");
@@ -92,7 +92,7 @@ internal static class TarPits
         }
     }
 
-    public static bool IsTar(LiquidVolume v)
+    internal static bool IsTar(LiquidVolume v)
     {
         if (RuleLog.IsOn())
         {
@@ -104,7 +104,7 @@ internal static class TarPits
 
     /// A volume this mod handles: vanilla tar pits and tar pools, and water pools made from pumped water (same
     /// height-field simulation, other LiquidType).
-    public static bool IsLiquid(LiquidVolume v)
+    internal static bool IsLiquid(LiquidVolume v)
     {
         if (RuleLog.IsOn())
         {
@@ -114,7 +114,7 @@ internal static class TarPits
         return v != null && (v.m_liquidType == LiquidType.Tar || v.m_liquidType == LiquidType.Water);
     }
 
-    public static PumpLiquid LiquidOf(LiquidVolume v)
+    internal static PumpLiquid LiquidOf(LiquidVolume v)
     {
         if (RuleLog.IsOn())
         {
@@ -144,7 +144,7 @@ internal static class TarPits
         return (List<float>)FHeights.GetValue(v);
     }
 
-    public static ZNetView Nview(LiquidVolume v)
+    internal static ZNetView Nview(LiquidVolume v)
     {
         if (RuleLog.IsOn())
         {
@@ -211,7 +211,7 @@ internal static class TarPits
     }
 
     /// Finds the pit under world point p. depth = tar depth there, surfaceY = world height of the tar surface.
-    public static bool TrySample(Vector3 p, out LiquidVolume vol, out float depth, out float surfaceY,
+    internal static bool TrySample(Vector3 p, out LiquidVolume vol, out float depth, out float surfaceY,
         LiquidType type = LiquidType.Tar)
     {
         if (RuleLog.IsOn())
@@ -268,7 +268,8 @@ internal static class TarPits
 
     /// Like TrySample, but also looks around p (two rings of 8 points up to `radius` away) and returns the deepest tar
     /// it finds, so the strainer does not have to be dipped in exactly the right spot. `at` = the sampled point.
-    public static bool TrySampleNear(Vector3 p, float radius, out LiquidVolume vol, out float depth, out float surfaceY,
+    internal static bool TrySampleNear(Vector3 p, float radius, out LiquidVolume vol, out float depth,
+        out float surfaceY,
         out Vector3 at, LiquidType type = LiquidType.Tar)
     {
         if (RuleLog.IsOn())
@@ -320,7 +321,7 @@ internal static class TarPits
         }
     }
 
-    public static float TotalVolume(LiquidVolume v)
+    internal static float TotalVolume(LiquidVolume v)
     {
         float sum = 0f;
         using (Hold(v))
@@ -352,7 +353,7 @@ internal static class TarPits
     }
 
     /// Flags one of our own pools in its ZDO (no self-refill) without making the volume reload its (empty) saved data.
-    public static void MarkPool(LiquidVolume v)
+    internal static void MarkPool(LiquidVolume v)
     {
         if (RuleLog.IsOn())
         {
@@ -374,7 +375,7 @@ internal static class TarPits
         SyncRevision(v);
     }
 
-    public static bool Contains(LiquidVolume v, Vector3 p, float margin)
+    internal static bool Contains(LiquidVolume v, Vector3 p, float margin)
     {
         if (RuleLog.IsOn())
         {
@@ -435,7 +436,7 @@ internal static class TarPits
         private readonly object _o;
         private readonly bool _taken;
 
-        public Held(object o)
+        internal Held(object o)
         {
             if (RuleLog.IsOn())
             {

@@ -1,5 +1,6 @@
 // PieceUnlockPatches.cs - Build menu visibility of the mod's pieces: tar unlocks the pipes, iron the pump (see
 
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
@@ -11,6 +12,8 @@ namespace DrainTarPit.Building;
 ///     <see cref="PieceUnlock" />).
 /// </summary>
 [HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Piece), typeof(Player.RequirementMode))]
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Player_HaveRequirements_Unlock
 {
     private const double Number2 = 2d;

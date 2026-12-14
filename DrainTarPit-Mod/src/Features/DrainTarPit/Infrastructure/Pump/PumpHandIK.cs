@@ -23,6 +23,9 @@ namespace DrainTarPit.Pump;
 /// </summary>
 internal static class PumpHandIK
 {
+    private const float Number0p012 = 0.01f;
+    private const float Epsilon0p0012 = 0.001f;
+
     private const double Number2 = 2d;
     private const float Epsilon6 = 1e-6f;
     private const float Number0p01 = 0.01f;
@@ -77,7 +80,7 @@ internal static class PumpHandIK
 
     /// Returns how many metres the wrist target is out of (comfortable) arm reach for the worse of the two hands (0 =
     /// both hands reach). PumpController uses it to lift the player (AutoReach).
-    public static float Apply(Player p, Transform handle, float weight)
+    internal static float Apply(Player p, Transform handle, float weight)
     {
         Animator a = PlayerPumpAnimations.AnimatorOf(p);
         if (a == null || !a.isHuman)
@@ -120,7 +123,7 @@ internal static class PumpHandIK
     }
 
     /// Puts every bone we touched back to its original pose (called when the IK has blended out).
-    public static void Release(Player p)
+    internal static void Release(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -237,7 +240,7 @@ internal static class PumpHandIK
 
         // 5) thumb: swung away from the fist, then curled down and under the bar (opposing the fingers)
         float tc = ModSettings.ThumbCurl.Value * w, ts = ModSettings.ThumbSpread.Value * w;
-        if ((tc > Epsilon0p001 || ts > 0.001f) && HandFrame(a, C, isRight, out f, out n, out palm))
+        if ((tc > Epsilon0p001 || ts > Epsilon0p0012) && HandFrame(a, C, isRight, out f, out n, out palm))
         {
             PumpFingers.Thumb(a, isRight, f, n, tc, ts);
         }
@@ -375,7 +378,7 @@ internal static class PumpHandIK
 
         Vector3 pa = A.position, pb = B.position, pc = C.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < Number0p01 || l2 < 0.01f)
+        if (l1 < Number0p01 || l2 < Number0p012)
         {
             if (RuleLog.IsOn())
             {

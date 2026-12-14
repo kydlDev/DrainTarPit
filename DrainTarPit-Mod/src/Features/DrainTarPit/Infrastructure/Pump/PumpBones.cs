@@ -19,7 +19,7 @@ internal static class PumpBones
 
     /// Puts a bone back to the animator's pose when it still holds exactly what we set last frame (the animator did not
     /// rewrite it).
-    public static void Begin(Transform t)
+    internal static void Begin(Transform t)
     {
         if (RuleLog.IsOn())
         {
@@ -44,7 +44,7 @@ internal static class PumpBones
         }
     }
 
-    public static void End(Transform t)
+    internal static void End(Transform t)
     {
         if (RuleLog.IsOn())
         {
@@ -59,7 +59,7 @@ internal static class PumpBones
     }
 
     /// Rotates a bone by a world-space delta on top of the animator's pose.
-    public static void ApplyDelta(Transform t, Quaternion worldDelta)
+    internal static void ApplyDelta(Transform t, Quaternion worldDelta)
     {
         if (RuleLog.IsOn())
         {
@@ -89,7 +89,7 @@ internal static class PumpBones
     }
 
     /// Puts every bone we touched back to its original pose (the bones of player p, or all of them when p is null).
-    public static void Release(Player p)
+    internal static void Release(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -137,6 +137,6 @@ internal static class PumpBones
 
     private sealed class Saved
     {
-        public Quaternion Base, Applied;
+        internal Quaternion Base, Applied;
     }
 }

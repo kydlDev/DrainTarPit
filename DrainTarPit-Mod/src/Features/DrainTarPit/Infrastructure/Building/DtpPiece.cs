@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using DrainTarPit.Visuals;
@@ -25,6 +26,12 @@ public enum DtpKind
 ///     snap point positions (nothing needs to be stored: positions/rotations are already saved with every piece).
 ///     Placement ghosts have no valid ZNetView and are never registered.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3956:Generic Lists should not be used in public signatures",
+    Justification = "Plain internal field lists; not a public API")]
+[SuppressMessage("Major Code Smell", "S2357:Fields should be private",
+    Justification = "Serialized or read by other code in the mod; kept public on purpose")]
+[SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
+    Justification = "Public constants are the stable ZDO/prefab keys that other mods and saved worlds read")]
 public class DtpPiece : MonoBehaviour
 {
     private const double Number2 = 2d;
@@ -354,7 +361,7 @@ public class DtpPiece : MonoBehaviour
 
         if (n.Contains("Pump"))
         {
-            DtpKind kindOf = DtpKind.Pump;
+            const DtpKind kindOf = DtpKind.Pump;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf} (line 352)");
@@ -365,7 +372,7 @@ public class DtpPiece : MonoBehaviour
 
         if (n.Contains("IntakeStrainer"))
         {
-            DtpKind kindOfResult = DtpKind.Strainer;
+            const DtpKind kindOfResult = DtpKind.Strainer;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfResult} (line 363)");
@@ -376,7 +383,7 @@ public class DtpPiece : MonoBehaviour
 
         if (n.Contains("OutletNozzle"))
         {
-            DtpKind kindOfValue = DtpKind.Nozzle;
+            const DtpKind kindOfValue = DtpKind.Nozzle;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfValue} (line 374)");
@@ -387,7 +394,7 @@ public class DtpPiece : MonoBehaviour
 
         if (n.Contains("Elbow"))
         {
-            DtpKind kindOf2 = DtpKind.Elbow;
+            const DtpKind kindOf2 = DtpKind.Elbow;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf2} (line 385)");
@@ -398,7 +405,7 @@ public class DtpPiece : MonoBehaviour
 
         if (n.Contains("Hose"))
         {
-            DtpKind kindOf3 = DtpKind.Hose;
+            const DtpKind kindOf3 = DtpKind.Hose;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf3} (line 396)");
@@ -408,7 +415,7 @@ public class DtpPiece : MonoBehaviour
         }
 
         {
-            DtpKind kindOf4 = DtpKind.Other;
+            const DtpKind kindOf4 = DtpKind.Other;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf4} (line 406)");

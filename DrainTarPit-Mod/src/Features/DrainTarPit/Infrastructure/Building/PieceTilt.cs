@@ -1,5 +1,6 @@
 // PieceTilt.cs - Vertical rotation for DTP build pieces. Vanilla only yaws the placement ghost: ...
 
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using BepInEx;
 using DrainTarPit.Core;
@@ -21,21 +22,23 @@ namespace DrainTarPit.Building;
 ///     applied to pitch (or roll with the extra modifier) instead. Gamepad: the TiltPad / RollPad / TiltResetPad combos
 ///     do the same as the keys.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
 internal static class PieceTilt
 {
     private const float FullTurnDegrees = 360f;
     private const double Number2 = 2d;
 
-    public static float Pitch;
-    public static float Roll;
-    public static bool GhostIsDtp;
+    internal static float Pitch;
+    internal static float Roll;
+    internal static bool GhostIsDtp;
 
     private static readonly FieldInfo GhostField = AccessTools.Field(typeof(Player), "m_placementGhost");
     private static readonly FieldInfo PlaceRotField = AccessTools.Field(typeof(Player), "m_placeRotation");
 
     private static GameObject _lastGhost;
 
-    public static bool IsDtpGhost(Player p)
+    internal static bool IsDtpGhost(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -54,7 +57,7 @@ internal static class PieceTilt
         }
     }
 
-    public static int GetPlaceRotation(Player p)
+    internal static int GetPlaceRotation(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -65,7 +68,7 @@ internal static class PieceTilt
     }
 
     /// Replacement for Quaternion.Euler(x, y, z) inside UpdatePlacementGhost.
-    public static Quaternion Euler(float x, float y, float z)
+    internal static Quaternion Euler(float x, float y, float z)
     {
         if (RuleLog.IsOn())
         {
@@ -94,7 +97,7 @@ internal static class PieceTilt
         }
     }
 
-    public static void HandleInput(Player p, bool takeInput, int rotationBefore)
+    internal static void HandleInput(Player p, bool takeInput, int rotationBefore)
     {
         IInputSystem input = UnityInput.Current;
         if (!takeInput || !ModSettings.BuildingOn || !IsDtpGhost(p))
@@ -178,7 +181,7 @@ internal static class PieceTilt
     }
 
     /// Tilt belongs to the piece being placed: it is cleared when the ghost changes (other piece, hammer put away).
-    public static void TrackGhost(Player p)
+    internal static void TrackGhost(Player p)
     {
         if (RuleLog.IsOn())
         {
@@ -201,7 +204,7 @@ internal static class PieceTilt
         Roll = 0f;
     }
 
-    public static string HelpText()
+    internal static string HelpText()
     {
         if (RuleLog.IsOn())
         {

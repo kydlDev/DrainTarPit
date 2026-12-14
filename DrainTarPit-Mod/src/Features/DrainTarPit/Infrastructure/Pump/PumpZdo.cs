@@ -12,22 +12,22 @@ internal static class PumpZdo
 {
     private const double Number2 = 2d;
 
-    public const string Strokes = "DTP_strokes";
+    internal const string Strokes = "DTP_strokes";
 
-    public const string SplashSeq = "DTP_splashSeq",
+    internal const string SplashSeq = "DTP_splashSeq",
         SplashVol = "DTP_splashVol",
         Nozzle = "DTP_nozzle",
         NozzleDir = "DTP_nozzleDir";
 
-    public const string User = "DTP_user", UserName = "DTP_userName", Phase = "DTP_phase", PhaseSeq = "DTP_phaseSeq";
-    public const string Active = "DTP_active", Pumping = "DTP_pumping", PumpSeq = "DTP_pumpSeq";
+    internal const string User = "DTP_user", UserName = "DTP_userName", Phase = "DTP_phase", PhaseSeq = "DTP_phaseSeq";
+    internal const string Active = "DTP_active", Pumping = "DTP_pumping", PumpSeq = "DTP_pumpSeq";
 
     // what the pump is moving (PumpLiquid as int), so every client colours the slug / pour the same way
-    public const string Liquid = "DTP_pumpLiquid";
+    internal const string Liquid = "DTP_pumpLiquid";
 
-    public const string RpcMount = "DTP_Mount", RpcMountReply = "DTP_MountReply";
+    internal const string RpcMount = "DTP_Mount", RpcMountReply = "DTP_MountReply";
 
-    public static bool IsAlive(long playerId)
+    internal static bool IsAlive(long playerId)
     {
         if (RuleLog.IsOn())
         {

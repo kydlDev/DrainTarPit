@@ -10,29 +10,29 @@ namespace DrainTarPit.Drain;
 
 internal sealed class ChainResult
 {
-    public bool Ok;
-    public int Pieces; // hoses/elbows between pump and terminal
-    public string Reason; // why it failed (player-facing)
-    public DtpPiece Terminal; // the strainer / nozzle at the end
+    internal bool Ok;
+    internal int Pieces; // hoses/elbows between pump and terminal
+    internal string Reason; // why it failed (player-facing)
+    internal DtpPiece Terminal; // the strainer / nozzle at the end
 }
 
 /// One hose / elbow on the way from the pump: the snap point we came in through and the one we leave by.
 internal sealed class HoseLink
 {
-    public Transform Entry, Exit;
-    public DtpPiece Piece;
+    internal Transform Entry, Exit;
+    internal DtpPiece Piece;
 }
 
 /// Result of walking the hose chain once; used by the drain check (Trace) AND the tar flow visuals (TarFlow), so both
 /// always agree.
 internal sealed class HoseWalk
 {
-    public readonly List<HoseLink> Links = new(); // hoses / elbows between pump and terminal
-    public bool Ok;
-    public string Reason;
-    public Transform Start; // the pump's snap point the chain begins at
-    public DtpPiece Terminal;
-    public Transform TerminalEntry;
+    internal readonly List<HoseLink> Links = new(); // hoses / elbows between pump and terminal
+    internal bool Ok;
+    internal string Reason;
+    internal Transform Start; // the pump's snap point the chain begins at
+    internal DtpPiece Terminal;
+    internal Transform TerminalEntry;
 }
 
 /// <summary>
@@ -44,7 +44,7 @@ internal static class HoseNetwork
 {
     private const double Number2 = 2d;
 
-    public static ChainResult Trace(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
+    internal static ChainResult Trace(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
     {
         if (RuleLog.IsOn())
         {
@@ -64,7 +64,7 @@ internal static class HoseNetwork
         }
     }
 
-    public static HoseWalk Walk(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
+    internal static HoseWalk Walk(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
     {
         if (RuleLog.IsOn())
         {

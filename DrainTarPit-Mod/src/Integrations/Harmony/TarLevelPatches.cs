@@ -1,6 +1,7 @@
 // TarLevelPatches.cs - Tar Level
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
@@ -8,6 +9,8 @@ using UnityEngine;
 
 namespace DrainTarPit.Drain;
 
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static partial class TarLevel
 {
     [HarmonyPatch(typeof(Character), "SetLiquidLevel")]

@@ -1,6 +1,7 @@
 // TestSupport.cs - Where things are, found by walking up from the test assembly to the folder that holds ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 
@@ -92,6 +93,8 @@ internal static class TestPaths
 ///     production code is not changed for tests). Game assemblies are only loaded when a test touches a type that needs
 ///     them.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3885:\"Assembly.Load\" should be used",
+    Justification = "Test support loads the game assemblies from a path on purpose")]
 internal static class ModAssembly
 {
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static |

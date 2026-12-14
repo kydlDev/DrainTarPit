@@ -16,6 +16,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitDrain
 {
+    private const float Number1p01 = 1.01f;
+
     private const double Number2 = 2d;
     private const float Number0p01 = 0.01f;
     private const float Number22 = 2f;
@@ -38,7 +40,7 @@ internal static class TarPitDrain
     internal static readonly Dictionary<LiquidVolume, float> RefillTimers = new();
 
     /// Tar (m3) one stroke could pull from within radius of world point c (the pull is weighted, see Weight).
-    public static float Available(LiquidVolume v, Vector3 c, float radius)
+    internal static float Available(LiquidVolume v, Vector3 c, float radius)
     {
         if (RuleLog.IsOn())
         {
@@ -131,7 +133,7 @@ internal static class TarPitDrain
     // --- draining -----------------------------------------------------------------------------------------------
     /// Asks the pit's owner to remove tar (single player routes to itself). The owner answers with RpcDrained so the
     /// requesting client - the one standing at the pump - shows exactly what was removed pouring out at the nozzle.
-    public static void RequestDrain(LiquidVolume v, Vector3 center, float radius, float volume, Vector3 nozzleTip,
+    internal static void RequestDrain(LiquidVolume v, Vector3 center, float radius, float volume, Vector3 nozzleTip,
         ZDOID pumpId)
     {
         if (RuleLog.IsOn())
@@ -178,7 +180,7 @@ internal static class TarPitDrain
             return;
         }
 
-        volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * 1.01f + Epsilon0p001);
+        volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * Number1p01 + Epsilon0p001);
         radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Number0p01);
         if (!InGrid(v, ToGrid(v, center)))
         {
@@ -260,7 +262,7 @@ internal static class TarPitDrain
     }
 
     /// Runs on the pit's owner. Returns the volume actually removed.
-    public static float DrainLocal(LiquidVolume v, Vector3 center, float radius, float volume)
+    internal static float DrainLocal(LiquidVolume v, Vector3 center, float radius, float volume)
     {
         ZNetView nv = Nview(v);
         if (nv == null || !nv.IsValid() || !nv.IsOwner())
