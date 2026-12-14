@@ -1,4 +1,3 @@
-﻿using System;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
@@ -8,7 +7,10 @@ namespace DrainTarPit;
 /// <summary>Applies the mod's Harmony patches (all patch classes live in Integrations/Harmony).</summary>
 internal static class PatchInstaller
 {
-    /// <summary>Applies every [HarmonyPatch] class of this assembly. Expected outcome: true when the patching ran without an exception.</summary>
+    /// <summary>
+    ///     Applies every [HarmonyPatch] class of this assembly. Expected outcome: true when the patching ran without an
+    ///     exception.
+    /// </summary>
     /// <param name="harmony">The Harmony instance of this mod.</param>
     /// <param name="assembly">The assembly that holds the patch classes.</param>
     /// <returns>True when patching worked.</returns>

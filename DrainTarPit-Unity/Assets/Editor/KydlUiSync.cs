@@ -1,9 +1,10 @@
 // Editor-only. Keeps Assets/Kydl.Ui an exact copy of the shared UI kit of all the user's mods
-// (<workspace>\KydlCore\KydlCore-Mod\src\Shared\Ui), so the Unity preview shows the same look the mod gets when it is built
-// (the mod gets the same code through KydlCore.dll).
+// (<workspace>\KydlCore\KydlCore-Mod\src\Shared\Ui), so the Unity preview shows the same look the mod gets when it is
+// built (the mod gets the same code through KydlCore.dll).
 //
 //  * Runs when the Editor loads / recompiles and from the menu "Kydl > Sync shared UI kit".
-//  * Copies only files that differ, never deletes anything else in the project. Change the kit in KydlCore (KydlCore-Mod\src\Shared\Ui), never in Assets/Kydl.Ui.
+//  * Copies only files that differ, never deletes anything else in the project. Change the kit in KydlCore
+//  (KydlCore-Mod\src\Shared\Ui), never in Assets/Kydl.Ui.
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -34,7 +35,8 @@ namespace DrainTarPit.EditorTools
             string target = Path.Combine(ProjectRoot, TargetRelative);
             if (!Directory.Exists(source))
             {
-                Debug.LogWarning("[KydlUiSync] Shared UI kit not found at " + source + " - the preview keeps its current copy.");
+                Debug.LogWarning("[KydlUiSync] Shared UI kit not found at " + source + " - the preview keeps its " +
+                    "current copy.");
                 return 0;
             }
 

@@ -4,15 +4,26 @@ using KydlCore.Common;
 
 namespace DrainTarPit;
 
-/// <summary>The player-facing English text of DrainTarPit (pieces, hover texts, messages). Keys start with dtp_; registered with KydlCore.Common.Loc in Plugin.Awake. (The pool menu and sign texts moved to WaterAndTarPools.)</summary>
+/// <summary>
+///     The player-facing English text of DrainTarPit (pieces, hover texts, messages). Keys start with dtp_;
+///     registered with KydlCore.Common.Loc in Plugin.Awake. (The pool menu and sign texts moved to WaterAndTarPools.)
+/// </summary>
 internal static class DtpText
 {
-    internal static readonly Dictionary<string, string> En = new Dictionary<string, string>
+    internal static readonly Dictionary<string, string> En = new()
     {
         { "dtp_piece_pump", "Hand pump" },
-        { "dtp_piece_pump_desc", "A tarred-leather bellows pump for draining tar pits and moving water. Attach a strainer hose to the intake and a nozzle hose to the outlet." },
+        {
+            "dtp_piece_pump_desc",
+            "A tarred-leather bellows pump for draining tar pits and moving water. Attach a strainer hose to the " +
+            "intake and a nozzle hose to the outlet."
+        },
         { "dtp_piece_strainer", "Intake strainer hose" },
-        { "dtp_piece_strainer_desc", "Hose end with a strainer. Goes into tar or water: it is locked to whichever its tip is in when you build it, and that pipe system only ever pumps that." },
+        {
+            "dtp_piece_strainer_desc",
+            "Hose end with a strainer. Goes into tar or water: it is locked to whichever its tip is in when you " +
+            "build it, and that pipe system only ever pumps that."
+        },
         { "dtp_piece_nozzle", "Outlet nozzle hose" },
         { "dtp_piece_nozzle_desc", "Hose end with a nozzle. Drains away from the pit." },
         { "dtp_piece_hose1", "Hose (1 m)" },
@@ -65,16 +76,32 @@ internal static class DtpText
         { "dtp_h_must_end_strainer", "The intake hose must end in a strainer" },
         { "dtp_h_must_end_nozzle", "The outlet hose must end in a nozzle" },
         { "dtp_h_broken", "Broken hose piece" },
-        { "dtp_h_too_long", "The {0} hose chain is too long" },
+        { "dtp_h_too_long", "The {0} hose chain is too long" }
     };
 
-    /// The table with the configured tilt keys filled into the tilt help (the game localizes piece descriptions itself, so it cannot be done at display time).
+    /// The table with the configured tilt keys filled into the tilt help (the game localizes piece descriptions itself,
+    /// so it cannot be done at display time).
     internal static Dictionary<string, string> WithKeys()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: tilt key={ModSettings.TiltKey.Value}, roll key={ModSettings.RollKey.Value}, reset key={ModSettings.TiltResetKey.Value}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"DtpText.WithKeys: tilt key={ModSettings.TiltKey.Value}, roll key={ModSettings.RollKey.Value}, " +
+                $"reset key={ModSettings.TiltResetKey.Value}");
+        }
+
         var d = new Dictionary<string, string>(En);
         d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Value.ToString())
-            .Replace("{1}", ModSettings.RollKey.Value.ToString()).Replace("{2}", ModSettings.TiltResetKey.Value.ToString());
-        { var withKeys = d; if (RuleLog.IsOn()) ModLog.Verbose($"DtpText.WithKeys: returns {withKeys} (line 78)"); return withKeys; }
+            .Replace("{1}", ModSettings.RollKey.Value.ToString())
+            .Replace("{2}", ModSettings.TiltResetKey.Value.ToString());
+        {
+            Dictionary<string, string> withKeys = d;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"DtpText.WithKeys: returns {withKeys} (line 78)");
+            }
+
+            return withKeys;
+        }
     }
 }

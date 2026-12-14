@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
@@ -10,16 +11,14 @@ using UnityEngine;
 namespace DrainTarPit.Tests.Integration;
 
 /// <summary>
-/// The mod's real config binding (DrainTarPit.ModSettings.Bind) run against real BepInEx ConfigFile objects that read and write real .cfg
-/// files in a temporary folder (never the player's config, never a save file). No game running: ModSettings only needs BepInEx and the
-/// managed Unity assembly (KeyCode, Mathf). Reached by reflection from the built DLL.
+///     The mod's real config binding (DrainTarPit.ModSettings.Bind) run against real BepInEx ConfigFile objects that
+///     read and write real .cfg files in a temporary folder (never the player's config, never a save file). No game
+///     running: ModSettings only needs BepInEx and the managed Unity assembly (KeyCode, Mathf). Reached by reflection
+///     from the built DLL.
 /// </summary>
 [TestFixture]
 public class ConfigTests
 {
-    const string Settings = "DrainTarPit.ModSettings";
-    string _dir, _path;
-
     [SetUp]
     public void SetUp()
     {
@@ -32,35 +31,64 @@ public class ConfigTests
     [TearDown]
     public void TearDown()
     {
-        try { Directory.Delete(_dir, true); } catch (IOException) { }
+        try
+        {
+            Directory.Delete(_dir, true);
+        }
+        catch (IOException)
+        {
+        }
     }
 
-    static string Cfg(params string[] lines) { return string.Join(Environment.NewLine, lines) + Environment.NewLine; }
+    private const string Settings = "DrainTarPit.ModSettings";
+    private string _dir, _path;
 
-    ConfigFile BindFile(string existingFileText = null, string path = null)
+    private static string Cfg(params string[] lines)
+    {
+        return string.Join(Environment.NewLine, lines) + Environment.NewLine;
+    }
+
+    private ConfigFile BindFile(string existingFileText = null, string path = null)
     {
         path = path ?? _path;
-        if (existingFileText != null) File.WriteAllText(path, existingFileText);
+        if (existingFileText != null)
+        {
+            File.WriteAllText(path, existingFileText);
+        }
+
         var cfg = new ConfigFile(path, true);
         ModAssembly.Call(Settings, "Bind", cfg);
         return cfg;
     }
 
-    static ConfigEntryBase Entry(string field) { return (ConfigEntryBase)ModAssembly.GetStatic(Settings, field); }
-    static object Value(string field) { return Entry(field).BoxedValue; }
+    private static ConfigEntryBase Entry(string field)
+    {
+        return (ConfigEntryBase)ModAssembly.GetStatic(Settings, field);
+    }
+
+    private static object Value(string field)
+    {
+        return Entry(field).BoxedValue;
+    }
 
     // ---------------------------------------------------------------- fresh file / defaults
 
     [Test]
     public void Bind_NoFileYet_WritesTheFileWithEverySection()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
         cfg.Save();
 
-        var text = File.ReadAllText(_path);
+        string text = File.ReadAllText(_path);
         Assert.That(File.Exists(_path), Is.True);
-        foreach (var section in new[] { "[General]", "[DebugLog]", "[Effects]", "[Building]", "[Drain]", "[World Hose Visuals]", "[Build Time Hose Visuals]" })
+        foreach (string section in new[]
+                 {
+                     "[General]", "[DebugLog]", "[Effects]", "[Building]", "[Drain]", "[World Hose Visuals]",
+                     "[Build Time Hose Visuals]"
+                 })
+        {
             Assert.That(text, Does.Contain(section));
+        }
     }
 
     [Test]
@@ -87,14 +115,19 @@ public class ConfigTests
     [Test]
     public void Bind_NoFileYet_EveryDefaultIsInsideItsAcceptableRange()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
 
-        foreach (var def in cfg.Keys)
+        foreach (ConfigDefinition def in cfg.Keys)
         {
-            var entry = cfg[def];
-            var accepted = entry.Description.AcceptableValues;
-            if (accepted == null) continue;
-            Assert.That(accepted.IsValid(entry.DefaultValue), Is.True, def.Section + "/" + def.Key + " default " + entry.DefaultValue);
+            ConfigEntryBase entry = cfg[def];
+            AcceptableValueBase accepted = entry.Description.AcceptableValues;
+            if (accepted == null)
+            {
+                continue;
+            }
+
+            Assert.That(accepted.IsValid(entry.DefaultValue), Is.True,
+                def.Section + "/" + def.Key + " default " + entry.DefaultValue);
         }
     }
 
@@ -109,7 +142,7 @@ public class ConfigTests
     [Test]
     public void Bind_CalledTwiceOnTheSameFile_DoesNotThrowAndKeepsValues()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
 
         Assert.DoesNotThrow(() => ModAssembly.Call(Settings, "Bind", cfg));
         Assert.That(Value("VolumePerStroke"), Is.EqualTo(6f));
@@ -133,16 +166,25 @@ public class ConfigTests
     [Test]
     public void Bind_NoFileYet_FixedValuesAreNotInTheFile()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
         cfg.Save();
-        var text = File.ReadAllText(_path);
+        string text = File.ReadAllText(_path);
 
-        foreach (var key in new[] { "AlbedoBrightness", "ShaderName", "UseMaskMap", "PoolMeshFix", "PoolMeshReach", "SignBoardBrightness", "SignTextBrightness",
-                                    "WaterStyle", "EditorKey", "PieceHealth", "DrySound", "PumpDroplets", "SoundTailSeconds", "SyncPour", "TarSlugLength",
-                                    "WaterSplashOffset", "AllowWater", "PitFlowBoost", "PoolFilmDepth", "AttachBool", "AttachClipOverride", "StaminaPerStroke",
-                                    "HandIK", "MaxAutoStep", "TestOutDir", "ConfigVersion", "TarFlowSpeed", "WaterCellSize",
-                                    "DepositTar", "DepositWater", "PoolWalls", "PoolMenuKey", "WaterDepthLook", "LiquidCellSize", "WaterSplashSound" })
+        foreach (string key in new[]
+                 {
+                     "AlbedoBrightness", "ShaderName", "UseMaskMap", "PoolMeshFix", "PoolMeshReach",
+                     "SignBoardBrightness", "SignTextBrightness",
+                     "WaterStyle", "EditorKey", "PieceHealth", "DrySound", "PumpDroplets", "SoundTailSeconds",
+                     "SyncPour", "TarSlugLength",
+                     "WaterSplashOffset", "AllowWater", "PitFlowBoost", "PoolFilmDepth", "AttachBool",
+                     "AttachClipOverride", "StaminaPerStroke",
+                     "HandIK", "MaxAutoStep", "TestOutDir", "ConfigVersion", "TarFlowSpeed", "WaterCellSize",
+                     "DepositTar", "DepositWater", "PoolWalls", "PoolMenuKey", "WaterDepthLook", "LiquidCellSize",
+                     "WaterSplashSound"
+                 })
+        {
             Assert.That(text, Does.Not.Match(@"(?m)^" + key + @"\s*="), key + " must not be in the player's config");
+        }
     }
 
     [Test]
@@ -164,16 +206,24 @@ public class ConfigTests
         }
     }
 
-    static object Fixed(string field) { var t = ModAssembly.GetStatic(Settings, field); return t.GetType().GetProperty("Value").GetValue(t, null); }
+    private static object Fixed(string field)
+    {
+        object t = ModAssembly.GetStatic(Settings, field);
+        return t.GetType().GetProperty("Value").GetValue(t, null);
+    }
 
     [Test]
     public void Bind_OldEntriesInTheFile_AreDroppedFromTheSavedFile()
     {
-        BindFile(Cfg("[General]", "ConfigVersion = 5", "DebugLog = true", "[Visuals]", "AlbedoBrightness = 2", "ClearHoses = false", "[Effects]", "Effects = true", "TarFlow = true"));
+        BindFile(Cfg("[General]", "ConfigVersion = 5", "DebugLog = true", "[Visuals]", "AlbedoBrightness = 2",
+            "ClearHoses = false", "[Effects]", "Effects = true", "TarFlow = true"));
 
-        var text = File.ReadAllText(_path);
-        foreach (var key in new[] { "ConfigVersion", "AlbedoBrightness", "ClearHoses", "TarFlow", "Effects", "DebugLog" })
+        string text = File.ReadAllText(_path);
+        foreach (string key in new[]
+                     { "ConfigVersion", "AlbedoBrightness", "ClearHoses", "TarFlow", "Effects", "DebugLog" })
+        {
             Assert.That(text, Does.Not.Match(@"(?m)^" + key + @"\s*="), key);
+        }
     }
 
     [Test]
@@ -195,13 +245,18 @@ public class ConfigTests
     [Test]
     public void Bind_Descriptions_DoNotTalkAboutOlderVersions()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
 
-        foreach (var def in cfg.Keys)
+        foreach (ConfigDefinition def in cfg.Keys)
         {
             string d = cfg[def].Description.Description;
-            foreach (var word in new[] { "old behaviour", "previous", "replaces the old", "before 20", "was the 0.", "(user", "2026" })
+            foreach (string word in new[]
+                     {
+                         "old behaviour", "previous", "replaces the old", "before 20", "was the 0.", "(user", "2026"
+                     })
+            {
                 Assert.That(d, Does.Not.Contain(word), def.Section + "/" + def.Key);
+            }
         }
     }
 
@@ -230,7 +285,8 @@ public class ConfigTests
     [Test]
     public void Bind_FileWithGarbageLines_DoesNotThrowAndKeepsGoodValues()
     {
-        Assert.DoesNotThrow(() => BindFile(Cfg("this is not a config line", "[Drain]", "= = =", "DrainRadius = 3", "[", "]")));
+        Assert.DoesNotThrow(() =>
+            BindFile(Cfg("this is not a config line", "[Drain]", "= = =", "DrainRadius = 3", "[", "]")));
 
         Assert.That(Value("DrainRadius"), Is.EqualTo(3f));
     }
@@ -240,37 +296,59 @@ public class ConfigTests
     {
         BindFile(Cfg("[Drain]", "DrainRadius = 3,5"));
 
-        Assert.That((float)Value("DrainRadius"), Is.EqualTo(4f).Or.EqualTo(3.5f), "either the default or 3.5, never 35 (a locale bug would multiply the value)");
+        Assert.That((float)Value("DrainRadius"), Is.EqualTo(4f).Or.EqualTo(3.5f),
+            "either the default or 3.5, never 35 (a locale bug would multiply the value)");
     }
 
     [Test]
     public void Bind_ValuesBeyondTheAcceptableRange_AreClampedIntoTheRange()
     {
-        var probe = BindFile();
+        ConfigFile probe = BindFile();
         var text = new StringBuilder();
         var expectedKeys = new List<ConfigDefinition>();
-        foreach (var def in probe.Keys.OrderBy(d => d.Section))
+        foreach (ConfigDefinition def in probe.Keys.OrderBy(d => d.Section))
         {
-            var accepted = probe[def].Description.AcceptableValues;
-            if (accepted == null) continue;
-            var maxProp = accepted.GetType().GetProperty("MaxValue");
-            if (maxProp == null) continue;
-            var max = maxProp.GetValue(accepted, null);
+            AcceptableValueBase accepted = probe[def].Description.AcceptableValues;
+            if (accepted == null)
+            {
+                continue;
+            }
+
+            PropertyInfo maxProp = accepted.GetType().GetProperty("MaxValue");
+            if (maxProp == null)
+            {
+                continue;
+            }
+
+            object max = maxProp.GetValue(accepted, null);
             string beyond = null;
-            if (max is float && (float)max < 1e8f) beyond = ((float)max + 1000f).ToString(CultureInfo.InvariantCulture);
-            else if (max is int && (int)max < int.MaxValue - 2000) beyond = ((int)max + 1000).ToString(CultureInfo.InvariantCulture);
-            if (beyond == null) continue;
+            if (max is float && (float)max < 1e8f)
+            {
+                beyond = ((float)max + 1000f).ToString(CultureInfo.InvariantCulture);
+            }
+            else if (max is int && (int)max < int.MaxValue - 2000)
+            {
+                beyond = ((int)max + 1000).ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (beyond == null)
+            {
+                continue;
+            }
+
             text.AppendLine("[" + def.Section + "]").AppendLine(def.Key + " = " + beyond);
             expectedKeys.Add(def);
         }
+
         Assume.That(expectedKeys, Is.Not.Empty, "no ranged numeric entries found");
 
-        var second = BindFile(text.ToString(), Path.Combine(_dir, "range.cfg"));
+        ConfigFile second = BindFile(text.ToString(), Path.Combine(_dir, "range.cfg"));
 
-        foreach (var def in expectedKeys)
+        foreach (ConfigDefinition def in expectedKeys)
         {
-            var entry = second[def];
-            Assert.That(entry.Description.AcceptableValues.IsValid(entry.BoxedValue), Is.True, def.Section + "/" + def.Key + " = " + entry.BoxedValue);
+            ConfigEntryBase entry = second[def];
+            Assert.That(entry.Description.AcceptableValues.IsValid(entry.BoxedValue), Is.True,
+                def.Section + "/" + def.Key + " = " + entry.BoxedValue);
         }
     }
 
@@ -279,7 +357,7 @@ public class ConfigTests
     [Test]
     public void SaveAndReload_ChangedValue_SurvivesTheRoundTrip()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
         ((ConfigEntry<float>)Entry("VolumePerStroke")).Value = 7f;
         cfg.Save();
 
@@ -291,13 +369,14 @@ public class ConfigTests
     [Test]
     public void SaveAndReload_NothingChanged_KeepsTheFileStable()
     {
-        var cfg = BindFile();
+        ConfigFile cfg = BindFile();
         cfg.Save();
-        var first = File.ReadAllText(_path);
+        string first = File.ReadAllText(_path);
 
-        var again = BindFile();
+        ConfigFile again = BindFile();
         again.Save();
 
-        Assert.That(File.ReadAllText(_path), Is.EqualTo(first), "binding an already-current file must not rewrite it differently");
+        Assert.That(File.ReadAllText(_path), Is.EqualTo(first),
+            "binding an already-current file must not rewrite it differently");
     }
 }

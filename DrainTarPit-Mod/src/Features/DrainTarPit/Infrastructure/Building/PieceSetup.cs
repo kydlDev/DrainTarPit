@@ -1,127 +1,222 @@
+using System;
+using System.Collections.Generic;
+using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
-using DrainTarPit.Core;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace DrainTarPit.Building;
 
 /// Turns raw bundle prefabs into something Valheim accepts as a buildable piece.
 internal static class PieceSetup
 {
+    /// No renderer / audio on a dedicated server or with -nographics.
+    public static bool Headless => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
+
     public static void Prepare(GameObject prefab)
     {
         // ZNetView so it persists and can be placed/removed in multiplayer
-        var nv = prefab.GetComponent<ZNetView>();
-        if (nv == null) nv = prefab.AddComponent<ZNetView>();
+        ZNetView nv = prefab.GetComponent<ZNetView>();
+        if (nv == null)
+        {
+            nv = prefab.AddComponent<ZNetView>();
+        }
+
         nv.m_persistent = true;
 
-        // Piece component (the name, description and requirements are filled in by PieceRegistrar / KydlCore's KyItems.Contribute)
-        if (prefab.GetComponent<Piece>() == null) prefab.AddComponent<Piece>();
-        prefab.GetComponent<Piece>().m_canRotate = true;   // scroll yaw + tilt (PieceTilt) need this
-        if (prefab.GetComponent<DtpPiece>() == null) prefab.AddComponent<DtpPiece>();   // kind + snap registry
+        // Piece component (the name, description and requirements are filled in by PieceRegistrar / KydlCore's
+        // KyItems.Contribute)
+        if (prefab.GetComponent<Piece>() == null)
+        {
+            prefab.AddComponent<Piece>();
+        }
+
+        prefab.GetComponent<Piece>().m_canRotate = true; // scroll yaw + tilt (PieceTilt) need this
+        if (prefab.GetComponent<DtpPiece>() == null)
+        {
+            prefab.AddComponent<DtpPiece>(); // kind + snap registry
+        }
+
         ReplaceMeshColliders(prefab);
         AddWear(prefab);
 
-        // Valheim only looks at DIRECT children of the piece root for snap points (Piece.GetSnapPoints),
-        // but the bundle keeps them under "model". Move them to the root, keeping world positions.
-        var snaps = new System.Collections.Generic.List<Transform>();
-        foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
-            if (t != prefab.transform && t.name.StartsWith("snappoint")) snaps.Add(t);
-        foreach (var t in snaps) t.SetParent(prefab.transform, true);
+        // Valheim only looks at DIRECT children of the piece root for snap points (Piece.GetSnapPoints), but the bundle
+        // keeps them under "model". Move them to the root, keeping world positions.
+        var snaps = new List<Transform>();
+        foreach (Transform t in prefab.GetComponentsInChildren<Transform>(true))
+        {
+            if (t != prefab.transform && t.name.StartsWith("snappoint"))
+            {
+                snaps.Add(t);
+            }
+        }
+
+        foreach (Transform t in snaps)
+        {
+            t.SetParent(prefab.transform, true);
+        }
 
         int pieceLayer = LayerMask.NameToLayer("piece");
-        foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+        foreach (Transform t in prefab.GetComponentsInChildren<Transform>(true))
         {
-            t.gameObject.layer = pieceLayer;                      // needed for placement raycasts / hover
-            if (t.name.StartsWith("snappoint")) t.tag = "snappoint"; // Valheim snap system looks for this tag
+            t.gameObject.layer = pieceLayer; // needed for placement raycasts / hover
+            if (t.name.StartsWith("snappoint"))
+            {
+                t.tag = "snappoint"; // Valheim snap system looks for this tag
+            }
         }
+
         if (ModSettings.DebugLog.Value)
+        {
             ModLog.Info("Prepared " + prefab.name + ": " + snaps.Count + " snappoints, " +
-                prefab.GetComponentsInChildren<Renderer>(true).Length + " renderers, " +
-                prefab.GetComponentsInChildren<Collider>(true).Length + " colliders");
+                        prefab.GetComponentsInChildren<Renderer>(true).Length + " renderers, " +
+                        prefab.GetComponentsInChildren<Collider>(true).Length + " colliders");
+        }
     }
 
     /// Health + destruction: pieces can be hit and broken, drop their building materials when destroyed (WearNTear),
-    /// and are refunded when removed with the hammer (the requirements are registered with Recover = true).
-    /// They never collapse from missing support, rain or fire.
-    /// m_supports MUST stay true: Player.UpdatePlacementGhost marks a placement Invalid (red ghost) when the cursor is over a
-    /// WearNTear that has m_supports == false, which made hoses unplaceable while aiming at the pump / other hoses.
-    /// m_noSupportWear / m_noRoofWear are the "WEAR WHEN ..." switches (true = the piece takes damage without support /
-    /// without a roof; WearNTear.UpdateWear deals 100 damage per tick when m_noSupportWear is set and support is short).
-    /// They must be FALSE here: with true, a hose hanging off the pump's top outlet (no ground / no neighbour support)
-    /// broke the moment it was placed.
-    static void AddWear(GameObject prefab)
+    /// and are refunded when removed with the hammer (the requirements are registered with Recover = true). They never
+    /// collapse from missing support, rain or fire. m_supports MUST stay true: Player.UpdatePlacementGhost marks a
+    /// placement Invalid (red ghost) when the cursor is over a WearNTear that has m_supports == false, which made hoses
+    /// unplaceable while aiming at the pump / other hoses. m_noSupportWear / m_noRoofWear are the "WEAR WHEN ..."
+    /// switches (true = the piece takes damage without support / without a roof; WearNTear.UpdateWear deals 100 damage
+    /// per tick when m_noSupportWear is set and support is short). They must be FALSE here: with true, a hose hanging
+    /// off the pump's top outlet (no ground / no neighbour support) broke the moment it was placed.
+    private static void AddWear(GameObject prefab)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.AddWear(prefab={prefab})");
-        if (prefab.GetComponent<WearNTear>() != null) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.AddWear: returns (line 55) - inputs (prefab={prefab})"); return; }
-        var w = prefab.AddComponent<WearNTear>();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PieceSetup.AddWear(prefab={prefab})");
+        }
+
+        if (prefab.GetComponent<WearNTear>() != null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"PieceSetup.AddWear: returns (line 55) - inputs (prefab={prefab})");
+            }
+
+            return;
+        }
+
+        WearNTear w = prefab.AddComponent<WearNTear>();
         w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? 2f : 1f);
         w.m_materialType = WearNTear.MaterialType.Wood;
-        w.m_supports = true; w.m_noSupportWear = false; w.m_noRoofWear = false; w.m_burnable = false;
+        w.m_supports = true;
+        w.m_noSupportWear = false;
+        w.m_noRoofWear = false;
+        w.m_burnable = false;
         w.m_autoCreateFragments = false;
         w.m_hitEffect = Fx("vfx_SawDust", "sfx_wood_hit");
         w.m_destroyedEffect = Fx("vfx_SawDust", "sfx_wood_break");
-        var piece = prefab.GetComponent<Piece>();
-        if (piece != null) piece.m_placeEffect = Fx("sfx_build_hammer_wood");
+        Piece piece = prefab.GetComponent<Piece>();
+        if (piece != null)
+        {
+            piece.m_placeEffect = Fx("sfx_build_hammer_wood");
+        }
     }
 
     /// Effect list from the vanilla prefabs that exist (unknown names are skipped, nothing breaks).
-    static EffectList Fx(params string[] names)
+    private static EffectList Fx(params string[] names)
     {
-        var list = new System.Collections.Generic.List<EffectList.EffectData>();
-        foreach (var n in names)
+        var list = new List<EffectList.EffectData>();
+        foreach (string n in names)
         {
-            var p = KyPrefabs.Get(n);
-            if (p != null) list.Add(new EffectList.EffectData { m_prefab = p });
-            else ModLog.Verbose("Vanilla effect prefab '" + n + "' not found - skipped.");
-        }
-        { var fxResult = new EffectList { m_effectPrefabs = list.ToArray() }; if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Fx: returns {fxResult} (line 77)"); return fxResult; }
-    }
-
-    /// No renderer / audio on a dedicated server or with -nographics.
-    public static bool Headless { get { return SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null; } }
-
-    /// The bundle's MeshColliders use non-readable, un-baked meshes, which do not work at runtime (no collision,
-    /// and the piece could not be placed/hovered). Swap them for primitives sized from the mesh bounds.
-    static void ReplaceMeshColliders(GameObject prefab)
-    {
-        foreach (var mc in prefab.GetComponentsInChildren<MeshCollider>(true))
-        {
-            var go = mc.gameObject;
-            var mesh = mc.sharedMesh;
-            if (mesh == null) { mc.enabled = false; continue; }
-            var b = mesh.bounds;
-            if (prefab.name.Contains("Elbow"))
+            GameObject p = KyPrefabs.Get(n);
+            if (p != null)
             {
-                var box = go.AddComponent<BoxCollider>();
-                box.center = b.center; box.size = b.size;
+                list.Add(new EffectList.EffectData { m_prefab = p });
             }
             else
             {
-                var cap = go.AddComponent<CapsuleCollider>();
-                cap.direction = 2;                                  // Z axis: hoses run along Z
+                ModLog.Verbose("Vanilla effect prefab '" + n + "' not found - skipped.");
+            }
+        }
+
+        {
+            var fxResult = new EffectList { m_effectPrefabs = list.ToArray() };
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"PieceSetup.Fx: returns {fxResult} (line 77)");
+            }
+
+            return fxResult;
+        }
+    }
+
+    /// The bundle's MeshColliders use non-readable, un-baked meshes, which do not work at runtime (no collision, and
+    /// the piece could not be placed/hovered). Swap them for primitives sized from the mesh bounds.
+    private static void ReplaceMeshColliders(GameObject prefab)
+    {
+        foreach (MeshCollider mc in prefab.GetComponentsInChildren<MeshCollider>(true))
+        {
+            GameObject go = mc.gameObject;
+            Mesh mesh = mc.sharedMesh;
+            if (mesh == null)
+            {
+                mc.enabled = false;
+                continue;
+            }
+
+            Bounds b = mesh.bounds;
+            if (prefab.name.Contains("Elbow"))
+            {
+                BoxCollider box = go.AddComponent<BoxCollider>();
+                box.center = b.center;
+                box.size = b.size;
+            }
+            else
+            {
+                CapsuleCollider cap = go.AddComponent<CapsuleCollider>();
+                cap.direction = 2; // Z axis: hoses run along Z
                 cap.center = b.center;
                 cap.radius = Mathf.Max(b.extents.x, b.extents.y);
                 cap.height = b.size.z;
             }
-            try { Object.DestroyImmediate(mc, true); } catch (System.Exception ex) { mc.enabled = false; ModLog.Verbose($"PieceSetup: {ex.GetType().FullName}: {ex.Message} while destroying a MeshCollider on {prefab.name} - disabled it instead"); }
+
+            try
+            {
+                Object.DestroyImmediate(mc, true);
+            }
+            catch (Exception ex)
+            {
+                mc.enabled = false;
+                ModLog.Verbose(
+                    $"PieceSetup: {ex.GetType().FullName}: {ex.Message} while destroying a MeshCollider " +
+                    $"on {prefab.name} - disabled it instead");
+            }
+
             ModLog.Verbose("Replaced MeshCollider on " + prefab.name + " with a " +
-                "primitive collider.");
+                           "primitive collider.");
         }
     }
 
-    // --- icon view -------------------------------------------------------------------------------------------------------
-    // The renderer looks along the piece's Z axis, and every hose / strainer / nozzle runs along Z, so the icons were all the end of a pipe (a ring) and
-    // looked alike. The pipe pieces are turned to be seen from the SIDE, tilted a little so the pipe runs diagonally through the square icon and the
-    // shape of each piece shows: straight pipe, strainer, nozzle, elbow. The pump keeps the default view.
-    // T-200 (user, 2026-11-03): the icons are NOT drawn to scale against each other. Every piece fills its own icon box (the renderer frames the
-    // piece by its own size, DistanceMultiplier stays 1), so a short nozzle is as clearly visible as the 2 m hose.
-    // Rotation angles: edit the two Quaternion.Euler lines below (pitch, yaw, roll in degrees).
-    static void ApplyIconView(GameObject prefab, KyIconRequest req)
+    // --- icon view
+    // ------------------------------------------------------------------------------------------------------- The
+    // renderer looks along the piece's Z axis, and every hose / strainer / nozzle runs along Z, so the icons were all
+    // the end of a pipe (a ring) and looked alike. The pipe pieces are turned to be seen from the SIDE, tilted a little
+    // so the pipe runs diagonally through the square icon and the shape of each piece shows: straight pipe, strainer,
+    // nozzle, elbow. The pump keeps the default view. T-200 (user, 2026-11-03): the icons are NOT drawn to scale
+    // against each other. Every piece fills its own icon box (the renderer frames the piece by its own size,
+    // DistanceMultiplier stays 1), so a short nozzle is as clearly visible as the 2 m hose. Rotation angles: edit the
+    // two Quaternion.Euler lines below (pitch, yaw, roll in degrees).
+    private static void ApplyIconView(GameObject prefab, KyIconRequest req)
     {
-        var kind = DtpPiece.KindOf(prefab.name);
-        if (kind == DtpKind.Pump || kind == DtpKind.Other) { if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.ApplyIconView: returns (line 122) - inputs (prefab={prefab}, req={req})"); return; }
-        req.Rotation = kind == DtpKind.Elbow ? Quaternion.Euler(45f, 0f, 0f)      // both legs of the bend visible
-                                             : Quaternion.Euler(20f, 90f, 0f);     // straight pieces side-on
+        DtpKind kind = DtpPiece.KindOf(prefab.name);
+        if (kind == DtpKind.Pump || kind == DtpKind.Other)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"PieceSetup.ApplyIconView: returns (line 122) - inputs (prefab={prefab}, req={req})");
+            }
+
+            return;
+        }
+
+        req.Rotation = kind == DtpKind.Elbow
+            ? Quaternion.Euler(45f, 0f, 0f) // both legs of the bend visible
+            : Quaternion.Euler(20f, 90f, 0f); // straight pieces side-on
         req.DistanceMultiplier = 1f;
         ModLog.Verbose("Icon view " + prefab.name + ": fills its own icon box");
     }
@@ -129,13 +224,29 @@ internal static class PieceSetup
     /// A piece shows a placeholder icon until the real one is rendered (the build menu needs an m_icon from the start).
     public static Sprite Placeholder()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: creating the 64x64 placeholder icon (headless={Headless})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PieceSetup.Placeholder: creating the 64x64 placeholder icon (headless={Headless})");
+        }
+
         var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
         var px = new Color32[64 * 64];
-        for (int i = 0; i < px.Length; i++) px[i] = new Color32(70, 55, 40, 255);
+        for (int i = 0; i < px.Length; i++)
+        {
+            px[i] = new Color32(70, 55, 40, 255);
+        }
+
         tex.SetPixels32(px);
         tex.Apply();
-        { var create = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f)); if (RuleLog.IsOn()) ModLog.Verbose($"PieceSetup.Placeholder: returns {create} (line 138)"); return create; }
+        {
+            var create = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"PieceSetup.Placeholder: returns {create} (line 138)");
+            }
+
+            return create;
+        }
     }
 
     /// Renders the real icon. Called a few seconds after a world is entered (textures resident, lighting ready);
@@ -146,10 +257,18 @@ internal static class PieceSetup
         {
             var req = new KyIconRequest(prefab) { Width = 128, Height = 128 };
             ApplyIconView(prefab, req);
-            var sprite = KyIcons.Render(req);
-            if (sprite == null) ModLog.Warn("Icon render returned null for " + prefab.name);
+            Sprite sprite = KyIcons.Render(req);
+            if (sprite == null)
+            {
+                ModLog.Warn("Icon render returned null for " + prefab.name);
+            }
+
             return sprite;
         }
-        catch (System.Exception e) { ModLog.Warn("Icon render failed for " + prefab.name + ": " + e.Message); return null; }
+        catch (Exception e)
+        {
+            ModLog.Warn("Icon render failed for " + prefab.name + ": " + e.Message);
+            return null;
+        }
     }
 }

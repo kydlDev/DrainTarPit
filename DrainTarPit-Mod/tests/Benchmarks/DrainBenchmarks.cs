@@ -4,16 +4,18 @@ using DrainTarPit.Drain;
 
 namespace DrainTarPit.Benchmarks;
 
-/// <summary>Pump request throttle (server side, one call per pump stroke) and the piece unlock rules (asked by the build menu for every piece).</summary>
+/// <summary>
+///     Pump request throttle (server side, one call per pump stroke) and the piece unlock rules (asked by the build
+///     menu for every piece).
+/// </summary>
 [MemoryDiagnoser]
 public class DrainBenchmarks
 {
-    SenderThrottle _throttle;
-    string[] _registered;
-    float _now;
+    private float _now;
+    private string[] _registered;
+    private SenderThrottle _throttle;
 
-    [Params(4, 40)]
-    public int Senders { get; set; }
+    [Params(4, 40)] public int Senders { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -29,24 +31,41 @@ public class DrainBenchmarks
     }
 
     [GlobalCleanup]
-    public void Cleanup() { _throttle = null; }
+    public void Cleanup()
+    {
+        _throttle = null;
+    }
 
     [Benchmark]
     public bool AllowAfterGap()
     {
-        _now += 1f;   // every call is a full gap later than the last: the allowed path (stores the time, builds the reason text)
+        // every call is a full gap later than the last: the allowed path (stores the time, builds the reason text)
+        _now += 1f;
         return _throttle.Allow(Senders / 2, _now);
     }
 
     [Benchmark]
-    public int PruneNothingIdle() => _throttle.Prune(1f);   // the common case: scan every entry, none is idle yet
+    public int PruneNothingIdle()
+    {
+        return _throttle.Prune(1f);
+        // the common case: scan every entry, none is idle yet
+    }
 
     [Benchmark]
-    public bool IsOursHit() => PieceUnlockRules.IsOurs(_registered, "DTP_valve(Clone)");
+    public bool IsOursHit()
+    {
+        return PieceUnlockRules.IsOurs(_registered, "DTP_valve(Clone)");
+    }
 
     [Benchmark]
-    public bool IsOursMiss() => PieceUnlockRules.IsOurs(_registered, "wood_wall(Clone)");
+    public bool IsOursMiss()
+    {
+        return PieceUnlockRules.IsOurs(_registered, "wood_wall(Clone)");
+    }
 
     [Benchmark]
-    public string Needs() => PieceUnlockRules.Needs("DTP_pump");
+    public string Needs()
+    {
+        return PieceUnlockRules.Needs("DTP_pump");
+    }
 }

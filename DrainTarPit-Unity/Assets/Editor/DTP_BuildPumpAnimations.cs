@@ -3,8 +3,8 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-/// Rebuilds pump clips + controller from DTP_PumpCurves.json and re-applies player FBX clip settings.
-/// Menu: DTP / Rebuild Pump Animations. Idempotent (assets updated in place).
+/// Rebuilds pump clips + controller from DTP_PumpCurves.json and re-applies player FBX clip settings. Menu: DTP /
+/// Rebuild Pump Animations. Idempotent (assets updated in place).
 public static class DTP_BuildPumpAnimations
 {
     const string JsonPath = "Assets/Animation/DTP_PumpCurves.json";
@@ -84,7 +84,8 @@ public static class DTP_BuildPumpAnimations
         AnimatorState St(string n, string clip, Vector3 pos)
         {
             var st = sm.AddState(n, pos);
-            if (clip != null) st.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimDir + "DTP_Pump_" + clip + ".anim");
+            if (clip != null) st.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimDir + "DTP_Pump" +
+                "_" + clip + ".anim");
             return st;
         }
         var rest = St("Rest", null, new Vector3(250, 0, 0));

@@ -17,7 +17,8 @@ public static string Diag()
         var go = UnityEngine.Object.Instantiate(fbx); go.hideFlags = HideFlags.HideAndDontSave;
         var animator = go.GetComponentInChildren<Animator>();
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("animator on " + animator.gameObject.name + " enabled=" + animator.enabled + " isHuman=" + animator.isHuman + " init=" + animator.isInitialized);
+        sb.AppendLine("animator on " + animator.gameObject.name + " enabled=" + animator.enabled + " isHuman" +
+            "=" + animator.isHuman + " init=" + animator.isInitialized);
         var b = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         sb.AppendLine("before: " + b.localRotation.eulerAngles);
         var graph = PlayableGraph.Create("t"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
@@ -31,7 +32,8 @@ public static string Diag()
         return sb.ToString();
     }
 
-    static AnimationClip Load(string n) { return AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Animation/Player/DTP_Player_Pump" + n + ".anim"); }
+    static AnimationClip Load(string n) { return AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Animation/Playe" +
+        "r/DTP_Player_Pump" + n + ".anim"); }
 
     static AnimationClip Negated(AnimationClip src, string prop)
     {
@@ -42,7 +44,14 @@ public static string Diag()
             var cv = AnimationUtility.GetEditorCurve(c, b);
             if (cv == null) continue;
             var nk = new AnimationCurve();
-            for (int i = 0; i < cv.length; i++) { var k = cv[i]; k.value = -k.value; k.inTangent = -k.inTangent; k.outTangent = -k.outTangent; nk.AddKey(k); }
+            for (int i = 0; i < cv.length; i++)
+            {
+                var k = cv[i];
+                k.value = -k.value;
+                k.inTangent = -k.inTangent;
+                k.outTangent = -k.outTangent;
+                nk.AddKey(k);
+            }
             AnimationUtility.SetEditorCurve(c, b, nk);
         }
         return c;
@@ -54,16 +63,28 @@ public static string Diag()
         var go = UnityEngine.Object.Instantiate(fbx); go.hideFlags = HideFlags.HideAndDontSave;
         var animator = go.GetComponentInChildren<Animator>(); animator.enabled = true;
         var bones = new List<HumanBodyBones>(); var tr = new List<Transform>();
-        for (int i = 0; i < (int)HumanBodyBones.LastBone; i++) { var t = animator.GetBoneTransform((HumanBodyBones)i); if (t != null) { bones.Add((HumanBodyBones)i); tr.Add(t); } }
+        for (int i = 0; i < (int)HumanBodyBones.LastBone; i++)
+        {
+            var t = animator.GetBoneTransform((HumanBodyBones)i);
+            if (t != null)
+            {
+                bones.Add((HumanBodyBones)i);
+                tr.Add(t);
+            }
+        }
 
         var graph = PlayableGraph.Create("sim"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
         var outp = AnimationPlayableOutput.Create(graph, "o", animator);
-        var idle = AnimationClipPlayable.Create(graph, Load("Idle")); idle.SetApplyFootIK(footIk); idle.SetTime(0.1); idle.SetSpeed(0);
-        var push = AnimationClipPlayable.Create(graph, fixPush ? Negated(Load("Push"), "LeftFootQ") : Load("Push")); push.SetApplyFootIK(footIk); push.SetSpeed(0);
+        var idle = AnimationClipPlayable.Create(graph, Load("Idl" +
+            "e")); idle.SetApplyFootIK(footIk); idle.SetTime(0.1); idle.SetSpeed(0);
+        var push = AnimationClipPlayable.Create(graph, fixPush ? Negated(Load("Push"), "LeftFootQ") : Load("Pus" +
+            "h")); push.SetApplyFootIK(footIk); push.SetSpeed(0);
         var pull = AnimationClipPlayable.Create(graph, Load("Pull")); pull.SetApplyFootIK(footIk); pull.SetSpeed(0);
-        var idle2 = AnimationClipPlayable.Create(graph, Load("Idle")); idle2.SetApplyFootIK(footIk); idle2.SetTime(0.1); idle2.SetSpeed(0);
+        var idle2 = AnimationClipPlayable.Create(graph, Load("Idl" +
+            "e")); idle2.SetApplyFootIK(footIk); idle2.SetTime(0.1); idle2.SetSpeed(0);
         var mix = AnimationMixerPlayable.Create(graph, 4); outp.SetSourcePlayable(mix);
-        graph.Connect(idle, 0, mix, 0); graph.Connect(push, 0, mix, 1); graph.Connect(pull, 0, mix, 2); graph.Connect(idle2, 0, mix, 3);
+        graph.Connect(idle, 0, mix, 0); graph.Connect(push, 0, mix, 1); graph.Connect(pull, 0, mix,
+            2); graph.Connect(idle2, 0, mix, 3);
 
         animator.Rebind(); animator.Update(0f); graph.Play();
         float dt = 1f / 60f;
@@ -83,7 +104,8 @@ public static string Diag()
             for (int i = 0; i < tr.Count; i++)
             {
                 var q = tr[i].localRotation;
-                if (!first) { float a = Quaternion.Angle(prev[i], q); if (a > worst[i]) { worst[i] = a; worstT[i] = t; } }
+                if (!first) { float a = Quaternion.Angle(prev[i],
+                    q); if (a > worst[i]) { worst[i] = a; worstT[i] = t; } }
                 prev[i] = q;
             }
             first = false;
@@ -91,7 +113,8 @@ public static string Diag()
         graph.Destroy();
         UnityEngine.Object.DestroyImmediate(go);
         var rows = new List<Tuple<float, string>>();
-        for (int i = 0; i < tr.Count; i++) rows.Add(Tuple.Create(worst[i], bones[i] + " " + worst[i].ToString("F1") + " deg/frame @" + worstT[i].ToString("F2")));
+        for (int i = 0; i < tr.Count; i++) rows.Add(Tuple.Create(worst[i], bones[i] + " " + worst[i].ToString("F1")
+            + " deg/frame @" + worstT[i].ToString("F2")));
         rows.Sort((a, b) => b.Item1.CompareTo(a.Item1));
         return string.Join("\n", rows.Take(8).Select(r => r.Item2).ToArray());
     }

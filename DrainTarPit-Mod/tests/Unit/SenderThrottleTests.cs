@@ -3,7 +3,8 @@ using DrainTarPit.Drain;
 namespace DrainTarPit.Tests.Unit;
 
 /// <summary>
-/// The per-sender rate limit of the drain / deposit RPCs (SenderThrottle, bug #9: the old dictionaries were never pruned).
+///     The per-sender rate limit of the drain / deposit RPCs (SenderThrottle, bug #9: the old dictionaries were never
+///     pruned).
 /// </summary>
 [TestFixture]
 public class SenderThrottleTests
@@ -37,7 +38,7 @@ public class SenderThrottleTests
     {
         var t = new SenderThrottle(0.2f);
         t.Allow(1, 10f);
-        t.Allow(1, 10.15f);                                      // refused: must not count as the latest request
+        t.Allow(1, 10.15f); // refused: must not count as the latest request
         Assert.That(t.Allow(1, 10.21f), Is.True);
     }
 
@@ -57,9 +58,13 @@ public class SenderThrottleTests
     public void IdleSenders_ArePruned_WhenTheTableGrows()
     {
         var t = new SenderThrottle(0.2f);
-        for (int i = 0; i < SenderThrottle.PruneAbove; i++) t.Allow(i, 0f);
+        for (int i = 0; i < SenderThrottle.PruneAbove; i++)
+        {
+            t.Allow(i, 0f);
+        }
+
         Assert.That(t.Count, Is.EqualTo(SenderThrottle.PruneAbove));
-        t.Allow(999, SenderThrottle.PruneAfter + 1f);           // one more sender, long after the others: they are dropped
+        t.Allow(999, SenderThrottle.PruneAfter + 1f); // one more sender, long after the others: they are dropped
         Assert.That(t.Count, Is.EqualTo(1));
         Assert.That(t.LastReason, Does.Contain("idle senders dropped"));
     }
@@ -68,7 +73,11 @@ public class SenderThrottleTests
     public void ActiveSenders_AreKept_WhenTheTableGrows()
     {
         var t = new SenderThrottle(0.2f);
-        for (int i = 0; i <= SenderThrottle.PruneAbove; i++) t.Allow(i, 5f);
+        for (int i = 0; i <= SenderThrottle.PruneAbove; i++)
+        {
+            t.Allow(i, 5f);
+        }
+
         Assert.That(t.Count, Is.EqualTo(SenderThrottle.PruneAbove + 1));
     }
 
@@ -76,7 +85,9 @@ public class SenderThrottleTests
     public void Prune_ReturnsTheNumberDropped()
     {
         var t = new SenderThrottle(0.2f);
-        t.Allow(1, 0f); t.Allow(2, 0f); t.Allow(3, 100f);
+        t.Allow(1, 0f);
+        t.Allow(2, 0f);
+        t.Allow(3, 100f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(t.Prune(100f), Is.EqualTo(2));

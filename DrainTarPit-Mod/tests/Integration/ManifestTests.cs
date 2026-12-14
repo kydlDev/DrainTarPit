@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -10,33 +9,45 @@ using System.Web.Script.Serialization;
 namespace DrainTarPit.Tests.Integration;
 
 /// <summary>
-/// manifest.json, dependencies, version consistency and Hexium's package rules (https://hexium.gg/packaging, read 2026-10-20; the user publishes on Hexium only). The version had drifted between
-/// Plugin.cs / manifest.json / CHANGELOG before (bug #4), and a mismatch breaks version checks between players.
+///     manifest.json, dependencies, version consistency and Hexium's package rules (https://hexium.gg/packaging, read
+///     2026-10-20; the user publishes on Hexium only). The version had drifted between Plugin.cs / manifest.json /
+///     CHANGELOG before (bug #4), and a mismatch breaks version checks between players.
 /// </summary>
 [TestFixture]
 public class ManifestTests
 {
-    static readonly Regex DependencyFormat = new Regex(@"^[A-Za-z0-9_]+-[A-Za-z0-9_]+-\d+\.\d+\.\d+$");
-    static readonly Regex SemVer = new Regex(@"^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$");   // Hexium: Major.Minor.Patch, optional -alpha.X / -beta.X / -rc.X
+    private static readonly Regex DependencyFormat = new(@"^[A-Za-z0-9_]+-[A-Za-z0-9_]+-\d+\.\d+\.\d+$");
 
-    static string ModFile(string name) { return Path.Combine(TestPaths.ModDir, name); }
+    private static readonly Regex
+        SemVer = new(
+            // Hexium: Major.Minor.Patch, optional -alpha.X / -beta.X / -rc.X
+            @"^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$");
 
-    static Dictionary<string, object> Manifest()
+    private static string ModFile(string name)
     {
-        var json = File.ReadAllText(ModFile("manifest.json"));
+        return Path.Combine(TestPaths.ModDir, name);
+    }
+
+    private static Dictionary<string, object> Manifest()
+    {
+        string json = File.ReadAllText(ModFile("manifest.json"));
         return (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
     }
 
-    static string Str(string key) { return Manifest()[key] as string; }
-
-    static string PluginConst(string name)
+    private static string Str(string key)
     {
-        var m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.ModDir, "src", "Bootstrap", "Plugin.cs")), "const string " + name + @"\s*=\s*""([^""]*)""");
+        return Manifest()[key] as string;
+    }
+
+    private static string PluginConst(string name)
+    {
+        Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.ModDir, "src", "Bootstrap", "Plugin.cs")),
+            "const string " + name + @"\s*=\s*""([^""]*)""");
         Assert.That(m.Success, Is.True, "const " + name + " not found in src/Plugin.cs");
         return m.Groups[1].Value;
     }
 
-    static List<string> Dependencies()
+    private static List<string> Dependencies()
     {
         return ((IEnumerable)Manifest()["dependencies"]).Cast<object>().Select(o => (string)o).ToList();
     }
@@ -44,17 +55,20 @@ public class ManifestTests
     [Test]
     public void Manifest_File_IsValidJsonWithAllRequiredFields()
     {
-        var m = Manifest();
+        Dictionary<string, object> m = Manifest();
 
-        foreach (var key in new[] { "name", "version_number", "website_url", "description", "dependencies" })
+        foreach (string key in new[] { "name", "version_number", "website_url", "description", "dependencies" })
+        {
             Assert.That(m.ContainsKey(key), Is.True, "missing field " + key);
+        }
     }
 
     [Test]
     public void Manifest_Name_MatchesThePluginNameAndHexiumCharacterRules()
     {
         Assert.That(Str("name"), Is.EqualTo(PluginConst("ModName")));
-        Assert.That(Str("name"), Does.Match(@"^[A-Za-z0-9_]{1,128}$"), "Hexium: 1 - 128 letters, digits and underscores");
+        Assert.That(Str("name"), Does.Match(@"^[A-Za-z0-9_]{1,128}$"),
+            "Hexium: 1 - 128 letters, digits and underscores");
     }
 
     [Test]
@@ -66,13 +80,15 @@ public class ManifestTests
     [Test]
     public void Manifest_Version_EqualsPluginModVersion()
     {
-        Assert.That(Str("version_number"), Is.EqualTo(PluginConst("ModVersion")), "manifest.json and Plugin.ModVersion must agree");
+        Assert.That(Str("version_number"), Is.EqualTo(PluginConst("ModVersion")),
+            "manifest.json and Plugin.ModVersion must agree");
     }
 
     [Test]
     public void Manifest_Version_EqualsTheNewestChangelogHeading()
     {
-        var heading = File.ReadLines(ModFile("CHANGELOG.md")).FirstOrDefault(l => Regex.IsMatch(l, @"^## \d+\.\d+\.\d+"));
+        string heading = File.ReadLines(ModFile("CHANGELOG.md"))
+            .FirstOrDefault(l => Regex.IsMatch(l, @"^## \d+\.\d+\.\d+"));
 
         using (Assert.EnterMultipleScope())
         {
@@ -81,13 +97,14 @@ public class ManifestTests
         }
     }
 
-    // PROJECT_RULES.md rule 3: released (1.0.0 on 2026-10-21); the version only has to match Plugin.cs and the CHANGELOG and never go below 1.0.0.
+    // PROJECT_RULES.md rule 3: released (1.0.0 on 2026-10-21); the version only has to match Plugin.cs and the
+    // CHANGELOG and never go below 1.0.0.
     [Test]
     public void Manifest_Version_IsAtLeastTheFirstRelease()
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(new System.Version(Str("version_number")), Is.GreaterThanOrEqualTo(new System.Version(1, 0, 0)));
+            Assert.That(new Version(Str("version_number")), Is.GreaterThanOrEqualTo(new Version(1, 0, 0)));
             Assert.That(PluginConst("ModVersion"), Is.EqualTo(Str("version_number")));
         }
     }
@@ -95,42 +112,55 @@ public class ManifestTests
     [Test]
     public void Manifest_Dependencies_UseAuthorNameVersionFormat()
     {
-        foreach (var d in Dependencies()) Assert.That(DependencyFormat.IsMatch(d), Is.True, "bad dependency string: " + d);
+        foreach (string d in Dependencies())
+        {
+            Assert.That(DependencyFormat.IsMatch(d), Is.True, "bad dependency string: " + d);
+        }
     }
 
     [Test]
     public void Manifest_Dependencies_ContainBepInExPackAndKydlDevOnly()
     {
-        var deps = Dependencies();
+        List<string> deps = Dependencies();
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
-            Assert.That(deps.Where(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) < 0 && !d.StartsWith("KydlDev-", StringComparison.OrdinalIgnoreCase)), Is.Empty, "D-181: only BepInEx and KydlDev mods as dependencies");
+            Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0),
+                Is.True);
+            Assert.That(
+                deps.Where(d =>
+                    d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    !d.StartsWith("KydlDev-", StringComparison.OrdinalIgnoreCase)), Is.Empty,
+                "D-181: only BepInEx and KydlDev mods as dependencies");
         }
     }
+
     [Test]
     public void Package_RequiredFiles_Exist()
     {
-        foreach (var f in new[] { "manifest.json", "README.md", "icon.png", "CHANGELOG.md" })
+        foreach (string f in new[] { "manifest.json", "README.md", "icon.png", "CHANGELOG.md" })
+        {
             Assert.That(File.Exists(ModFile(f)), Is.True, f);
+        }
     }
 
-    // ---- Hexium package rules (https://hexium.gg/packaging, read 2026-10-20). Release gates, not day-to-day failures. ----
+    // ---- Hexium package rules (https://hexium.gg/packaging, read 2026-10-20). Release gates, not day-to-day failures.
+    // ----
 
     [Category("ReleaseGate")]
     [Test]
     public void Manifest_Description_IsAtMost256Characters()
     {
-        Assert.That(Str("description").Length, Is.LessThanOrEqualTo(256), "Hexium: the description is at most 256 characters");
+        Assert.That(Str("description").Length, Is.LessThanOrEqualTo(256),
+            "Hexium: the description is at most 256 characters");
     }
 
     [Category("ReleaseGate")]
     [Test]
     public void Icon_File_Is256By256Png()
     {
-        var b = File.ReadAllBytes(ModFile("icon.png"));
-        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        byte[] b = File.ReadAllBytes(ModFile("icon.png"));
+        byte[] png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 
         Assert.That(b.Take(8).ToArray(), Is.EqualTo(png), "not a PNG file");
         int width = (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19];

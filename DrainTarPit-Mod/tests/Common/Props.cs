@@ -4,10 +4,12 @@ using FsCheck;
 namespace DrainTarPit.Tests;
 
 /// <summary>
-/// Property-based tests (Claude\testing\TEST_QUALITY.md). A property is a rule that must hold for EVERY input; FsCheck tries `runs`
-/// generated inputs and, on a failure, shrinks it to the smallest input that still breaks the rule and prints it with the seed to replay.
-/// Use:  Props.Check(Prop.ForAll(MyGen.ToArbitrary(), x => rule(x)));
-/// Write the rule from the documented behaviour (a round trip, a limit that always holds, "never throws"), never by copying the code's formula.
+///     Property-based tests (Claude\testing\TEST_QUALITY.md). A property is a rule that must hold for EVERY input;
+///     FsCheck tries `runs` generated inputs and, on a failure, shrinks it to the smallest input that still breaks the
+///     rule and prints it with the seed to replay.
+///     Use: Props.Check(Prop.ForAll(MyGen.ToArbitrary(), x => rule(x)));
+///     Write the rule from the documented behaviour (a round trip, a limit that always holds, "never throws"), never by
+///     copying the code's formula.
 /// </summary>
 internal static class Props
 {
@@ -15,7 +17,9 @@ internal static class Props
 
     public static void Check(Property property, int runs = DefaultRuns)
     {
-        var config = FsCheck.Configuration.QuickThrowOnFailure;   // qualified: a mod namespace called Configuration would shadow it
+        Configuration
+            config = Configuration
+                .QuickThrowOnFailure; // qualified: a mod namespace called Configuration would shadow it
         config.MaxNbOfTest = runs;
         config.QuietOnSuccess = true;
         property.Check(config);
@@ -32,7 +36,7 @@ internal static class Props
     public static Gen<float> AnyFiniteFloat()
     {
         return Arb.Generate<int>().Select(bits => BitConverter.ToSingle(BitConverter.GetBytes(bits), 0))
-                                  .Where(f => !float.IsNaN(f) && !float.IsInfinity(f));
+            .Where(f => !float.IsNaN(f) && !float.IsInfinity(f));
     }
 
     /// Text made of the given characters (separators of a save format, letters, symbols), 1..maxLength long.

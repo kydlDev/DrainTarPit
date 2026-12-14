@@ -6,34 +6,58 @@ using BepInEx.Configuration;
 namespace DrainTarPit.Tests.Unit;
 
 /// <summary>
-/// A decimal COMMA typed in the .cfg (the habit in most of Europe) is read by BepInEx as a thousands separator (3,5 -> 35). ModSettingsCommaFix reads the file
-/// before the first Bind and puts the meant value (3.5) back after binding. Real BepInEx ConfigFile on a temp file, the mod's code through the built DLL.
+///     A decimal COMMA typed in the .cfg (the habit in most of Europe) is read by BepInEx as a thousands separator (3,5
+///     -> 35). ModSettingsCommaFix reads the file before the first Bind and puts the meant value (3.5) back after
+///     binding. Real BepInEx ConfigFile on a temp file, the mod's code through the built DLL.
 /// </summary>
 [TestFixture]
 public class CommaFixTests
 {
-    const string Type = "DrainTarPit.ModSettingsCommaFix";
-    string _dir;
-
-    [SetUp] public void MakeDir() { _dir = Path.Combine(Path.GetTempPath(), "dtp-commafix-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(_dir); }
-    [TearDown] public void DropDir() { try { Directory.Delete(_dir, true); } catch (IOException) { } }
-
-    ConfigFile Config(string text)
+    [SetUp]
+    public void MakeDir()
     {
-        var path = Path.Combine(_dir, "t.cfg");
+        _dir = Path.Combine(Path.GetTempPath(), "dtp-commafix-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_dir);
+    }
+
+    [TearDown]
+    public void DropDir()
+    {
+        try
+        {
+            Directory.Delete(_dir, true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private const string Type = "DrainTarPit.ModSettingsCommaFix";
+    private string _dir;
+
+    private ConfigFile Config(string text)
+    {
+        string path = Path.Combine(_dir, "t.cfg");
         File.WriteAllText(path, text);
         return new ConfigFile(path, false);
     }
 
-    static string[] Capture(ConfigFile c) { return (string[])ModAssembly.Call(Type, "Capture", c); }
-    static void Apply(ConfigFile c, string[] lines) { ModAssembly.Call(Type, "Apply", c, lines); }
+    private static string[] Capture(ConfigFile c)
+    {
+        return (string[])ModAssembly.Call(Type, "Capture", c);
+    }
+
+    private static void Apply(ConfigFile c, string[] lines)
+    {
+        ModAssembly.Call(Type, "Apply", c, lines);
+    }
 
     [Test]
     public void FloatWithComma_GetsTheMeantValue_AfterBinding()
     {
-        var c = Config("[Drain]\n\nRadius = 3,5\n");
-        var lines = Capture(c);
-        var radius = c.Bind("Drain", "Radius", 1f);
+        ConfigFile c = Config("[Drain]\n\nRadius = 3,5\n");
+        string[] lines = Capture(c);
+        ConfigEntry<float> radius = c.Bind("Drain", "Radius", 1f);
 
         Apply(c, lines);
 
@@ -43,9 +67,9 @@ public class CommaFixTests
     [Test]
     public void DoubleWithComma_GetsTheMeantValue_AndNegativeNumbersWork()
     {
-        var c = Config("[A]\nRate = -0,25\n");
-        var lines = Capture(c);
-        var rate = c.Bind("A", "Rate", 1.0);
+        ConfigFile c = Config("[A]\nRate = -0,25\n");
+        string[] lines = Capture(c);
+        ConfigEntry<double> rate = c.Bind("A", "Rate", 1.0);
 
         Apply(c, lines);
 
@@ -55,10 +79,10 @@ public class CommaFixTests
     [Test]
     public void IntegerEntryWithComma_IsLeftAlone()
     {
-        var c = Config("[A]\nCount = 3,5\n");
-        var lines = Capture(c);
-        var count = c.Bind("A", "Count", 7);
-        var before = count.Value;
+        ConfigFile c = Config("[A]\nCount = 3,5\n");
+        string[] lines = Capture(c);
+        ConfigEntry<int> count = c.Bind("A", "Count", 7);
+        int before = count.Value;
 
         Apply(c, lines);
 
@@ -68,9 +92,9 @@ public class CommaFixTests
     [Test]
     public void TextEntryWithComma_IsLeftAlone()
     {
-        var c = Config("[A]\nName = 3,5\n");
-        var lines = Capture(c);
-        var name = c.Bind("A", "Name", "x");
+        ConfigFile c = Config("[A]\nName = 3,5\n");
+        string[] lines = Capture(c);
+        ConfigEntry<string> name = c.Bind("A", "Name", "x");
 
         Apply(c, lines);
 
@@ -80,9 +104,9 @@ public class CommaFixTests
     [Test]
     public void NormalDotNumber_IsLeftAlone()
     {
-        var c = Config("[A]\nRadius = 4.25\n");
-        var lines = Capture(c);
-        var radius = c.Bind("A", "Radius", 1f);
+        ConfigFile c = Config("[A]\nRadius = 4.25\n");
+        string[] lines = Capture(c);
+        ConfigEntry<float> radius = c.Bind("A", "Radius", 1f);
 
         Apply(c, lines);
 
@@ -92,10 +116,10 @@ public class CommaFixTests
     [Test]
     public void SameKeyInAnotherSection_IsNotTouched()
     {
-        var c = Config("[A]\nRadius = 3,5\n[B]\nRadius = 2\n");
-        var lines = Capture(c);
-        var a = c.Bind("A", "Radius", 1f);
-        var b = c.Bind("B", "Radius", 1f);
+        ConfigFile c = Config("[A]\nRadius = 3,5\n[B]\nRadius = 2\n");
+        string[] lines = Capture(c);
+        ConfigEntry<float> a = c.Bind("A", "Radius", 1f);
+        ConfigEntry<float> b = c.Bind("B", "Radius", 1f);
 
         Apply(c, lines);
 
@@ -105,8 +129,8 @@ public class CommaFixTests
     [Test]
     public void KeyThatIsNotBound_IsIgnored_NoException()
     {
-        var c = Config("[A]\nGhost = 3,5\n");
-        var lines = Capture(c);
+        ConfigFile c = Config("[A]\nGhost = 3,5\n");
+        string[] lines = Capture(c);
 
         Assert.DoesNotThrow(() => Apply(c, lines));
     }
@@ -126,9 +150,10 @@ public class CommaFixTests
     [Test]
     public void ClampedByTheEntryRange_AsUsual()
     {
-        var c = Config("[A]\nRadius = 99,5\n");
-        var lines = Capture(c);
-        var radius = c.Bind("A", "Radius", 1f, new ConfigDescription("", new AcceptableValueRange<float>(0f, 8f)));
+        ConfigFile c = Config("[A]\nRadius = 99,5\n");
+        string[] lines = Capture(c);
+        ConfigEntry<float> radius = c.Bind("A", "Radius", 1f,
+            new ConfigDescription("", new AcceptableValueRange<float>(0f, 8f)));
 
         Apply(c, lines);
 
@@ -138,9 +163,9 @@ public class CommaFixTests
     [Test]
     public void CommentsAndBlankLines_AreSkipped()
     {
-        var c = Config("# Radius = 3,5\n[A]\n\n## text\nRadius = 3,5\n");
-        var lines = Capture(c);
-        var radius = c.Bind("A", "Radius", 1f);
+        ConfigFile c = Config("# Radius = 3,5\n[A]\n\n## text\nRadius = 3,5\n");
+        string[] lines = Capture(c);
+        ConfigEntry<float> radius = c.Bind("A", "Radius", 1f);
 
         Apply(c, lines);
 
@@ -150,18 +175,19 @@ public class CommaFixTests
     [Test]
     public void Capture_FileCannotBeRead_ReturnsNull_NoException()
     {
-        var c = Config("[A]\nRadius = 3,5\n");
+        ConfigFile c = Config("[A]\nRadius = 3,5\n");
 
         using (new FileStream(c.ConfigFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.That(Capture(c), Is.Null, "a config file another program holds open must not break the start of the mod");
+            Assert.That(Capture(c), Is.Null,
+                "a config file another program holds open must not break the start of the mod");
         }
     }
 
     [Test]
     public void Capture_ExistingFile_ReturnsItsLines()
     {
-        var c = Config("[A]\nRadius = 3,5\n");
+        ConfigFile c = Config("[A]\nRadius = 3,5\n");
 
         Assert.That(Capture(c), Does.Contain("Radius = 3,5"));
     }

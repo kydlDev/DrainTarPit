@@ -1,5 +1,3 @@
-using DrainTarPit;
-
 namespace DrainTarPit.Tests.Unit;
 
 /// <summary>Which functionalities are on: the pure rule in Functions.</summary>

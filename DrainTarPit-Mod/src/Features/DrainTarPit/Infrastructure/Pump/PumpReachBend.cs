@@ -1,96 +1,229 @@
 using System.Collections.Generic;
+using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
-using DrainTarPit.Core;
 
 namespace DrainTarPit.Pump;
 
-/// Reach assist for the hand IK: bend the back, then the knees. The lever handle is out of arm's reach at the bottom of the stroke. Before
-/// the arm IK runs, the shoulders are brought to the handle: the spine chain bends forward (up to MaxBackBend degrees, spread over Spine /
-/// Chest / UpperChest), and if that is still not enough the hips sink (MaxKneeBend m) with the feet kept on the ground by a two-bone leg IK.
-/// The amounts are found per frame (bisection on how far the hands are out of reach) and smoothed, so the player follows the lever.
+/// Reach assist for the hand IK: bend the back, then the knees. The lever handle is out of arm's reach at the bottom of
+/// the stroke. Before the arm IK runs, the shoulders are brought to the handle: the spine chain bends forward (up to
+/// MaxBackBend degrees, spread over Spine / Chest / UpperChest), and if that is still not enough the hips sink
+/// (MaxKneeBend m) with the feet kept on the ground by a two-bone leg IK. The amounts are found per frame (bisection on
+/// how far the hands are out of reach) and smoothed, so the player follows the lever.
 internal static class PumpReachBend
 {
-    static readonly Dictionary<Animator, float[]> BendState = new();                // smoothed { back degrees, hip drop m, hip relax }
-    sealed class HipRefState { public Vector3 Pos; public Quaternion Rot; }
-    static readonly Dictionary<Animator, HipRefState> HipRef = new();               // slow average of the animated hips (local), the spot the hips are held at
-    static Quaternion _hipsRot = Quaternion.identity;                               // hips local rotation BendPose sets (the locked one)
-    const float HipRefSeconds = 1.2f;                                               // time constant of that average (longer than a stroke)
-    static float _nextReachLog;
-    static readonly Dictionary<Transform, Vector3[]> HipPos = new();                // hips: { animator's local position, what we set }
-    static readonly Transform[] BB = new Transform[3];
-    static readonly float[] BW = { 0.4f, 0.35f, 0.25f };
-    static readonly Quaternion[] BSnap = new Quaternion[3];
-    const float ReachMargin = 0.03f;        // keep the arms this far from straight (m)
-    const float PalmBeyondWrist = 0.05f;    // the grip point is on the palm, a bit beyond the wrist
+    private const float HipRefSeconds = 1.2f; // time constant of that average (longer than a stroke)
+    private const float ReachMargin = 0.03f; // keep the arms this far from straight (m)
+    private const float PalmBeyondWrist = 0.05f; // the grip point is on the palm, a bit beyond the wrist
 
-    static float OutOfReach(Transform A, Transform B, Transform C, Vector3 grip)
+    private static readonly Dictionary<Animator, float[]>
+        BendState = new(); // smoothed { back degrees, hip drop m, hip relax }
+
+    private static readonly Dictionary<Animator, HipRefState>
+        HipRef = new(); // slow average of the animated hips (local), the spot the hips are held at
+
+    private static Quaternion _hipsRot = Quaternion.identity; // hips local rotation BendPose sets (the locked one)
+    private static float _nextReachLog;
+
+    private static readonly Dictionary<Transform, Vector3[]>
+        HipPos = new(); // hips: { animator's local position, what we set }
+
+    private static readonly Transform[] BB = new Transform[3];
+    private static readonly float[] BW = { 0.4f, 0.35f, 0.25f };
+    private static readonly Quaternion[] BSnap = new Quaternion[3];
+
+    private static float OutOfReach(Transform A, Transform B, Transform C, Vector3 grip)
     {
-        if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach", 2d, $"HipRefState.OutOfReach(A={A}, B={B}, C={C}, grip={grip})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HipRefState.OutOfReach", 2d, $"HipRefState.OutOfReach(A={A}, B={B}, C={C}, grip={grip})");
+        }
+
         float l1 = (B.position - A.position).magnitude, l2 = (C.position - B.position).magnitude;
-        { var outOfReach = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist); if (RuleLog.IsOn()) ModLog.Every("HipRefState.OutOfReach:31", 2d, $"HipRefState.OutOfReach: returns {outOfReach} (line 31)"); return outOfReach; }
+        {
+            float outOfReach = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.OutOfReach:31", 2d,
+                    $"HipRefState.OutOfReach: returns {outOfReach} (line 31)");
+            }
+
+            return outOfReach;
+        }
     }
 
-    static void BendPose(Transform hips, Vector3 hipsLocal, Vector3 axis, float degrees, float drop)
+    private static void BendPose(Transform hips, Vector3 hipsLocal, Vector3 axis, float degrees, float drop)
     {
-        if (RuleLog.IsOn()) ModLog.Every("HipRefState.BendPose", 2d, $"HipRefState.BendPose(hips={hips}, hipsLocal={hipsLocal}, axis={axis}, degrees={degrees}, drop={drop})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HipRefState.BendPose", 2d,
+                $"HipRefState.BendPose(hips={hips}, hipsLocal={hipsLocal}, axis={axis}, degrees={degrees}, " +
+                $"drop={drop})");
+        }
+
         hips.localPosition = hipsLocal;
         hips.localRotation = _hipsRot;
-        if (drop > 0f) hips.position -= Vector3.up * drop;
-        for (int i = 0; i < 3; i++) if (BB[i] != null) BB[i].localRotation = BSnap[i];
+        if (drop > 0f)
+        {
+            hips.position -= Vector3.up * drop;
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (BB[i] != null)
+            {
+                BB[i].localRotation = BSnap[i];
+            }
+        }
+
         if (degrees != 0f)
-            for (int i = 0; i < 3; i++) if (BB[i] != null) BB[i].rotation = Quaternion.AngleAxis(degrees * BW[i], axis) * BB[i].rotation;
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (BB[i] != null)
+                {
+                    BB[i].rotation = Quaternion.AngleAxis(degrees * BW[i], axis) * BB[i].rotation;
+                }
+            }
+        }
     }
 
     public static void Apply(Player p, Animator a, Vector3 rightGrip, Vector3 leftGrip, float w)
     {
-        var hips = a.GetBoneTransform(HumanBodyBones.Hips);
-        BB[0] = a.GetBoneTransform(HumanBodyBones.Spine); BB[1] = a.GetBoneTransform(HumanBodyBones.Chest); BB[2] = a.GetBoneTransform(HumanBodyBones.UpperChest);
-        var rA = a.GetBoneTransform(HumanBodyBones.RightUpperArm); var rB = a.GetBoneTransform(HumanBodyBones.RightLowerArm); var rC = a.GetBoneTransform(HumanBodyBones.RightHand);
-        var lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm); var lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm); var lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
-        if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null || lC == null) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Apply:51", 2d, $"HipRefState.Apply: returns (line 51) - inputs (p={p}, a={a}, rightGrip={rightGrip}, leftGrip={leftGrip}, w={w})"); return; }
-        float maxDeg = ModSettings.MaxBackBend.Value, maxDrop = ModSettings.MaxKneeBend.Value, hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
-        if (maxDeg <= 0.01f && maxDrop <= 0.001f && hipLock <= 0.001f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Apply:53", 2d, $"HipRefState.Apply: returns (line 53) - inputs (p={p}, a={a}, rightGrip={rightGrip}, leftGrip={leftGrip}, w={w})"); return; }
+        Transform hips = a.GetBoneTransform(HumanBodyBones.Hips);
+        BB[0] = a.GetBoneTransform(HumanBodyBones.Spine);
+        BB[1] = a.GetBoneTransform(HumanBodyBones.Chest);
+        BB[2] = a.GetBoneTransform(HumanBodyBones.UpperChest);
+        Transform rA = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        Transform rB = a.GetBoneTransform(HumanBodyBones.RightLowerArm);
+        Transform rC = a.GetBoneTransform(HumanBodyBones.RightHand);
+        Transform lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        Transform lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+        Transform lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
+        if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null ||
+            lC == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Apply:51", 2d,
+                    $"HipRefState.Apply: returns (line 51) - inputs (p={p}, a={a}, rightGrip={rightGrip}, " +
+                    $"leftGrip={leftGrip}, w={w})");
+            }
+
+            return;
+        }
+
+        float maxDeg = ModSettings.MaxBackBend.Value,
+            maxDrop = ModSettings.MaxKneeBend.Value,
+            hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
+        if (maxDeg <= 0.01f && maxDrop <= 0.001f && hipLock <= 0.001f)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Apply:53", 2d,
+                    $"HipRefState.Apply: returns (line 53) - inputs (p={p}, a={a}, rightGrip={rightGrip}, " +
+                    $"leftGrip={leftGrip}, w={w})");
+            }
+
+            return;
+        }
 
         // legs: remember where the feet are before anything moves
-        var uL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var kL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var fL = a.GetBoneTransform(HumanBodyBones.LeftFoot);
-        var uR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg); var kR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg); var fR = a.GetBoneTransform(HumanBodyBones.RightFoot);
+        Transform uL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+        Transform kL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+        Transform fL = a.GetBoneTransform(HumanBodyBones.LeftFoot);
+        Transform uR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+        Transform kR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+        Transform fR = a.GetBoneTransform(HumanBodyBones.RightFoot);
         bool legs = uL != null && kL != null && fL != null && uR != null && kR != null && fR != null;
 
         // the animator's pose (undo what we added last frame if the animator did not rewrite the bones)
         Vector3[] hp;
-        if (HipPos.TryGetValue(hips, out hp)) { if ((hips.localPosition - hp[1]).sqrMagnitude < 1e-8f) hips.localPosition = hp[0]; else hp[0] = hips.localPosition; }
-        else HipPos[hips] = hp = new[] { hips.localPosition, hips.localPosition };
+        if (HipPos.TryGetValue(hips, out hp))
+        {
+            if ((hips.localPosition - hp[1]).sqrMagnitude < 1e-8f)
+            {
+                hips.localPosition = hp[0];
+            }
+            else
+            {
+                hp[0] = hips.localPosition;
+            }
+        }
+        else
+        {
+            HipPos[hips] = hp = new[] { hips.localPosition, hips.localPosition };
+        }
+
         PumpBones.Begin(hips);
-        for (int i = 0; i < 3; i++) if (BB[i] != null) PumpBones.Begin(BB[i]);
-        if (legs) { PumpBones.Begin(uL); PumpBones.Begin(kL); PumpBones.Begin(fL); PumpBones.Begin(uR); PumpBones.Begin(kR); PumpBones.Begin(fR); }
+        for (int i = 0; i < 3; i++)
+        {
+            if (BB[i] != null)
+            {
+                PumpBones.Begin(BB[i]);
+            }
+        }
+
+        if (legs)
+        {
+            PumpBones.Begin(uL);
+            PumpBones.Begin(kL);
+            PumpBones.Begin(fL);
+            PumpBones.Begin(uR);
+            PumpBones.Begin(kR);
+            PumpBones.Begin(fR);
+        }
+
         Vector3 fLp = legs ? fL.position : Vector3.zero, fRp = legs ? fR.position : Vector3.zero;
         Quaternion fLr = legs ? fL.rotation : Quaternion.identity, fRr = legs ? fR.rotation : Quaternion.identity;
 
-        Vector3 hipsPos0 = hips.position; Quaternion hipsRot0 = hips.rotation;      // the animator's hips (world), to see later whether the legs need IK
-        Vector3 hipsLocal = hips.localPosition; _hipsRot = hips.localRotation;
+        Vector3 hipsPos0 = hips.position;
+        Quaternion hipsRot0 = hips.rotation; // the animator's hips (world), to see later whether the legs need IK
+        Vector3 hipsLocal = hips.localPosition;
+        _hipsRot = hips.localRotation;
         if (hipLock > 0.001f)
         {
-            // Hip lock: the clips swing the hips with every stroke. A slow average of the animated hips is the calm spot; the hips are held
-            // there (HipLock = how much) so the stroke comes from the upper body (spine bend + arms), and the leg IK below keeps the feet planted.
+            // Hip lock: the clips swing the hips with every stroke. A slow average of the animated hips is the calm
+            // spot; the hips are held there (HipLock = how much) so the stroke comes from the upper body (spine bend +
+            // arms), and the leg IK below keeps the feet planted.
             HipRefState hr;
-            if (!HipRef.TryGetValue(a, out hr)) HipRef[a] = hr = new HipRefState { Pos = hipsLocal, Rot = _hipsRot };
+            if (!HipRef.TryGetValue(a, out hr))
+            {
+                HipRef[a] = hr = new HipRefState { Pos = hipsLocal, Rot = _hipsRot };
+            }
+
             float kr = 1f - Mathf.Exp(-Mathf.Max(Time.deltaTime, 0.001f) / HipRefSeconds);
-            hr.Pos = Vector3.Lerp(hr.Pos, hipsLocal, kr); hr.Rot = Quaternion.Slerp(hr.Rot, _hipsRot, kr);
-            float relax = 0f; float[] rs;
-            if (BendState.TryGetValue(a, out rs) && rs.Length > 2) relax = rs[2];
+            hr.Pos = Vector3.Lerp(hr.Pos, hipsLocal, kr);
+            hr.Rot = Quaternion.Slerp(hr.Rot, _hipsRot, kr);
+            float relax = 0f;
+            float[] rs;
+            if (BendState.TryGetValue(a, out rs) && rs.Length > 2)
+            {
+                relax = rs[2];
+            }
+
             float lw = hipLock * w * (1f - relax);
-            hipsLocal = Vector3.Lerp(hipsLocal, hr.Pos, lw); _hipsRot = Quaternion.Slerp(_hipsRot, hr.Rot, lw);
+            hipsLocal = Vector3.Lerp(hipsLocal, hr.Pos, lw);
+            _hipsRot = Quaternion.Slerp(_hipsRot, hr.Rot, lw);
         }
-        for (int i = 0; i < 3; i++) BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
+
+        for (int i = 0; i < 3; i++)
+        {
+            BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
+        }
+
         Vector3 right = p.transform.right;
 
-        // forward bend = positive rotation about the player's right axis (Unity: AngleAxis(+, right) tips "up" towards "forward").
-        // Fixed on purpose: the old "try both directions, keep the closer one" decision flipped from frame to frame when the camera
-        // twisted the torso, and the whole back snapped between leaning forwards and backwards (the flicker).
+        // forward bend = positive rotation about the player's right axis (Unity: AngleAxis(+, right) tips "up" towards
+        // "forward"). Fixed on purpose: the old "try both directions, keep the closer one" decision flipped from frame
+        // to frame when the camera twisted the torso, and the whole back snapped between leaning forwards and backwards
+        // (the flicker).
         Vector3 axis = right;
 
-        float wantDeg = 0f, wantDrop = 0f, resid = 0f;      // resid: how far the hands are still out of reach with every limit used
+        float
+            wantDeg = 0f,
+            wantDrop = 0f,
+            resid = 0f; // resid: how far the hands are still out of reach with every limit used
         BendPose(hips, hipsLocal, axis, 0f, 0f);
         float S0 = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC, leftGrip));
         if (S0 > -ReachMargin)
@@ -105,19 +238,32 @@ internal static class PumpReachBend
                     float mid = 0.5f * (lo + hi);
                     BendPose(hips, hipsLocal, axis, mid, 0f);
                     float s = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC, leftGrip));
-                    if (s > -ReachMargin) lo = mid; else hi = mid;
+                    if (s > -ReachMargin)
+                    {
+                        lo = mid;
+                    }
+                    else
+                    {
+                        hi = mid;
+                    }
                 }
+
                 wantDeg = hi;
             }
             else
             {
-                wantDeg = maxDeg; resid = S1 + ReachMargin;
+                wantDeg = maxDeg;
+                resid = S1 + ReachMargin;
                 if (maxDrop > 0.001f && legs)
                 {
                     BendPose(hips, hipsLocal, axis, maxDeg, maxDrop);
                     resid = 0f;
                     float S2 = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC, leftGrip));
-                    if (S2 > -ReachMargin) { wantDrop = maxDrop; resid = S2 + ReachMargin; }
+                    if (S2 > -ReachMargin)
+                    {
+                        wantDrop = maxDrop;
+                        resid = S2 + ReachMargin;
+                    }
                     else
                     {
                         float lo = 0f, hi = maxDrop;
@@ -126,8 +272,16 @@ internal static class PumpReachBend
                             float mid = 0.5f * (lo + hi);
                             BendPose(hips, hipsLocal, axis, maxDeg, mid);
                             float s = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC, leftGrip));
-                            if (s > -ReachMargin) lo = mid; else hi = mid;
+                            if (s > -ReachMargin)
+                            {
+                                lo = mid;
+                            }
+                            else
+                            {
+                                hi = mid;
+                            }
                         }
+
                         wantDrop = hi;
                     }
                 }
@@ -136,43 +290,104 @@ internal static class PumpReachBend
 
         // smooth (the lever moves fast), then apply
         float[] st;
-        if (!BendState.TryGetValue(a, out st)) BendState[a] = st = new float[3];
+        if (!BendState.TryGetValue(a, out st))
+        {
+            BendState[a] = st = new float[3];
+        }
+
         float dt = Mathf.Max(Time.deltaTime, 0.001f);
-        float k = 1f - Mathf.Exp(-Mathf.Max(1f, ModSettings.BendSmooth.Value) * dt);       // release (back up): soft
-        float ka = 1f - Mathf.Exp(-30f * dt);                                                // attack (down to the lever): quick, so the hands are never left behind
-        st[0] = Mathf.Lerp(st[0], wantDeg, wantDeg > st[0] ? ka : k); st[1] = Mathf.Lerp(st[1], wantDrop, wantDrop > st[1] ? ka : k);
+        float k = 1f - Mathf.Exp(-Mathf.Max(1f, ModSettings.BendSmooth.Value) * dt); // release (back up): soft
+        float ka = 1f - Mathf.Exp(-30f * dt); // attack (down to the lever): quick, so the hands are never left behind
+        st[0] = Mathf.Lerp(st[0], wantDeg, wantDeg > st[0] ? ka : k);
+        st[1] = Mathf.Lerp(st[1], wantDrop, wantDrop > st[1] ? ka : k);
         // still out of reach with the hips held: let the hips follow the clip again for a while (fast on, slow off)
         float relaxTo = resid > 0.01f ? 1f : 0f;
         st[2] = Mathf.Lerp(st[2], relaxTo, relaxTo > st[2] ? ka : 1f - Mathf.Exp(-1.5f * dt));
-        if (resid > 0.01f && ModSettings.DebugLog.Value && Time.time > _nextReachLog) { _nextReachLog = Time.time + 1f; ModLog.Info("Pump reach: still " + resid.ToString("0.00") + " m short with back bend " + wantDeg.ToString("0") + " deg, hip drop " + wantDrop.ToString("0.00") + " m, hip relax " + st[2].ToString("0.00")); }
+        if (resid > 0.01f && ModSettings.DebugLog.Value && Time.time > _nextReachLog)
+        {
+            _nextReachLog = Time.time + 1f;
+            ModLog.Info("Pump reach: still " + resid.ToString("0.00") + " m short with back bend " +
+                        wantDeg.ToString("0") + " deg, hip drop " + wantDrop.ToString("0.00") + " m, hip relax " +
+                        st[2].ToString("0.00"));
+        }
+
         float deg = st[0] * w, drop = st[1] * w;
         BendPose(hips, hipsLocal, axis, deg, drop);
         hp[1] = hips.localPosition;
-        for (int i = 0; i < 3; i++) if (BB[i] != null) PumpBones.End(BB[i]);
+        for (int i = 0; i < 3; i++)
+        {
+            if (BB[i] != null)
+            {
+                PumpBones.End(BB[i]);
+            }
+        }
+
         PumpBones.End(hips);
 
-        bool hipsMoved = (hips.position - hipsPos0).sqrMagnitude > 4e-6f || Quaternion.Angle(hips.rotation, hipsRot0) > 0.2f;
+        bool hipsMoved = (hips.position - hipsPos0).sqrMagnitude > 4e-6f ||
+                         Quaternion.Angle(hips.rotation, hipsRot0) > 0.2f;
         if (legs && (drop > 0.002f || hipsMoved))
         {
-            Vector3 fwd = Vector3.ProjectOnPlane(p.transform.forward, Vector3.up);
-            if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.forward;
-            Leg(uL, kL, fL, fLp, fLr, fwd); Leg(uR, kR, fR, fRp, fRr, fwd);
+            var fwd = Vector3.ProjectOnPlane(p.transform.forward, Vector3.up);
+            if (fwd.sqrMagnitude < 1e-6f)
+            {
+                fwd = Vector3.forward;
+            }
+
+            Leg(uL, kL, fL, fLp, fLr, fwd);
+            Leg(uR, kR, fR, fRp, fRr, fwd);
         }
-        if (legs) { PumpBones.End(uL); PumpBones.End(kL); PumpBones.End(fL); PumpBones.End(uR); PumpBones.End(kR); PumpBones.End(fR); }
+
+        if (legs)
+        {
+            PumpBones.End(uL);
+            PumpBones.End(kL);
+            PumpBones.End(fL);
+            PumpBones.End(uR);
+            PumpBones.End(kR);
+            PumpBones.End(fR);
+        }
     }
 
     /// Two-bone leg IK: the hips have sunk, so thigh and shin swing (knee forward) to keep the foot where it was.
-    static void Leg(Transform U, Transform L, Transform F, Vector3 foot, Quaternion footRot, Vector3 kneeDir)
+    private static void Leg(Transform U, Transform L, Transform F, Vector3 foot, Quaternion footRot, Vector3 kneeDir)
     {
-        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg", 2d, $"HipRefState.Leg(U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HipRefState.Leg", 2d,
+                $"HipRefState.Leg(U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})");
+        }
+
         Vector3 pa = U.position, pb = L.position, pc = F.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < 0.01f || l2 < 0.01f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg:170", 2d, $"HipRefState.Leg: returns (line 170) - inputs (U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})"); return; }
+        if (l1 < 0.01f || l2 < 0.01f)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Leg:170", 2d,
+                    $"HipRefState.Leg: returns (line 170) - inputs (U={U}, L={L}, F={F}, foot={foot}, " +
+                    $"footRot={footRot}, kneeDir={kneeDir})");
+            }
+
+            return;
+        }
+
         Vector3 toT = foot - pa;
         float d = Mathf.Clamp(toT.magnitude, 0.05f, (l1 + l2) * 0.999f);
         Vector3 dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : (pc - pa).normalized;
-        Vector3 pole = Vector3.ProjectOnPlane(kneeDir, dir);
-        if (pole.sqrMagnitude < 1e-6f) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Leg:175", 2d, $"HipRefState.Leg: returns (line 175) - inputs (U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})"); return; }
+        var pole = Vector3.ProjectOnPlane(kneeDir, dir);
+        if (pole.sqrMagnitude < 1e-6f)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Leg:175", 2d,
+                    $"HipRefState.Leg: returns (line 175) - inputs (U={U}, L={L}, F={F}, foot={foot}, " +
+                    $"footRot={footRot}, kneeDir={kneeDir})");
+            }
+
+            return;
+        }
+
         pole.Normalize();
         float cosA = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f);
         float sinA = Mathf.Sqrt(1f - cosA * cosA);
@@ -184,31 +399,93 @@ internal static class PumpReachBend
         F.rotation = footRot;
     }
 
-    /// Forgets the bend state of player p (or all of it when p is null) and puts the hips back where the animator had them.
+    /// Forgets the bend state of player p (or all of it when p is null) and puts the hips back where the animator had
+    /// them.
     public static void Release(Player p)
     {
-        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Release", 2d, $"HipRefState.Release(p={p})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HipRefState.Release", 2d, $"HipRefState.Release(p={p})");
+        }
+
         Prune(BendState, p);
         Prune(HipRef, p);
-        if (HipPos.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Release:193", 2d, $"HipRefState.Release: returns (line 193) - inputs (p={p})"); return; }
-        var dead = new List<Transform>();
-        foreach (var kv in HipPos)
+        if (HipPos.Count == 0)
         {
-            var t = kv.Key;
-            if (t == null) { dead.Add(t); continue; }
-            if (p != null && !t.IsChildOf(p.transform)) continue;
-            if ((t.localPosition - kv.Value[1]).sqrMagnitude < 1e-8f) t.localPosition = kv.Value[0];
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Release:193", 2d,
+                    $"HipRefState.Release: returns (line 193) - inputs (p={p})");
+            }
+
+            return;
+        }
+
+        var dead = new List<Transform>();
+        foreach (KeyValuePair<Transform, Vector3[]> kv in HipPos)
+        {
+            Transform t = kv.Key;
+            if (t == null)
+            {
+                dead.Add(t);
+                continue;
+            }
+
+            if (p != null && !t.IsChildOf(p.transform))
+            {
+                continue;
+            }
+
+            if ((t.localPosition - kv.Value[1]).sqrMagnitude < 1e-8f)
+            {
+                t.localPosition = kv.Value[0];
+            }
+
             dead.Add(t);
         }
-        foreach (var t in dead) HipPos.Remove(t);
+
+        foreach (Transform t in dead)
+        {
+            HipPos.Remove(t);
+        }
     }
 
-    static void Prune<T>(Dictionary<Animator, T> map, Player p)
+    private static void Prune<T>(Dictionary<Animator, T> map, Player p)
     {
-        if (RuleLog.IsOn()) ModLog.Every("HipRefState.Prune", 2d, $"HipRefState.Prune(map={map}, p={p})");
-        if (map.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("HipRefState.Prune:209", 2d, $"HipRefState.Prune: returns (line 209) - inputs (map={map}, p={p})"); return; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HipRefState.Prune", 2d, $"HipRefState.Prune(map={map}, p={p})");
+        }
+
+        if (map.Count == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HipRefState.Prune:209", 2d,
+                    $"HipRefState.Prune: returns (line 209) - inputs (map={map}, p={p})");
+            }
+
+            return;
+        }
+
         var dead = new List<Animator>();
-        foreach (var kv in map) if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform))) dead.Add(kv.Key);
-        foreach (var k in dead) map.Remove(k);
+        foreach (KeyValuePair<Animator, T> kv in map)
+        {
+            if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform)))
+            {
+                dead.Add(kv.Key);
+            }
+        }
+
+        foreach (Animator k in dead)
+        {
+            map.Remove(k);
+        }
+    }
+
+    private sealed class HipRefState
+    {
+        public Vector3 Pos;
+        public Quaternion Rot;
     }
 }

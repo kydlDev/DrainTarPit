@@ -3,8 +3,8 @@ using DrainTarPit.Building;
 namespace DrainTarPit.Tests.Unit;
 
 /// <summary>
-/// User, 2026-11-04: the pipes are learned only after tar has been collected, the pump only after iron ingots. These tests prove
-/// the rule the Harmony postfix (Player.HaveRequirements, IsKnown) and the periodic learning use.
+///     User, 2026-11-04: the pipes are learned only after tar has been collected, the pump only after iron ingots.
+///     These tests prove the rule the Harmony postfix (Player.HaveRequirements, IsKnown) and the periodic learning use.
 /// </summary>
 [TestFixture]
 public class PieceUnlockRulesTests

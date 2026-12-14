@@ -2,7 +2,10 @@ using DrainTarPit.Building;
 
 namespace DrainTarPit.Tests.Unit;
 
-/// <summary>A prefab whose name STARTS with "pump" needs iron too (found by mutation testing: "IndexOf(...) > 0" would have missed index 0).</summary>
+/// <summary>
+///     A prefab whose name STARTS with "pump" needs iron too (found by mutation testing: "IndexOf(...) > 0" would have
+///     missed index 0).
+/// </summary>
 [TestFixture]
 public class PieceNeedsPrefixTests
 {

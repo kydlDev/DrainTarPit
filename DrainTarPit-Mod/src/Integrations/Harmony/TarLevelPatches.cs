@@ -1,90 +1,248 @@
-using System.Runtime.CompilerServices;
+using System;
+using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using DrainTarPit.Core;
 
 namespace DrainTarPit.Drain;
 
 internal static partial class TarLevel
 {
     [HarmonyPatch(typeof(Character), "SetLiquidLevel")]
-    static class Patch_SetLiquidLevel
+    private static class Patch_SetLiquidLevel
     {
-        // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game versions, so they are read by position)
-        static bool Prefix(Character __instance, object[] __args)
+        // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game
+        // versions, so they are read by position)
+        private static bool Prefix(Character __instance, object[] __args)
         {
-            if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix", 2d, $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
-            if (__instance == null || __args == null || __args.Length < 2) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:18", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 18) - inputs (__instance={__instance}, __args={__args})"); return true; }
-            if (!(__args[0] is float) || !(__args[1] is LiquidType)) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:19", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 19) - inputs (__instance={__instance}, __args={__args})"); return true; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_SetLiquidLevel.Prefix", 2d,
+                    $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
+            }
+
+            if (__instance == null || __args == null || __args.Length < 2)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:18", 2d,
+                        $"Patch_SetLiquidLevel.Prefix: returns true (line 29) - inputs (__instance={__instance}, " +
+                        $"__args={__args})");
+                }
+
+                return true;
+            }
+
+            if (!(__args[0] is float) || !(__args[1] is LiquidType))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:19", 2d,
+                        $"Patch_SetLiquidLevel.Prefix: returns true (line 41) - inputs (__instance={__instance}, " +
+                        $"__args={__args})");
+                }
+
+                return true;
+            }
+
             var type = (LiquidType)__args[1];
-            if (type != LiquidType.Tar && type != LiquidType.Water) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:21", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 21) - inputs (__instance={__instance}, __args={__args})"); return true; }           // water pools write m_waterLevel the same way (and compete with the ocean's WaterVolume)
+            if (type != LiquidType.Tar && type != LiquidType.Water)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:21", 2d,
+                        $"Patch_SetLiquidLevel.Prefix: returns true (line 54) - inputs (__instance={__instance}, " +
+                        $"__args={__args})");
+                }
+
+                return true;
+            } // water pools write m_waterLevel the same way (and compete with the ocean's WaterVolume)
+
             bool water = type == LiquidType.Water;
             float level = (float)__args[0];
-            var st = Stamps.GetOrCreateValue(__instance);
-            if (!_inUpdate && level <= ExitLevel)       // a real exit: nothing tracks the character any more
+            Stamp st = Stamps.GetOrCreateValue(__instance);
+            if (!_inUpdate && level <= ExitLevel) // a real exit: nothing tracks the character any more
             {
-                if (water) { st.WaterTime = -1f; st.WaterLevel = level; } else { st.Time = -1f; st.Level = level; }
-                { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:28", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 28) - inputs (__instance={__instance}, __args={__args})"); return true; }
+                if (water)
+                {
+                    st.WaterTime = -1f;
+                    st.WaterLevel = level;
+                }
+                else
+                {
+                    st.Time = -1f;
+                    st.Level = level;
+                }
+
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("Patch_SetLiquidLevel.Prefix:28", 2d,
+                            $"Patch_SetLiquidLevel.Prefix: returns true (line 81) - inputs (__instance={__instance}, " +
+                            $"__args={__args})");
+                    }
+
+                    return true;
+                }
             }
+
             float now = Time.fixedTime;
             float lastTime = water ? st.WaterTime : st.Time, lastLevel = water ? st.WaterLevel : st.Level;
-            if (Mathf.Approximately(lastTime, now) && lastLevel > level) { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:32", 2d, $"Patch_SetLiquidLevel.Prefix: returns false (line 32) - inputs (__instance={__instance}, __args={__args})"); return false; }      // another volume already gave a higher level in this step
-            if (water) { st.WaterTime = now; st.WaterLevel = level; } else { st.Time = now; st.Level = level; }
-            { if (RuleLog.IsOn()) ModLog.Every("Patch_SetLiquidLevel.Prefix:34", 2d, $"Patch_SetLiquidLevel.Prefix: returns true (line 34) - inputs (__instance={__instance}, __args={__args})"); return true; }
+            if (Mathf.Approximately(lastTime, now) && lastLevel > level)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:32", 2d,
+                        $"Patch_SetLiquidLevel.Prefix: returns false (line 96) - inputs (__instance={__instance}, " +
+                        $"__args={__args})");
+                }
+
+                return false;
+            } // another volume already gave a higher level in this step
+
+            if (water)
+            {
+                st.WaterTime = now;
+                st.WaterLevel = level;
+            }
+            else
+            {
+                st.Time = now;
+                st.Level = level;
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_SetLiquidLevel.Prefix:34", 2d,
+                        $"Patch_SetLiquidLevel.Prefix: returns true (line 118) - inputs (__instance={__instance}, " +
+                        $"__args={__args})");
+                }
+
+                return true;
+            }
         }
     }
 
-    /// Marks the surface updates (see above) and first drops the entries that no longer belong to the surface (TarPitTracking.PurgeStale).
+    /// Marks the surface updates (see above) and first drops the entries that no longer belong to the surface
+    /// (TarPitTracking.PurgeStale).
     [HarmonyPatch(typeof(LiquidSurface), "UpdateFloaters")]
-    static class Patch_UpdateFloaters
+    private static class Patch_UpdateFloaters
     {
-        static void Prefix(LiquidSurface __instance)
+        private static void Prefix(LiquidSurface __instance)
         {
-            if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Every("Patch_LiquidSurfaceUpdate.Prefix", 2d, $"Patch_LiquidSurfaceUpdate.Prefix: purging stale entries of surface={__instance}");
-            _inUpdate = false;                                  // the purge replays OnTriggerExit: its -10000 is an exit
-            try { TarPitTracking.PurgeStale(__instance); TarPitTracking.AdoptSubmerged(__instance); }
-            catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("PurgeStale: " + e.Message); }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_LiquidSurfaceUpdate.Prefix", 2d,
+                    $"Patch_LiquidSurfaceUpdate.Prefix: purging stale entries of surface={__instance}");
+            }
+
+            _inUpdate = false; // the purge replays OnTriggerExit: its -10000 is an exit
+            try
+            {
+                TarPitTracking.PurgeStale(__instance);
+                TarPitTracking.AdoptSubmerged(__instance);
+            }
+            catch (Exception e)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Warn("PurgeStale: " + e.Message);
+                }
+            }
+
             _inUpdate = true;
         }
 
-        static void Finalizer() { _inUpdate = false; }          // also when the game's own loop throws
+        private static void Finalizer()
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"Patch_UpdateFloaters.Finalizer(): tick={Environment.TickCount}");
+            }
+
+            _inUpdate = false;
+        } // also when the game's own loop throws
     }
 
-    /// Enter / exit are counted per COLLIDER (TarPitTracking "the game's liquid counter"): a re-reported enter of a collider that is already inside
-    /// and an exit of a collider that was already released are skipped, so the game's counter can reach exactly 0 again and reset the level.
+    /// Enter / exit are counted per COLLIDER (TarPitTracking "the game's liquid counter"): a re-reported enter of a
+    /// collider that is already inside and an exit of a collider that was already released are skipped, so the game's
+    /// counter can reach exactly 0 again and reset the level.
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerEnter")]
-    static class Patch_OnTriggerEnter
+    private static class Patch_OnTriggerEnter
     {
-        static bool Prefix(LiquidSurface __instance, object[] __args)
+        private static bool Prefix(LiquidSurface __instance, object[] __args)
         {
-            if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix", 2d, $"Patch_OnTriggerEnter.Prefix(__instance={__instance}, __args={__args})");
-            var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            { var allowEnter = TarPitTracking.AllowEnter(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d, $"Patch_OnTriggerEnter.Prefix: returns {allowEnter} (line 62)"); return allowEnter; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_OnTriggerEnter.Prefix", 2d,
+                    $"Patch_OnTriggerEnter.Prefix(__instance={__instance}, __args={__args})");
+            }
+
+            Collider col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
+            {
+                bool allowEnter = TarPitTracking.AllowEnter(__instance, col);
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_OnTriggerEnter.Prefix:62", 2d,
+                        $"Patch_OnTriggerEnter.Prefix: returns {allowEnter} (line 184)");
+                }
+
+                return allowEnter;
+            }
         }
     }
 
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerExit")]
-    static class Patch_OnTriggerExit
+    private static class Patch_OnTriggerExit
     {
-        static bool Prefix(LiquidSurface __instance, object[] __args)
+        private static bool Prefix(LiquidSurface __instance, object[] __args)
         {
-            if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix", 2d, $"Patch_OnTriggerExit.Prefix(__instance={__instance}, __args={__args})");
-            var col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
-            { var allowExit = TarPitTracking.AllowExit(__instance, col); if (RuleLog.IsOn()) ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d, $"Patch_OnTriggerExit.Prefix: returns {allowExit} (line 73)"); return allowExit; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_OnTriggerExit.Prefix", 2d,
+                    $"Patch_OnTriggerExit.Prefix(__instance={__instance}, __args={__args})");
+            }
+
+            Collider col = __args != null && __args.Length > 0 ? __args[0] as Collider : null;
+            {
+                bool allowExit = TarPitTracking.AllowExit(__instance, col);
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("Patch_OnTriggerExit.Prefix:73", 2d,
+                        $"Patch_OnTriggerExit.Prefix: returns {allowExit} (line 209)");
+                }
+
+                return allowExit;
+            }
         }
     }
 
     [HarmonyPatch(typeof(LiquidSurface), "OnDestroy")]
-    static class Patch_SurfaceOnDestroy
+    private static class Patch_SurfaceOnDestroy
     {
-        // the game's OnDestroy decrements once per tracked object; ours does it per counted collider and empties the list first
-        static void Prefix(LiquidSurface __instance)
+        // the game's OnDestroy decrements once per tracked object; ours does it per counted collider and empties the
+        // list first
+        private static void Prefix(LiquidSurface __instance)
         {
-            if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Verbose($"Patch_LiquidSurfaceDestroy.Prefix: releasing surface={__instance}");
-            try { TarPitTracking.ReleaseSurface(__instance, null); }
-            catch (System.Exception e) { if (global::DrainTarPit.Core.RuleLog.IsOn()) ModLog.Warn("ReleaseSurface: " + e.Message); TarPitTracking.Forget(__instance); }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"Patch_LiquidSurfaceDestroy.Prefix: releasing surface={__instance}");
+            }
+
+            try
+            {
+                TarPitTracking.ReleaseSurface(__instance, null);
+            }
+            catch (Exception e)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Warn("ReleaseSurface: " + e.Message);
+                }
+
+                TarPitTracking.Forget(__instance);
+            }
         }
     }
-
 }

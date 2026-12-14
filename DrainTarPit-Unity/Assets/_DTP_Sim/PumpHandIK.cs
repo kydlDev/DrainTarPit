@@ -8,50 +8,68 @@ namespace DrainTarPit.Pump
     /// other bodies (and with the lever moving) the hands drift through the handle. After the animators have run:
     ///   1. each hand gets a grip point on the handle bar (overhand: palm on top of the bar),
     ///   2. a two-bone IK (upper arm + forearm, humanoid bones) puts the wrist where the palm lands on that point,
-    ///   3. half of the wrist roll is moved onto the forearm (no candy-wrapper wrist), the hand is turned palm-down with the
+    ///   3. half of the wrist roll is moved onto the forearm (no candy-wrapper wrist), the hand is turned palm-down
+    ///   with the
     ///      fingers pointing along the lever,
     ///   4. the four fingers curl around the bar.
     /// Done by rotating the bones in LateUpdate, so it does not depend on the player controller having an IK pass.
     ///
     /// Grip points = the lever's interact_point +- GripSpread along the handle (left/right is decided by where the
-    /// player stands), lifted by half the bar height + GripPalmOffset, then shifted by GripUp / GripForward
-    /// (all in the interact_point's own axes, metres).
+    /// player stands), lifted by half the bar height + GripPalmOffset, then shifted by GripUp / GripForward (all in the
+    /// interact_point's own axes, metres).
     ///
-    /// Handle axes (interact_point): right = along the bar, up = bar normal, forward = along the lever towards the pump column.
+    /// Handle axes (interact_point): right = along the bar, up = bar normal, forward = along the lever towards the pump
+    /// column.
     /// </summary>
     internal static class PumpHandIK
     {
         static bool _warned;
 
-        /// Players whose hands were pinned in the last frames (value = frame). Patch_NoLookIkOnPump skips the vanilla head / body look-at IK for them:
-        /// that IK turns the spine and head towards the camera, which moved the shoulders every frame (flicker when the camera went to the side).
+        /// Players whose hands were pinned in the last frames (value = frame). Patch_NoLookIkOnPump skips the vanilla
+        /// head / body look-at IK for them: that IK turns the spine and head towards the camera, which moved the
+        /// shoulders every frame (flicker when the camera went to the side).
         internal static readonly Dictionary<Player, int> Pinned = new Dictionary<Player, int>();
-        internal static bool IsPinned(Player p) { int f; return p != null && Pinned.TryGetValue(p, out f) && Time.frameCount - f <= 3; }
-        const float WristToPalm = 0.06f;        // fallback (no finger bones): the grip point is the palm, the hand bone sits at the wrist
+        internal static bool IsPinned(Player p) { int f; return p != null && Pinned.TryGetValue(p, out f)
+            && Time.frameCount - f <= 3; }
+        // fallback (no finger bones): the grip point is the palm, the hand bone sits at the wrist
+        const float WristToPalm = 0.06f;
         const float BarHalfHeight = 0.036f;     // the crossbar mesh is 7 cm tall
-        const float PalmCentre = 0.6f;          // palm centre = this fraction of the way from the wrist to the middle knuckle
+        // palm centre = this fraction of the way from the wrist to the middle knuckle
+        const float PalmCentre = 0.6f;
         const float WristTwistShare = 0.5f;     // how much of the hand's roll is taken by the forearm
 
         // finger bone chains that curl (index .. little); the thumb keeps its animation pose
         static readonly HumanBodyBones[][] RightFingers =
         {
-            new[] { HumanBodyBones.RightIndexProximal,  HumanBodyBones.RightIndexIntermediate,  HumanBodyBones.RightIndexDistal },
-            new[] { HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal },
-            new[] { HumanBodyBones.RightRingProximal,   HumanBodyBones.RightRingIntermediate,   HumanBodyBones.RightRingDistal },
-            new[] { HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal },
+            new[] { HumanBodyBones.RightIndexProximal,  HumanBodyBones.RightIndexIntermediate,
+                HumanBodyBones.RightIndexDistal },
+            new[] { HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate,
+                HumanBodyBones.RightMiddleDistal },
+            new[] { HumanBodyBones.RightRingProximal,   HumanBodyBones.RightRingIntermediate,
+                HumanBodyBones.RightRingDistal },
+            new[] { HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate,
+                HumanBodyBones.RightLittleDistal },
         };
         static readonly HumanBodyBones[][] LeftFingers =
         {
-            new[] { HumanBodyBones.LeftIndexProximal,  HumanBodyBones.LeftIndexIntermediate,  HumanBodyBones.LeftIndexDistal },
-            new[] { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftMiddleDistal },
-            new[] { HumanBodyBones.LeftRingProximal,   HumanBodyBones.LeftRingIntermediate,   HumanBodyBones.LeftRingDistal },
-            new[] { HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.LeftLittleDistal },
+            new[] { HumanBodyBones.LeftIndexProximal,  HumanBodyBones.LeftIndexIntermediate,
+                HumanBodyBones.LeftIndexDistal },
+            new[] { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate,
+                HumanBodyBones.LeftMiddleDistal },
+            new[] { HumanBodyBones.LeftRingProximal,   HumanBodyBones.LeftRingIntermediate,
+                HumanBodyBones.LeftRingDistal },
+            new[] { HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate,
+                HumanBodyBones.LeftLittleDistal },
         };
-        static readonly HumanBodyBones[] RightThumb = { HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal };
-        static readonly HumanBodyBones[] LeftThumb  = { HumanBodyBones.LeftThumbProximal,  HumanBodyBones.LeftThumbIntermediate,  HumanBodyBones.LeftThumbDistal };
+        static readonly HumanBodyBones[] RightThumb = { HumanBodyBones.RightThumbProximal,
+            HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal };
+        static readonly HumanBodyBones[] LeftThumb  = { HumanBodyBones.LeftThumbProximal,
+            HumanBodyBones.LeftThumbIntermediate,  HumanBodyBones.LeftThumbDistal };
         static readonly float[] ThumbAngles = { 25f, 35f, 30f };    // degrees per joint at ThumbCurl = 1
-        static readonly Dictionary<Transform, float> ThumbSign = new Dictionary<Transform, float>();   // which way is "away from the fist" for a thumb bone (decided once)
-        // curl per joint (degrees at FingerCurl = 1): knuckle, middle joint, fingertip joint; the little finger wraps a bit more
+        // which way is "away from the fist" for a thumb bone (decided once)
+        static readonly Dictionary<Transform, float> ThumbSign = new Dictionary<Transform, float>();
+        // curl per joint (degrees at FingerCurl = 1): knuckle, middle joint, fingertip joint; the little finger wraps a
+        // bit more
         static readonly float[] CurlAngles = { 70f, 80f, 40f };
         static readonly float[] FingerScale = { 0.9f, 1f, 1f, 1.1f };
 
@@ -61,18 +79,23 @@ namespace DrainTarPit.Pump
         sealed class Saved { public Quaternion Base, Applied; }
         static readonly Dictionary<Transform, Saved> Fingers = new();
 
-        const float ReachComfort = 0.97f;       // AutoReach wants the wrist within this fraction of the full arm length; the IK never stretches the arm further than this (a fully straight arm makes the elbow direction flip)
-        const float PoleSmooth = 14f;           // 1/s: how fast the elbow bend direction may change (low-pass, stops the elbow flicker)
-        static readonly Dictionary<Transform, Vector3> Poles = new Dictionary<Transform, Vector3>();   // last elbow bend direction per upper-arm bone
+        // AutoReach wants the wrist within this fraction of the full arm length; the IK never stretches the arm further
+        // than this (a fully straight arm makes the elbow direction flip)
+        const float ReachComfort = 0.97f;
+        // 1/s: how fast the elbow bend direction may change (low-pass, stops the elbow flicker)
+        const float PoleSmooth = 14f;
+        // last elbow bend direction per upper-arm bone
+        static readonly Dictionary<Transform, Vector3> Poles = new Dictionary<Transform, Vector3>();
 
-        /// Returns how many metres the wrist target is out of (comfortable) arm reach for the worse of the two hands
-        /// (0 = both hands reach). PumpController uses it to lift the player (AutoReach).
+        /// Returns how many metres the wrist target is out of (comfortable) arm reach for the worse of the two hands (0
+        /// = both hands reach). PumpController uses it to lift the player (AutoReach).
         public static float Apply(Player p, Transform handle, float weight)
         {
             var a = PlayerPumpAnimations.AnimatorOf(p);
             if (a == null || !a.isHuman)
             {
-                if (!_warned) { _warned = true; Plugin.Log.LogWarning("Pump hand IK: player animator is not humanoid - hands will not be pinned to the lever."); }
+                if (!_warned) { _warned = true; Plugin.Log.LogWarning("Pump hand IK: player animator is not humanoid " +
+                    "- hands will not be pinned to the lever."); }
                 return 0f;
             }
 
@@ -95,9 +118,36 @@ namespace DrainTarPit.Pump
         public static void Release(Player p)
         {
             if (p != null) Pinned.Remove(p);
-            if (Poles.Count > 0) { var dead = new List<Transform>(); foreach (var kv in Poles) if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead.Add(kv.Key); foreach (var t in dead) Poles.Remove(t); }
-            if (ThumbSign.Count > 0) { var dead2 = new List<Transform>(); foreach (var kv in ThumbSign) if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead2.Add(kv.Key); foreach (var t in dead2) ThumbSign.Remove(t); }
-            if (BendState.Count > 0) { var dead3 = new List<Animator>(); foreach (var kv in BendState) if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform))) dead3.Add(kv.Key); foreach (var k in dead3) BendState.Remove(k); }
+            if (Poles.Count > 0)
+            {
+                var dead = new List<Transform>();
+                foreach (var kv in Poles)
+                {
+                    if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead.Add(kv.Key);
+                }
+
+                foreach (var t in dead) Poles.Remove(t);
+            }
+            if (ThumbSign.Count > 0)
+            {
+                var dead2 = new List<Transform>();
+                foreach (var kv in ThumbSign)
+                {
+                    if (kv.Key == null || (p != null && kv.Key.IsChildOf(p.transform))) dead2.Add(kv.Key);
+                }
+
+                foreach (var t in dead2) ThumbSign.Remove(t);
+            }
+            if (BendState.Count > 0)
+            {
+                var dead3 = new List<Animator>();
+                foreach (var kv in BendState)
+                {
+                    if (kv.Key == null || (p != null && kv.Key.transform.IsChildOf(p.transform))) dead3.Add(kv.Key);
+                }
+
+                foreach (var k in dead3) BendState.Remove(k);
+            }
             if (HipPos.Count > 0)
             {
                 var deadH = new List<Transform>();
@@ -158,7 +208,8 @@ namespace DrainTarPit.Pump
                 if (forearm.sqrMagnitude > 1e-6f)
                 {
                     Quaternion twist = TwistAround(roll, forearm.normalized);
-                    B.rotation = Quaternion.Slerp(Quaternion.identity, twist, WristTwistShare * w) * B.rotation;   // moves the hand along
+                    // moves the hand along
+                    B.rotation = Quaternion.Slerp(Quaternion.identity, twist, WristTwistShare * w) * B.rotation;
                 }
             }
             if (HandFrame(a, C, isRight, out f, out n, out palm))
@@ -171,7 +222,8 @@ namespace DrainTarPit.Pump
             float curl = ModSettings.FingerCurl.Value * w;
             if (curl > 0.001f && HandFrame(a, C, isRight, out f, out n, out palm))
             {
-                Vector3 axis = Vector3.Cross(f, n).normalized;       // rotating by + about this axis swings the fingertips towards the palm side
+                // rotating by + about this axis swings the fingertips towards the palm side
+                Vector3 axis = Vector3.Cross(f, n).normalized;
                 var chains = isRight ? RightFingers : LeftFingers;
                 for (int i = 0; i < chains.Length; i++)
                     for (int j = 0; j < chains[i].Length; j++)
@@ -188,21 +240,25 @@ namespace DrainTarPit.Pump
             return short_;
         }
 
-        /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the humanoid
-        /// finger bones. false when the rig has no finger bones.
+        /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the
+        /// humanoid finger bones. false when the rig has no finger bones.
         static bool HandFrame(Animator a, Transform hand, bool isRight, out Vector3 f, out Vector3 n, out Vector3 palm)
         {
             f = n = Vector3.zero; palm = hand.position;
-            var mid = a.GetBoneTransform(isRight ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-            var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
-            var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+            var mid = a.GetBoneTransform(isRight ? HumanBodyBones.RightMiddleProximal
+                : HumanBodyBones.LeftMiddleProximal);
+            var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal
+                : HumanBodyBones.LeftIndexProximal);
+            var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal
+                : HumanBodyBones.LeftLittleProximal);
             if (mid == null || idx == null || lit == null) return false;
 
             Vector3 toMid = mid.position - hand.position;
             if (toMid.sqrMagnitude < 1e-6f) return false;
             f = toMid.normalized;
             Vector3 across = idx.position - lit.position;                 // little finger -> index finger
-            n = Vector3.Cross(f, across);                                 // right hand: out of the palm; the left hand is mirrored
+            // right hand: out of the palm; the left hand is mirrored
+            n = Vector3.Cross(f, across);
             if (n.sqrMagnitude < 1e-8f) return false;
             n.Normalize();
             if (!isRight) n = -n;
@@ -220,7 +276,8 @@ namespace DrainTarPit.Pump
             return new Quaternion(proj.x / m, proj.y / m, proj.z / m, q.w / m);
         }
 
-        static void CurlBone(Transform t, Vector3 axis, float degrees) { ApplyDelta(t, Quaternion.AngleAxis(degrees, axis)); }
+        static void CurlBone(Transform t, Vector3 axis, float degrees) { ApplyDelta(t, Quaternion.AngleAxis(degrees,
+            axis)); }
 
         /// Rotates a finger/thumb bone by a world-space delta on top of the animator's pose (see Saved).
         static void ApplyDelta(Transform t, Quaternion worldDelta)
@@ -228,22 +285,26 @@ namespace DrainTarPit.Pump
             Saved s;
             if (Fingers.TryGetValue(t, out s))
             {
-                if (Quaternion.Angle(t.localRotation, s.Applied) < 0.01f) t.localRotation = s.Base;   // the animator did not rewrite it: start from the original pose
-                else s.Base = t.localRotation;                                                           // animator wrote a fresh pose: that is the new base
+                // the animator did not rewrite it: start from the original pose
+                if (Quaternion.Angle(t.localRotation, s.Applied) < 0.01f) t.localRotation = s.Base;
+                // animator wrote a fresh pose: that is the new base
+                else s.Base = t.localRotation;
             }
             else { s = new Saved { Base = t.localRotation }; Fingers[t] = s; }
             t.rotation = worldDelta * t.rotation;
             s.Applied = t.localRotation;
         }
 
-        /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three joints
-        /// curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
+        /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three
+        /// joints curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
         static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
         {
             var chain = isRight ? RightThumb : LeftThumb;
             var b0 = a.GetBoneTransform(chain[0]); if (b0 == null) return;
-            var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
-            var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+            var idx = a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal
+                : HumanBodyBones.LeftIndexProximal);
+            var lit = a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal
+                : HumanBodyBones.LeftLittleProximal);
             Vector3 axis = Vector3.Cross(f, n).normalized;
 
             for (int j = 0; j < chain.Length; j++)
@@ -255,7 +316,8 @@ namespace DrainTarPit.Pump
                     float sign;
                     if (!ThumbSign.TryGetValue(b0, out sign))
                     {
-                        // decide once: rotate a little about the palm normal, keep the direction that moves the thumb towards the thumb side of the hand
+                        // decide once: rotate a little about the palm normal, keep the direction that moves the thumb
+                        // towards the thumb side of the hand
                         var tip = a.GetBoneTransform(chain[2]) ?? a.GetBoneTransform(chain[1]);
                         Vector3 side = (idx.position - lit.position).normalized;
                         Vector3 d = (tip != null ? tip.position : b0.position + f * 0.05f) - b0.position;
@@ -268,26 +330,32 @@ namespace DrainTarPit.Pump
             }
         }
 
-        // --- reach assist: bend the back, then the knees ----------------------------------------------------------------------
-        // The lever handle is out of arm's reach at the bottom of the stroke. Before the arm IK runs, the shoulders are brought to
-        // the handle: the spine chain bends forward (up to MaxBackBend degrees, spread over Spine / Chest / UpperChest), and if that is
-        // still not enough the hips sink (MaxKneeBend m) with the feet kept on the ground by a two-bone leg IK. The amounts are found
-        // per frame (bisection on how far the hands are out of reach) and smoothed, so the player follows the lever down and up.
-        static readonly Dictionary<Animator, float[]> BendState = new();                // smoothed { back degrees, hip drop m }
-        static readonly Dictionary<Transform, Vector3[]> HipPos = new();                // hips: { animator's local position, what we set }
+        // --- reach assist: bend the back, then the knees
+        // ---------------------------------------------------------------------- The lever handle is out of arm's reach
+        // at the bottom of the stroke. Before the arm IK runs, the shoulders are brought to the handle: the spine chain
+        // bends forward (up to MaxBackBend degrees, spread over Spine / Chest / UpperChest), and if that is still not
+        // enough the hips sink (MaxKneeBend m) with the feet kept on the ground by a two-bone leg IK. The amounts are
+        // found per frame (bisection on how far the hands are out of reach) and smoothed, so the player follows the
+        // lever down and up.
+        // smoothed { back degrees, hip drop m }
+        static readonly Dictionary<Animator, float[]> BendState = new();
+        // hips: { animator's local position, what we set }
+        static readonly Dictionary<Transform, Vector3[]> HipPos = new();
         static readonly Transform[] BB = new Transform[3];
         static readonly float[] BW = { 0.4f, 0.35f, 0.25f };
         static readonly Quaternion[] BSnap = new Quaternion[3];
         const float ReachMargin = 0.03f;        // keep the arms this far from straight (m)
         const float PalmBeyondWrist = 0.05f;    // the grip point is on the palm, a bit beyond the wrist
 
-        // puts a bone back to the animator's pose when it still holds exactly what we set last frame (the animator did not rewrite it)
+        // puts a bone back to the animator's pose when it still holds exactly what we set last frame (the animator did
+        // not rewrite it)
         static void Begin(Transform t)
         {
             Saved s;
             if (Fingers.TryGetValue(t, out s))
             {
-                if (Quaternion.Angle(t.localRotation, s.Applied) < 0.01f) t.localRotation = s.Base; else s.Base = t.localRotation;
+                if (Quaternion.Angle(t.localRotation,
+                    s.Applied) < 0.01f) t.localRotation = s.Base; else s.Base = t.localRotation;
             }
             else Fingers[t] = new Saved { Base = t.localRotation, Applied = t.localRotation };
         }
@@ -305,27 +373,43 @@ namespace DrainTarPit.Pump
             if (drop > 0f) hips.position -= Vector3.up * drop;
             for (int i = 0; i < 3; i++) if (BB[i] != null) BB[i].localRotation = BSnap[i];
             if (degrees != 0f)
-                for (int i = 0; i < 3; i++) if (BB[i] != null) BB[i].rotation = Quaternion.AngleAxis(degrees * BW[i], axis) * BB[i].rotation;
+                for (int i = 0; i < 3; i++) if (BB[i] != null) BB[i].rotation = Quaternion.AngleAxis(degrees * BW[i],
+                    axis) * BB[i].rotation;
         }
 
         static void ReachBend(Player p, Animator a, Vector3 rightGrip, Vector3 leftGrip, float w)
         {
             var hips = a.GetBoneTransform(HumanBodyBones.Hips);
-            BB[0] = a.GetBoneTransform(HumanBodyBones.Spine); BB[1] = a.GetBoneTransform(HumanBodyBones.Chest); BB[2] = a.GetBoneTransform(HumanBodyBones.UpperChest);
-            var rA = a.GetBoneTransform(HumanBodyBones.RightUpperArm); var rB = a.GetBoneTransform(HumanBodyBones.RightLowerArm); var rC = a.GetBoneTransform(HumanBodyBones.RightHand);
-            var lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm); var lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm); var lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
-            if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null || lC == null) return;
+            BB[0] = a.GetBoneTransform(HumanBodyBones.Spine);
+            BB[1] = a.GetBoneTransform(HumanBodyBones.Chest);
+            BB[2] = a.GetBoneTransform(HumanBodyBones.UpperChest);
+            var rA = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var rB = a.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var rC = a.GetBoneTransform(HumanBodyBones.RightHand);
+            var lA = a.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var lB = a.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            var lC = a.GetBoneTransform(HumanBodyBones.LeftHand);
+            if (hips == null || BB[0] == null || rA == null || rB == null || rC == null || lA == null || lB == null
+                || lC == null) return;
             float maxDeg = ModSettings.MaxBackBend.Value, maxDrop = ModSettings.MaxKneeBend.Value;
             if (maxDeg <= 0.01f && maxDrop <= 0.001f) return;
 
             // legs: remember where the feet are before anything moves
-            var uL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var kL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var fL = a.GetBoneTransform(HumanBodyBones.LeftFoot);
-            var uR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg); var kR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg); var fR = a.GetBoneTransform(HumanBodyBones.RightFoot);
+            var uL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var kL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            var fL = a.GetBoneTransform(HumanBodyBones.LeftFoot);
+            var uR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var kR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            var fR = a.GetBoneTransform(HumanBodyBones.RightFoot);
             bool legs = uL != null && kL != null && fL != null && uR != null && kR != null && fR != null;
 
             // the animator's pose (undo what we added last frame if the animator did not rewrite the bones)
             Vector3[] hp;
-            if (HipPos.TryGetValue(hips, out hp)) { if ((hips.localPosition - hp[1]).sqrMagnitude < 1e-8f) hips.localPosition = hp[0]; else hp[0] = hips.localPosition; }
+            if (HipPos.TryGetValue(hips, out hp))
+            {
+                if ((hips.localPosition - hp[1]).sqrMagnitude < 1e-8f) hips.localPosition = hp[0];
+                else hp[0] = hips.localPosition;
+            }
             else HipPos[hips] = hp = new[] { hips.localPosition, hips.localPosition };
             for (int i = 0; i < 3; i++) if (BB[i] != null) Begin(BB[i]);
             if (legs) { Begin(uL); Begin(kL); Begin(fL); Begin(uR); Begin(kR); Begin(fR); }
@@ -336,9 +420,10 @@ namespace DrainTarPit.Pump
             for (int i = 0; i < 3; i++) BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
             Vector3 right = p.transform.right;
 
-            // forward bend = positive rotation about the player's right axis (Unity: AngleAxis(+, right) tips "up" towards "forward").
-            // Fixed on purpose: the old "try both directions, keep the closer one" decision flipped from frame to frame when the camera
-            // twisted the torso, and the whole back snapped between leaning forwards and backwards (the flicker).
+            // forward bend = positive rotation about the player's right axis (Unity: AngleAxis(+, right) tips "up"
+            // towards "forward"). Fixed on purpose: the old "try both directions, keep the closer one" decision flipped
+            // from frame to frame when the camera twisted the torso, and the whole back snapped between leaning
+            // forwards and backwards (the flicker).
             Vector3 axis = right;
 
             float wantDeg = 0f, wantDrop = 0f;
@@ -375,7 +460,8 @@ namespace DrainTarPit.Pump
                             {
                                 float mid = 0.5f * (lo + hi);
                                 BendPose(hips, hipsLocal, axis, maxDeg, mid);
-                                float s = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC, leftGrip));
+                                float s = Mathf.Max(OutOfReach(rA, rB, rC, rightGrip), OutOfReach(lA, lB, lC,
+                                    leftGrip));
                                 if (s > -ReachMargin) lo = mid; else hi = mid;
                             }
                             wantDrop = hi;
@@ -426,7 +512,8 @@ namespace DrainTarPit.Pump
         }
 
         /// Two-bone IK: swings the upper arm and forearm so the wrist (hand bone) ends up on `wrist`.
-        static float Arm(Transform A, Transform B, Transform C, Vector3 wristTarget, float w, Vector3 side, bool isRight)
+        static float Arm(Transform A, Transform B, Transform C, Vector3 wristTarget, float w, Vector3 side,
+            bool isRight)
         {
             Vector3 pa = A.position, pb = B.position, pc = C.position;
             float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
@@ -437,8 +524,9 @@ namespace DrainTarPit.Pump
             float d = Mathf.Clamp(toT.magnitude, 0.05f, (l1 + l2) * ReachComfort);
             Vector3 dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : (pc - pa).normalized;
 
-            // elbow bend direction: purely geometric (elbow down and a little outwards), NOT read from the animated arm. The animated arm
-            // is moved around by the camera look-at / back bend every frame, which made the elbow jump. Low-pass filtered on top.
+            // elbow bend direction: purely geometric (elbow down and a little outwards), NOT read from the animated
+            // arm. The animated arm is moved around by the camera look-at / back bend every frame, which made the elbow
+            // jump. Low-pass filtered on top.
             Vector3 outward = (isRight ? 1f : -1f) * side;
             Vector3 hint = Vector3.ProjectOnPlane(Vector3.down + outward * 0.45f, dir);
             if (hint.sqrMagnitude < 1e-6f) hint = Vector3.ProjectOnPlane(outward, dir);

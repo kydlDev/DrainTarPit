@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using NUnit.Framework;
 
 namespace DrainTarPit.Tests.Integration;
 
@@ -30,7 +29,7 @@ public class ReturnNameRulesTests
         }
 
         return dir ?? throw new DirectoryNotFoundException("no folder with src and tests above " +
-                                                          AppDomain.CurrentDomain.BaseDirectory);
+                                                           AppDomain.CurrentDomain.BaseDirectory);
     }
 
     private static bool HasSrcAndTests(string dir)
