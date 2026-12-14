@@ -10,16 +10,6 @@ namespace DrainTarPit.Pump;
 
 /// The pump prefab's lever Animator: sets a parameter whatever its declared type is (bool or trigger) and warns once
 /// about a missing one.
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal sealed class PumpLever
 {
     private const double Number2 = 2d;

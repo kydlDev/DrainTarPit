@@ -20,19 +20,6 @@ namespace DrainTarPit;
 ///     clamped by the entry's range as usual) and a warning names the line. Setting the value writes it back with a
 ///     dot, so the warning appears once. Text entries and whole numbers are never touched.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S1168:Empty arrays and collections should be returned instead of null",
-    Justification =
-        "null means \"no value\" here and every caller tests for it; an empty array would hide the difference")]
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal static class ModSettingsCommaFix
 {
     private const double Number2 = 2d;

@@ -11,8 +11,6 @@ namespace DrainTarPit.Effects;
 ///     Where a pour stream comes down and how long after the start the first droplets arrive (the splash sound plays
 ///     then).
 /// </summary>
-[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
-    Justification = "Small value type used as a plain record; never compared or used as a key")]
 internal readonly struct StreamLanding
 {
     internal StreamLanding(Vector3 point, float fallSeconds)

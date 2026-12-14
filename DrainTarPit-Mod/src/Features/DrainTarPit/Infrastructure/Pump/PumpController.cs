@@ -27,23 +27,6 @@ namespace DrainTarPit.Pump;
 ///     links are derived from the placed pieces' positions (HoseNetwork), so nothing is stored for them.
 /// </summary>
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
-[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
-    Justification = "Composition root of the feature; splitting would only move the same dependencies")]
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;

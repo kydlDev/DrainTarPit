@@ -13,33 +13,6 @@ namespace DrainTarPit.Effects;
 
 /// The sounds of the pump effects (PumpFx): the recordings (asset bundles), one voice per clip with tail fade, the
 /// synthesised stroke fallback.
-[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
-    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
-[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
-    Justification = "Small value type used as a plain record; never compared or used as a key")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell",
-    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal static partial class PumpFxSound
 {
     private const uint LcgMultiplier = 1664525u; // the classic LCG pair (Numerical Recipes)

@@ -13,11 +13,6 @@ namespace DrainTarPit.Pump;
 ///     One pump stroke (split out of PumpController, release gate G04): stamina, hose + pit check, the tar request, the
 ///     counter and the effects.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal static class PumpStroke
 {
     /// <summary>

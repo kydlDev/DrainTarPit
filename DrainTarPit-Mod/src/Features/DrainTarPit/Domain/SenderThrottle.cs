@@ -15,11 +15,6 @@ namespace DrainTarPit.Drain;
 ///     per player id ever seen until restart). Entries that have not asked for PruneAfter seconds are dropped once the
 ///     table holds more than PruneAbove senders.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal sealed class SenderThrottle
 {
     private const double Number2 = 2d;

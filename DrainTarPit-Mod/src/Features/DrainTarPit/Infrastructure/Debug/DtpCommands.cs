@@ -18,16 +18,6 @@ namespace DrainTarPit.Debug;
 // Console helpers for the in-game load test (F5 console).
 //   dtp_info - log bundle/shader/animator status dtp_spawn [prefab] - spawn a piece 3 m in front of you (default
 //   DTP_Pump_Manual) dtp_anim active|pump|off - poke the nearest pump's animator
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
-        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
-        "refactor")]
 internal class DtpCommands : KyCommand
 {
     private const double Number2 = 2d;

@@ -12,11 +12,6 @@ using static DrainTarPit.Drain.TarPitSettle;
 
 namespace DrainTarPit.Drain;
 
-[SuppressMessage("Major Code Smell",
-    "S3218:Inner class members should not shadow outer class \"static\" or type members",
-    Justification = "Nested type field deliberately mirrors the outer name")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static partial class TarPitHooks
 {
     [HarmonyPatch(typeof(LiquidVolume), "GetSurface", typeof(Vector3))]

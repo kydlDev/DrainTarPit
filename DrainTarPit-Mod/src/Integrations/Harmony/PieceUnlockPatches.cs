@@ -12,8 +12,6 @@ namespace DrainTarPit.Building;
 ///     <see cref="PieceUnlock" />).
 /// </summary>
 [HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Piece), typeof(Player.RequirementMode))]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Player_HaveRequirements_Unlock
 {
     private const double Number2 = 2d;

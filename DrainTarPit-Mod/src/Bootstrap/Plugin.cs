@@ -22,16 +22,6 @@ namespace DrainTarPit;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
-    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
-[SuppressMessage("Major Code Smell", "S2931:Classes with \"IDisposable\" members should implement \"IDisposable\"",
-    Justification = "The plugin and its watcher live as long as the game process")]
-[SuppressMessage("Major Code Smell", "S2696:Instance members should not write to \"static\" fields",
-    Justification = "The plugin instance sets its own static singleton once in Awake")]
-[SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
-    Justification = "Public constants are the stable ZDO/prefab keys that other mods and saved worlds read")]
-[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
 public class Plugin : BaseUnityPlugin
 {
     private const int Number3 = 3;

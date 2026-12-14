@@ -13,8 +13,6 @@ using UnityEngine;
 namespace DrainTarPit.Building;
 
 [HarmonyPatch(typeof(Player), "UpdatePlacementGhost")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Patch_UpdatePlacementGhost
 {
     private const double Number22 = 2d;
@@ -84,8 +82,6 @@ internal static class Patch_UpdatePlacementGhost
 }
 
 [HarmonyPatch(typeof(Player), "UpdatePlacement")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Patch_UpdatePlacement
 {
     private const double Number2 = 2d;

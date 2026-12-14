@@ -11,8 +11,6 @@ namespace DrainTarPit.Pump;
 
 /// Lets the pump play the Exit clip before the player is released, and cleans up when the player leaves.
 [HarmonyPatch(typeof(Player), "AttachStop")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Patch_PlayerAttachStop
 {
     private const double Number23 = 2d;
@@ -57,8 +55,6 @@ internal static class Patch_PlayerAttachStop
 /// Getting hit while pumping throws the player off the pump (no Exit clip). Player.OnDamaged runs when damage was
 /// applied.
 [HarmonyPatch(typeof(Player), "OnDamaged")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Patch_PumpUserDamaged
 {
     private const double Number22 = 2d;
@@ -84,8 +80,6 @@ internal static class Patch_PumpUserDamaged
 /// arm IK and the back bend - moved with every camera movement (flicker, worst with the camera at the side). The head
 /// simply keeps the animation's pose while pumping.
 [HarmonyPatch]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
 internal static class Patch_NoLookIkOnPump
 {
     private const double Number2 = 2d;
