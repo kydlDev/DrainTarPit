@@ -20,6 +20,27 @@ namespace DrainTarPit.Effects;
     Justification = "Small value type used as a plain record; never compared or used as a key")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
     Justification = "Harmony patch methods and Unity messages are found by name or attribute at runtime")]
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell",
+    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PumpFxSound
 {
     private const uint LcgMultiplier = 1664525u; // the classic LCG pair (Numerical Recipes)
@@ -530,7 +551,7 @@ internal static class PumpFxSound
                 $"SfxVoice.MakeStroke: building the stroke noise at {Rate} Hz");
         }
 
-        int n = (int)(0.7f * Rate);
+        const int n = (int)(0.7f * Rate);
         float[] d = new float[n];
         uint seed = 7;
         float lp = 0f;

@@ -30,7 +30,22 @@ namespace DrainTarPit.Pump;
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
 [SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
     Justification = "Composition root of the feature; splitting would only move the same dependencies")]
-public class PumpController : MonoBehaviour, Hoverable, Interactable
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;
     private const float Number0p2 = 0.2f;
@@ -522,44 +537,6 @@ public class PumpController : MonoBehaviour, Hoverable, Interactable
         }
 
         _ikWeight = 0f;
-    }
-
-    public string DescribeState()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"PumpController.DescribeState: pump {name}");
-        }
-
-        ZDO z = Zdo;
-        if (z == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PumpController.DescribeState: returns \"no ZDO\" (line 468) - pump {name}, zdo={z != null}");
-            }
-
-            return "no ZDO";
-        }
-
-        return "user=" + z.GetLong(PumpZdo.User) + " (" + z.GetString(PumpZdo.UserName) + ") owner=" +
-               _nview.IsOwner() +
-               " phase=" + (PumpPhase)z.GetInt(PumpZdo.Phase) + "#" + z.GetInt(PumpZdo.PhaseSeq) +
-               " active=" + z.GetBool(PumpZdo.Active) + " pumping=" + z.GetBool(PumpZdo.Pumping) + " strokes=" +
-               z.GetInt(PumpZdo.Strokes) +
-               " local: hasUser=" + _hasUser + " observing=" + (_observer.Remote != null);
-    }
-
-    public string DescribeAnimator()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpController.DescribeAnimator", Number2,
-                $"PumpController.DescribeAnimator(): tick={Environment.TickCount}");
-        }
-
-        return _lever.Describe();
     }
 
     // --- mounting -------------------------------------------------------------------------------------------------

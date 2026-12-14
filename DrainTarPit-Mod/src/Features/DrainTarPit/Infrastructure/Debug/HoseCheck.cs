@@ -1,5 +1,6 @@
 // HoseCheck.cs - Console `dtp hosecheck` (T-44, user: World Hose Style = Solid but the hoses still look ...
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
@@ -17,6 +18,21 @@ namespace DrainTarPit.Debug;
 ///     writes colours there, e.g. the hammer highlight). That shows whether the transparency comes from our material or
 ///     elsewhere.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class HoseCheck
 {
     private const float Number50 = 50f;
@@ -84,12 +100,20 @@ internal static class HoseCheck
         var sb = new StringBuilder();
         ZNetView nv = piece.GetComponent<ZNetView>();
         ZDO z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
+        string look = "none";
+        if (z == null)
+        {
+            look = "no ZDO";
+        }
+        else if (z.GetInt(DtpPiece.ZHoseStyle, -1) >= 0)
+        {
+            look = (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
+                   z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00");
+        }
+
         sb.Append("hosecheck " + piece.name + " (" + how + ") @ " + piece.transform.position.ToString("0.0") +
                   ": stored build look " +
-                  (z == null ? "no ZDO" :
-                      z.GetInt(DtpPiece.ZHoseStyle, -1) < 0 ? "none" :
-                      (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
-                      z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00")) +
+                  look +
                   ", World Hose Style " + ModSettings.WorldHoseStyle.Value + " " +
                   ModSettings.WorldHoseOpacity.Value.ToString("0.00") +
                   ", Build Hose Style " + ModSettings.BuildHoseStyle.Value + ", LODGroup " +

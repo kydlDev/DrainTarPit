@@ -1,6 +1,7 @@
 // PumpStand.cs - / Where the mounted player stands: stand_point at its prefab position + the configured ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -10,6 +11,16 @@ namespace DrainTarPit.Pump;
 /// Where the mounted player stands: stand_point at its prefab position + the configured offsets (StandHeight /
 /// StandForward / StandSide)
 /// + the AutoReach shift. The player is attached to stand_point, so moving it moves the player.
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal sealed class PumpStand
 {
     private const double Number2 = 2d;

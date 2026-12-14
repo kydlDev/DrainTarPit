@@ -1,6 +1,7 @@
 // PumpClips.cs - / Which player clip belongs to a pump phase (the lower-case names PlayerPumpAnimations ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using DrainTarPit.Effects;
 using KydlCore.Common;
@@ -10,6 +11,11 @@ namespace DrainTarPit.Pump;
 
 /// Which player clip belongs to a pump phase (the lower-case names PlayerPumpAnimations knows) and how long one stroke
 /// takes.
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PumpClips
 {
     private const float Number0p052 = 0.05f;

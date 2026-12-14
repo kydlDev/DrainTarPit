@@ -32,6 +32,16 @@ public enum DtpKind
     Justification = "Serialized or read by other code in the mod; kept public on purpose")]
 [SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
     Justification = "Public constants are the stable ZDO/prefab keys that other mods and saved worlds read")]
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 public class DtpPiece : MonoBehaviour
 {
     private const double Number2 = 2d;

@@ -1,6 +1,7 @@
 // Liquids.cs - Finds out what a strainer tip is sitting in. Tar - a vanilla tar LiquidVolume with at ...
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;
@@ -28,6 +29,11 @@ public enum PumpLiquid
 ///     a pool does (it is a finite volume). Tar is checked first (a pit is never below the water plane, but a tip
 ///     inside tar must never be taken for water).
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class Liquids
 {
     private const double Number2 = 2d;

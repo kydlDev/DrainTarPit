@@ -14,6 +14,11 @@ namespace DrainTarPit.Building;
 /// Turns raw bundle prefabs into something Valheim accepts as a buildable piece.
 [SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
     Justification = "Composition root of the feature; splitting would only move the same dependencies")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PieceSetup
 {
     private const float QuarterTurnDegrees = 90f;

@@ -1,6 +1,7 @@
 // PumpFingers.cs - / Fingers and thumb of a hand pinned to the lever: the four fingers curl around the ...
 
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -9,6 +10,16 @@ namespace DrainTarPit.Pump;
 
 /// Fingers and thumb of a hand pinned to the lever: the four fingers curl around the bar, the thumb swings away from
 /// the fist and curls under it.
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PumpFingers
 {
     private const double Number2 = 2d;

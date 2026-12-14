@@ -1,6 +1,7 @@
 // PumpHandIK.cs - Keeps the mounted player's hands on the lever handle. The player clips are authored ...
 
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -21,6 +22,16 @@ namespace DrainTarPit.Pump;
 ///     GripPalmOffset, then shifted by GripUp / GripForward (all in the interact_point's own axes, metres). Handle axes
 ///     (interact_point): right = along the bar, up = bar normal, forward = along the lever towards the pump column.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static class PumpHandIK
 {
     private const float Number0p012 = 0.01f;

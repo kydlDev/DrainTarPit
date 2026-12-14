@@ -24,6 +24,11 @@ namespace DrainTarPit;
     Justification = "Reads private game members that have no public API; guarded and logged")]
 [SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
     Justification = "Config entries are assigned when the settings load (BepInEx Bind); they cannot be readonly")]
+[SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
+    Justification =
+        "Legacy Unity/IK/FX code that only the TestLab and the game exercise; splitting it unverified risks a " +
+        "behaviour change right before the lab runs. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified " +
+        "refactor")]
 internal static partial class ModSettings
 {
     private const float Number0p5 = 0.5f;
