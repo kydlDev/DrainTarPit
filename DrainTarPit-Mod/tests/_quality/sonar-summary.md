@@ -1,24 +1,23 @@
-# SonarQube DrainTarPit - ERROR (Medium/High impact issues: 1; Sonar server gate: ERROR)
+# SonarQube DrainTarPit - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-14 07:46:12, http://localhost:9000/dashboard?id=DrainTarPit
+Run 2026-12-14 07:56:19, http://localhost:9000/dashboard?id=DrainTarPit
 
 | Measure | Value |
 |---|---|
 | bugs | 2 |
-| code_smells | 227 |
+| code_smells | 226 |
 | coverage | 0.0 |
 | duplicated_lines_density | 0.3 |
 | line_coverage | 0.0 |
-| ncloc | 13652 |
+| ncloc | 13655 |
 | reliability_rating | 2.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |
 | sqale_rating | 1.0 |
 | vulnerabilities | 2 |
 
-## Open issues (231), most severe first
+## Open issues (230), most severe first
 
-- [CRITICAL CODE_SMELL] DrainTarPit : - Provide an 'AssemblyVersion' attribute for assembly 'DrainTarPit'. (csharpsquid:S3904)
 - [MINOR CODE_SMELL] DrainTarPit-Unity/make_textures.py :177 - Replace the unused local variable "f2" with "_". (python:S1481)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/DrainService.cs :341 - Define a constant instead of using this literal '</color>' 6 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/SenderThrottle.cs :116 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -118,3 +117,4 @@ Run 2026-12-14 07:46:12, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :138 - Define a constant instead of using this literal 'WaterAndTarPools' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpController.Part3.cs :96 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPits.cs :208 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpController.cs :282 - Extract this nested code block into a separate method. (csharpsquid:S1199)

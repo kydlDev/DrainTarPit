@@ -10,6 +10,8 @@
 ### Testing
 - Unit tests: 70 passed.
 - Integration tests: 202 passed.
+- TestLab tests (in game with DrakesTestLab): the full suite of 5 tests per run, run 3 times on the release build, all green.
+- Visual tests: 1 (screenshots of the pieces / icons, looked at in the test run).
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
 - Static analysis (SonarQube): no Medium or High issues.
 
