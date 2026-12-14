@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3
+
+### Changed
+- Needs KydlCore 1.2.4 or newer. KydlCore 1.2.4 writes `config/DrainTarPit/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ## 2.0.2
 
 ### New

@@ -14,14 +14,14 @@ using DrainTarPit.Core;
 namespace DrainTarPit;
 
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     public const string ModGuid = "com.kydldev.DrainTarPit";
     public const string ModName = "DrainTarPit";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
-    public const string ModVersion = "2.0.2";
+    public const string ModVersion = "2.0.3";
     public const string BundleName = "draintarpit";
 
     internal static Plugin Instance;
