@@ -281,6 +281,47 @@ internal static partial class MaterialFixer
         m.shader = shader;
         m.shaderKeywords = new string[0]; // drop HDRP keywords (_MASKMAP, _NORMALMAP_TANGENT_SPACE, ...)
 
+        ApplyColourMaps(m, albedo, normal, tint, normalScale);
+        ApplyNoEmission(m);
+        bool useMask = mask != null && ModSettings.UseMaskMap.Value;
+        if (useMask && m.HasProperty("_MetallicTex"))
+        {
+            ApplyPieceMask(m, mask);
+        }
+        else if (useMask && m.HasProperty("_MetallicGlossMap"))
+        {
+            ApplyStandardMask(m, mask);
+        }
+        else
+        {
+            SetFloatIfPresent(m, "_Metallic", metallic);
+            SetFloatIfPresent(m, "_Glossiness", smooth);
+        }
+
+        if (ModSettings.DebugLog.Value)
+        {
+            ModLog.Info("Fixed material " + m.name + " (albedo=" + Name(albedo) + ", normal=" + Name(normal) +
+                        ", mask=" + Name(mask) + ")");
+        }
+    }
+
+    private static void SetFloatIfPresent(Material m, string property, float value)
+    {
+        bool present = m.HasProperty(property);
+        if (present)
+        {
+            m.SetFloat(property, value);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.SetFloatIfPresent", Number2,
+                $"MaterialFixer.SetFloatIfPresent: {property}={value} on {m} (present={present})");
+        }
+    }
+
+    private static void ApplyColourMaps(Material m, Texture albedo, Texture normal, Color tint, float normalScale)
+    {
         Set(m, "_MainTex", Brighten(albedo, ModSettings.AlbedoBrightness.Value));
         if (m.HasProperty("_Color"))
         {
@@ -290,15 +331,20 @@ internal static partial class MaterialFixer
         if (normal != null && m.HasProperty("_BumpMap"))
         {
             m.SetTexture("_BumpMap", normal); // already DXT5nm-swizzled by Unity's Normal-map import (R=1,G=y,A=x)
-            if (m.HasProperty("_BumpScale"))
-            {
-                m.SetFloat("_BumpScale", normalScale);
-            }
-
+            SetFloatIfPresent(m, "_BumpScale", normalScale);
             m.EnableKeyword("_NORMALMAP");
         }
 
-        // HDRP materials carry a legacy white _EmissionColor; Custom/Piece reads it -> everything glows white.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ApplyColourMaps", Number2,
+                $"MaterialFixer.ApplyColourMaps: {m} albedo={albedo}, normal={normal}, tint={tint}");
+        }
+    }
+
+    // HDRP materials carry a legacy white _EmissionColor; Custom/Piece reads it -> everything glows white.
+    private static void ApplyNoEmission(Material m)
+    {
         if (m.HasProperty("_EmissionColor"))
         {
             m.SetColor("_EmissionColor", Color.black);
@@ -315,58 +361,40 @@ internal static partial class MaterialFixer
             m.SetColor("_MetalColor", Color.white);
         }
 
-        bool useMask = mask != null && ModSettings.UseMaskMap.Value;
-        if (useMask && m.HasProperty("_MetallicTex"))
+        if (RuleLog.IsOn())
         {
-            // Valheim Custom/Piece: _MetallicTex (R metal, A smoothness = HDRP mask layout)
-            m.SetTexture("_MetallicTex", mask);
-            if (m.HasProperty("_Metallic"))
-            {
-                m.SetFloat("_Metallic", 1f);
-            }
-
-            if (m.HasProperty("_MetallicAlphaGloss"))
-            {
-                m.SetFloat("_MetallicAlphaGloss", 1f);
-            }
-
-            if (m.HasProperty("_Glossiness"))
-            {
-                m.SetFloat("_Glossiness", 1f);
-            }
+            ModLog.Every("MaterialFixer.ApplyNoEmission", Number2, $"MaterialFixer.ApplyNoEmission: material={m}");
         }
-        else if (useMask && m.HasProperty("_MetallicGlossMap"))
-        {
-            // Standard fallback
-            m.SetTexture("_MetallicGlossMap", mask);
-            m.EnableKeyword("_METALLICGLOSSMAP");
-            if (m.HasProperty("_GlossMapScale"))
-            {
-                m.SetFloat("_GlossMapScale", 1f);
-            }
+    }
 
-            if (m.HasProperty("_OcclusionMap"))
-            {
-                m.SetTexture("_OcclusionMap", mask);
-            }
+    /// Valheim Custom/Piece: _MetallicTex (R metal, A smoothness = HDRP mask layout).
+    private static void ApplyPieceMask(Material m, Texture mask)
+    {
+        m.SetTexture("_MetallicTex", mask);
+        SetFloatIfPresent(m, "_Metallic", 1f);
+        SetFloatIfPresent(m, "_MetallicAlphaGloss", 1f);
+        SetFloatIfPresent(m, "_Glossiness", 1f);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ApplyPieceMask", Number2, $"MaterialFixer.ApplyPieceMask: {m} mask={mask}");
         }
-        else
-        {
-            if (m.HasProperty("_Metallic"))
-            {
-                m.SetFloat("_Metallic", metallic);
-            }
+    }
 
-            if (m.HasProperty("_Glossiness"))
-            {
-                m.SetFloat("_Glossiness", smooth);
-            }
+    /// Standard shader fallback.
+    private static void ApplyStandardMask(Material m, Texture mask)
+    {
+        m.SetTexture("_MetallicGlossMap", mask);
+        m.EnableKeyword("_METALLICGLOSSMAP");
+        SetFloatIfPresent(m, "_GlossMapScale", 1f);
+        if (m.HasProperty("_OcclusionMap"))
+        {
+            m.SetTexture("_OcclusionMap", mask);
         }
 
-        if (ModSettings.DebugLog.Value)
+        if (RuleLog.IsOn())
         {
-            ModLog.Info("Fixed material " + m.name + " (albedo=" + Name(albedo) + ", normal=" + Name(normal) +
-                        ", mask=" + Name(mask) + ")");
+            ModLog.Every("MaterialFixer.ApplyStandardMask", Number2,
+                $"MaterialFixer.ApplyStandardMask: {m} mask={mask}");
         }
     }
 

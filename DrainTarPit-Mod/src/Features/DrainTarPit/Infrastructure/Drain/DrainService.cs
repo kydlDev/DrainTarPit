@@ -187,127 +187,107 @@ internal static partial class DrainService
         if (!ModSettings.AllowWater.Value)
         {
             c.Problem = Loc.T("dtp_err_water_off");
-            {
-                Check checkWater = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.CheckWater:81", Number2, $"Check.CheckWater: returns {checkWater} (line 81)");
-                }
-
-                return checkWater;
-            }
         }
-
-        Vector3 at;
-        if (TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth, out c.Surface,
-                out at, LiquidType.Water)
-            && c.Depth >= ModSettings.MinTarDepth.Value && c.Tip.y <= c.Surface + ModSettings.StrainerReach.Value)
+        else if (TipInWaterPool(c))
         {
-            c.Center = new Vector3(at.x, c.Tip.y, at.z); // pull from the deepest water next to the tip
-            LiquidVolume wp;
-            float wd, ws;
-            if (TarPits.TrySample(c.Nozzle, out wp, out wd, out ws, LiquidType.Water) &&
-                wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + Number0p05)
+            if (NozzleInPoolWater(c) || NozzleInWorldWater(c))
             {
                 c.Problem = Loc.T("dtp_err_nozzle_in_water");
-                {
-                    Check checkWaterResult = c;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("Check.CheckWater:89", Number2,
-                            $"Check.CheckWater: returns {checkWaterResult} (line 89)");
-                    }
-
-                    return checkWaterResult;
-                }
-            }
-
-            float gd, gs;
-            if (Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + Number0p05)
-            {
-                c.Problem = Loc.T("dtp_err_nozzle_in_water");
-                {
-                    Check checkWaterValue = c;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("Check.CheckWater:91", Number2,
-                            $"Check.CheckWater: returns {checkWaterValue} (line 91)");
-                    }
-
-                    return checkWaterValue;
-                }
-            }
-
-            {
-                Check checkWater2 = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.CheckWater:92", Number2, $"Check.CheckWater: returns {checkWater2} (line 92)");
-                }
-
-                return checkWater2;
             }
         }
+        else
+        {
+            CheckWorldWater(c);
+        }
 
+        Check checkWater = c;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.CheckWater:81", Number2,
+                $"Check.CheckWater: returns {checkWater} (problem={c.Problem}, pool={c.Pit})");
+        }
+
+        return checkWater;
+    }
+
+    /// The tip is in a water pool this mod filled and near enough to its surface: pull from its deepest water.
+    private static bool TipInWaterPool(Check c)
+    {
+        Vector3 at;
+        bool inPool = TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth,
+                          out c.Surface, out at, LiquidType.Water)
+                      && c.Depth >= ModSettings.MinTarDepth.Value &&
+                      c.Tip.y <= c.Surface + ModSettings.StrainerReach.Value;
+        if (inPool)
+        {
+            c.Center = new Vector3(at.x, c.Tip.y, at.z);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.TipInWaterPool", Number2,
+                $"Check.TipInWaterPool: returns {inPool} (tip={c.Tip}, depth={c.Depth}, surface={c.Surface})");
+        }
+
+        return inPool;
+    }
+
+    private static bool NozzleInPoolWater(Check c)
+    {
+        LiquidVolume wp;
+        float wd, ws;
+        bool inWater = TarPits.TrySample(c.Nozzle, out wp, out wd, out ws, LiquidType.Water) &&
+                       wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + Number0p05;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.NozzleInPoolWater", Number2,
+                $"Check.NozzleInPoolWater: returns {inWater} (nozzle={c.Nozzle}, depth={wd}, surface={ws})");
+        }
+
+        return inWater;
+    }
+
+    private static bool NozzleInWorldWater(Check c)
+    {
+        float gd, gs;
+        bool inWater = Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + Number0p05;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.NozzleInWorldWater", Number2,
+                $"Check.NozzleInWorldWater: returns {inWater} (nozzle={c.Nozzle}, depth={gd}, surface={gs})");
+        }
+
+        return inWater;
+    }
+
+    /// The tip is not in a pool: the world's water plane has to be under it (and the nozzle must not be in water).
+    private static void CheckWorldWater(Check c)
+    {
         c.Pit = null;
-
         float depth, surface;
         if (!Liquids.WaterDepthAt(c.Tip, out depth, out surface))
         {
             c.Problem = Loc.T("dtp_err_not_in_water");
-            {
-                Check checkWater3 = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.CheckWater:97", Number2, $"Check.CheckWater: returns {checkWater3} (line 97)");
-                }
-
-                return checkWater3;
-            }
         }
-
-        if (c.Tip.y > surface + ModSettings.StrainerReach.Value)
+        else if (c.Tip.y > surface + ModSettings.StrainerReach.Value)
         {
             c.Problem = Loc.T("dtp_err_above_water");
+        }
+        else
+        {
+            c.Depth = depth;
+            c.Surface = surface;
+            c.Center = c.Tip;
+            if (NozzleInWorldWater(c))
             {
-                Check checkWater4 = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.CheckWater:98", Number2, $"Check.CheckWater: returns {checkWater4} (line 98)");
-                }
-
-                return checkWater4;
+                c.Problem = Loc.T("dtp_err_nozzle_in_water");
             }
         }
 
-        c.Depth = depth;
-        c.Surface = surface;
-        c.Center = c.Tip;
-
-        float nd, ns;
-        if (Liquids.WaterDepthAt(c.Nozzle, out nd, out ns) && c.Nozzle.y <= ns + Number0p05)
+        if (RuleLog.IsOn())
         {
-            c.Problem = Loc.T("dtp_err_nozzle_in_water");
-            {
-                Check checkWater5 = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.CheckWater:104", Number2,
-                        $"Check.CheckWater: returns {checkWater5} (line 104)");
-                }
-
-                return checkWater5;
-            }
-        }
-
-        {
-            Check checkWater6 = c;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.CheckWater:105", Number2, $"Check.CheckWater: returns {checkWater6} (line 105)");
-            }
-
-            return checkWater6;
+            ModLog.Every("Check.CheckWorldWater", Number2,
+                $"Check.CheckWorldWater: problem={c.Problem}, tip={c.Tip}, depth={depth}, surface={surface}");
         }
     }
 

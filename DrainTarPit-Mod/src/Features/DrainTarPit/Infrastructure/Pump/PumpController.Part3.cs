@@ -67,8 +67,11 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    private void UserUpdate()
+    /// True when the player is no longer on the pump (left by some other route, or pushed too far away): the exit has
+    /// been handled here.
+    private bool PlayerLeft()
     {
+        bool left = true;
         if (_user == null || _user.IsDead() || !_user.IsAttached() ||
             FAttachPoint.GetValue(_user) as Transform != StandPoint)
         {
@@ -76,61 +79,32 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             ModLog.Info("Pump: player is no longer attached to the pump (dead=" + (_user != null && _user.IsDead()) +
                         ", attached=" + (_user != null && _user.IsAttached()) + ")");
             OnDetached();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpController.UserUpdate:313", Number2,
-                        $"PumpController.UserUpdate: returns (line 877) - phase={_phase}");
-                }
-
-                return;
-            }
         }
-
-        if (StandPoint != null && Vector3.Distance(_user.transform.position, StandPoint.position) >
-            ModSettings.MaxPumpDistance.Value)
+        else if (StandPoint != null && Vector3.Distance(_user.transform.position, StandPoint.position) >
+                 ModSettings.MaxPumpDistance.Value)
         {
             // pushed / pulled away from the pump
             ModLog.Info($"Pump: player is too far from the stand point - stepping off (phase={_phase})");
             FinishExit();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpController.UserUpdate:319", Number2,
-                        $"PumpController.UserUpdate: returns (line 894) - phase={_phase}");
-                }
-
-                return;
-            }
         }
-
-        ReadHold();
-
-        if (!PlayerPumpAnimations.Ready)
+        else
         {
-            PlayerPumpAnimations.TryDetect(_user);
-            if (!PlayerPumpAnimations.Ready)
-            {
-                if (_exitRequested)
-                {
-                    FinishExit();
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("PumpController.UserUpdate:327", Number2,
-                            $"PumpController.UserUpdate: returns (line 917) - when _exitRequested: " +
-                            $"_exitRequested={_exitRequested}");
-                    }
-
-                    return;
-                }
-            }
+            left = false;
         }
 
-        // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so
-        // the lever's Cycle state (which only leaves at the end of a loop) and the player clip end together
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.PlayerLeft", Number2,
+                $"PumpController.PlayerLeft: returns {left} (phase={_phase})");
+        }
+
+        return left;
+    }
+
+    // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so
+    // the lever's Cycle state (which only leaves at the end of a loop) and the player clip end together
+    private void ContinueCycle()
+    {
         if (_phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt)
         {
             bool go = _wantCycle && !_exitRequested;
@@ -151,62 +125,127 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 SetPumping(false);
                 _phaseEnd = _cycleCheckAt + CycleLead;
             }
-        }
 
-        if (_phaseStarted && Time.time >= _phaseEnd)
-        {
-            switch (_phase)
+            if (RuleLog.IsOn())
             {
-                case PumpPhase.Exit:
-                    FinishExit();
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("PumpController.UserUpdate:344", Number2,
-                            $"PumpController.UserUpdate: returns (line 344) - phase={_phase}");
-                    }
-
-                    return;
-                // the lever goes Push -> Pull on its own
-                case PumpPhase.Push:
-                    SetPhase(PumpPhase.Pull);
-                    break;
-                // Enter / Pull / Cycle finished
-                default:
-                    SetPhase(PumpPhase.Idle);
-                    break;
+                ModLog.Every("PumpController.ContinueCycle", Number2,
+                    $"PumpController.ContinueCycle: go={go}, stopping={_cycleStopping}, nextCheck={_cycleCheckAt}");
             }
         }
+    }
 
-        if (_phase == PumpPhase.Idle) // ready for the next thing; whatever is picked starts in this same frame
+    /// The current phase has run its course: Exit finishes (true), Push goes on to Pull, the rest go back to Idle.
+    private bool PhaseEnded()
+    {
+        bool finished = _phase == PumpPhase.Exit;
+        if (finished)
         {
-            if (_exitRequested)
+            FinishExit();
+        }
+        else if (_phase == PumpPhase.Push)
+        {
+            SetPhase(PumpPhase.Pull); // the lever goes Push -> Pull on its own
+        }
+        else
+        {
+            SetPhase(PumpPhase.Idle); // Enter / Pull / Cycle finished
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.PhaseEnded", Number2,
+                $"PumpController.PhaseEnded: returns {finished} (phase={_phase})");
+        }
+
+        return finished;
+    }
+
+    /// Idle = ready for the next thing; whatever is picked starts in this same frame.
+    private void PickNext()
+    {
+        if (_exitRequested)
+        {
+            SetPhase(PumpPhase.Exit);
+        }
+        else if (_wantCycle)
+        {
+            if (TryStroke(_user, PumpClips.CycleTiming(0f)) && !_lastDry)
             {
-                SetPhase(PumpPhase.Exit);
-            }
-            else if (_wantCycle)
-            {
-                if (TryStroke(_user, PumpClips.CycleTiming(0f)) && !_lastDry)
-                {
-                    SetPhase(PumpPhase.Cycle);
-                }
-                else
-                {
-                    _wantCycle = false;
-                    _blockCycle = true;
-                }
-            }
-            else if (Time.time < _queuedUntil)
-            {
-                _queuedUntil = 0f;
-                if (TryStroke(_user))
-                {
-                    SetPhase(PumpPhase.Push);
-                }
+                SetPhase(PumpPhase.Cycle);
             }
             else
             {
-                // nothing else to do for this case
+                _wantCycle = false;
+                _blockCycle = true;
             }
+        }
+        else if (Time.time < _queuedUntil)
+        {
+            _queuedUntil = 0f;
+            if (TryStroke(_user))
+            {
+                SetPhase(PumpPhase.Push);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.PickNext", Number2,
+                $"PumpController.PickNext: phase={_phase}, exit={_exitRequested}, cycle={_wantCycle}");
+        }
+    }
+
+    private void UserUpdate()
+    {
+        if (PlayerLeft())
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("PumpController.UserUpdate:313", Number2,
+                    $"PumpController.UserUpdate: returns (line 877) - left the pump, phase={_phase}");
+            }
+
+            return;
+        }
+
+        ReadHold();
+
+        if (!PlayerPumpAnimations.Ready)
+        {
+            PlayerPumpAnimations.TryDetect(_user);
+            if (!PlayerPumpAnimations.Ready)
+            {
+                if (_exitRequested)
+                {
+                    FinishExit();
+                }
+
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("PumpController.UserUpdate:327", Number2,
+                        $"PumpController.UserUpdate: returns (line 917) - animations not ready, " +
+                        $"_exitRequested={_exitRequested}");
+                }
+
+                return;
+            }
+        }
+
+        ContinueCycle();
+        if (_phaseStarted && Time.time >= _phaseEnd && PhaseEnded())
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("PumpController.UserUpdate:344", Number2,
+                    $"PumpController.UserUpdate: returns (line 344) - phase={_phase}");
+            }
+
+            return;
+        }
+
+        if (_phase == PumpPhase.Idle)
+        {
+            PickNext();
         }
 
         if (!_phaseStarted)

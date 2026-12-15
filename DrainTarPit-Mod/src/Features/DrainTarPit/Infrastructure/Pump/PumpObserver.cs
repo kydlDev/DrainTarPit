@@ -126,6 +126,14 @@ internal sealed class PumpObserver
         _owner.MirrorActive(z.GetBool(PumpZdo.Active));
         _lever.Set("pumping", z.GetBool(PumpZdo.Pumping));
         var liquid = (PumpLiquid)z.GetInt(PumpZdo.Liquid, (int)PumpLiquid.Tar);
+        MirrorStroke(z, liquid);
+        MirrorSplash(z, liquid);
+        MirrorPump(z);
+        MirrorPhase(z);
+    }
+
+    private void MirrorStroke(ZDO z, PumpLiquid liquid)
+    {
         int st = z.GetInt(PumpZdo.Strokes);
         if (_seenStrokes == -1)
         {
@@ -146,6 +154,14 @@ internal sealed class PumpObserver
             // nothing else to do for this case
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorStroke", Number2, $"PumpObserver.MirrorStroke: seen strokes={_seenStrokes}, liquid={liquid}");
+        }
+    }
+
+    private void MirrorSplash(ZDO z, PumpLiquid liquid)
+    {
         int sp = z.GetInt(PumpZdo.SplashSeq);
         if (_seenSplash == -1)
         {
@@ -167,6 +183,14 @@ internal sealed class PumpObserver
             // nothing else to do for this case
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorSplash", Number2, $"PumpObserver.MirrorSplash: seen splash={_seenSplash}, liquid={liquid}");
+        }
+    }
+
+    private void MirrorPump(ZDO z)
+    {
         int ps = z.GetInt(PumpZdo.PumpSeq);
         if (_seenPumpSeq == -1)
         {
@@ -182,6 +206,14 @@ internal sealed class PumpObserver
             // nothing else to do for this case
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorPump", Number2, $"PumpObserver.MirrorPump: seen pump seq={_seenPumpSeq}");
+        }
+    }
+
+    private void MirrorPhase(ZDO z)
+    {
         int seq = z.GetInt(PumpZdo.PhaseSeq);
         if (Remote != null && seq != _seenPhaseSeq)
         {
@@ -201,6 +233,11 @@ internal sealed class PumpObserver
 
                 _seenPhaseSeq = seq;
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorPhase", Number2, $"PumpObserver.MirrorPhase: seen phase seq={_seenPhaseSeq}, remote={Remote}");
         }
     }
 

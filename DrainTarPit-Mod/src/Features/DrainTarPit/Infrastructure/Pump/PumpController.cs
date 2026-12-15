@@ -274,22 +274,64 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
+    /// A pump without a stand point (or a user that is not a player): no mounting, E starts / strokes, Shift+E stops.
+    private void InteractUnmounted(Humanoid user, bool alt)
+    {
+        if (StandPoint == null)
+        {
+            ModLog.Warn($"Pump: prefab {name} has no 'stand_point' - mounting disabled.");
+        }
+
+        if (alt)
+        {
+            if (IsActive)
+            {
+                SetActive(false);
+            }
+        }
+        else if (!IsActive)
+        {
+            SetActive(true);
+        }
+        else if (TryStroke(user))
+        {
+            Stroke();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.InteractUnmounted: user={user}, alt={alt}, active={IsActive}");
+        }
+    }
+
+    /// Nobody is on the pump yet: E asks to mount unless someone else is on it (Shift+E / a pending mount do nothing).
+    private void InteractFree(Player p, bool alt)
+    {
+        string other = alt || _net.Pending ? null : _net.OccupiedByOther(p);
+        if (other != null)
+        {
+            Tell(p, Loc.T("dtp_msg_in_use_by", other));
+        }
+        else if (!alt && !_net.Pending)
+        {
+            _net.RequestMount(p);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.InteractFree: player={p}, alt={alt}, pending={_net.Pending}, other={other}");
+        }
+    }
+
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
+        var p = user as Player;
+        bool handled = !hold; // continuous pumping reads the button itself (Update), not Interact(hold)
         if (hold)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PumpController.Interact: returns false (line 254) - inputs (user={user}, hold={hold}, " +
-                    $"alt={alt})");
-            }
-
-            return false;
-        } // continuous pumping reads the button itself (Update), not Interact(hold)
-
-        var p = user as Player;
-        if (!ModSettings.On)
+            // nothing: see above
+        }
+        else if (!ModSettings.On)
         {
             if (p != null)
             {
@@ -297,135 +339,39 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
 
             ModLog.Verbose($"Pump: E ignored, [General] Enable Mod is off (mod on={ModSettings.On})");
-            return false;
-        } // T-068: inert
-
-        if (StandPoint == null || p == null) // no stand point in the prefab: old behaviour, no mounting
+            handled = false; // T-068: inert
+        }
+        else if (StandPoint == null || p == null) // no stand point in the prefab: old behaviour, no mounting
         {
-            if (StandPoint == null)
-            {
-                ModLog.Warn($"Pump: prefab {name} has no 'stand_point' - mounting disabled.");
-            }
-
+            InteractUnmounted(user, alt);
+        }
+        else if (!InUse)
+        {
+            InteractFree(p, alt);
+        }
+        else if (p != _user)
+        {
+            Tell(user, Loc.T("dtp_msg_in_use"));
+        }
+        else if (Time.frameCount > _mountFrame + 1) // the press that mounted must not also pump
+        {
             if (alt)
             {
-                if (IsActive)
-                {
-                    SetActive(false);
-                }
-            }
-            else if (!IsActive)
-            {
-                SetActive(true);
-            }
-            else if (TryStroke(user))
-            {
-                Stroke();
+                RequestExit();
             }
             else
             {
-                // nothing else to do for this case
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.Interact: returns true (line 300) - inputs (user={user}, hold={hold}, " +
-                        $"alt={alt})");
-                }
-
-                return true;
+                OnUsePressed();
             }
         }
 
-        if (!InUse)
+        if (RuleLog.IsOn())
         {
-            if (alt || _net.Pending)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.Interact: returns true (line 315) - inputs (user={user}, hold={hold}, " +
-                        $"alt={alt})");
-                }
-
-                return true;
-            }
-
-            string other = _net.OccupiedByOther(p);
-            if (other != null)
-            {
-                Tell(p, Loc.T("dtp_msg_in_use_by", other));
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"PumpController.Interact: returns true (line 330) - inputs (user={user}, hold={hold}, " +
-                            $"alt={alt})");
-                    }
-
-                    return true;
-                }
-            }
-
-            _net.RequestMount(p);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.Interact: returns true (line 343) - inputs (user={user}, hold={hold}, " +
-                        $"alt={alt})");
-                }
-
-                return true;
-            }
+            ModLog.Verbose(
+                $"PumpController.Interact: returns {handled} - inputs (user={user}, hold={hold}, alt={alt})");
         }
 
-        if (p != _user)
-        {
-            Tell(user, Loc.T("dtp_msg_in_use"));
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.Interact: returns true (line 358) - inputs (user={user}, hold={hold}, " +
-                        $"alt={alt})");
-                }
-
-                return true;
-            }
-        }
-
-        if (Time.frameCount <= _mountFrame + 1)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PumpController.Interact: returns true (line 371) - inputs (user={user}, hold={hold}, alt={alt})");
-            }
-
-            return true;
-        } // the press that mounted must not also pump
-
-        if (alt)
-        {
-            RequestExit();
-        }
-        else
-        {
-            OnUsePressed();
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PumpController.Interact: returns true (line 390) - inputs (user={user}, hold={hold}, alt={alt})");
-            }
-
-            return true;
-        }
+        return handled;
     }
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
