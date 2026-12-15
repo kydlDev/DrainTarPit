@@ -41,9 +41,10 @@ internal static partial class DrainService
         var c = new Check();
         c.Intake = HoseNetwork.Trace(pump, "intake", DtpKind.Strainer);
         c.Outlet = HoseNetwork.Trace(pump, "outlet", DtpKind.Nozzle);
-        if (!c.Intake.Ok)
+        string traceProblem = TraceProblem(c);
+        if (traceProblem != null)
         {
-            c.Problem = c.Intake.Reason;
+            c.Problem = traceProblem;
             {
                 Check evaluate = c;
                 if (RuleLog.IsOn())
@@ -55,31 +56,11 @@ internal static partial class DrainService
             }
         }
 
-        if (!c.Outlet.Ok)
-        {
-            c.Problem = c.Outlet.Reason;
-            {
-                Check evaluateResult = c;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.Evaluate:43", Number2, $"Check.Evaluate: returns {evaluateResult} (line 43)");
-                }
-
-                return evaluateResult;
-            }
-        }
-
         c.Strainer = c.Intake.Terminal;
         c.Tip = c.Strainer.StrainerTip;
         c.Nozzle = c.Outlet.Terminal.NozzleTip;
 
-        c.Liquid = c.Strainer.Liquid;
-        if (c.Liquid == PumpLiquid.None)
-        {
-            c.Liquid = Liquids.Detect(c.Tip);
-            c.NeedsLock = c.Liquid != PumpLiquid.None;
-        }
-
+        DetectLiquid(c);
         if (c.Liquid == PumpLiquid.None)
         {
             c.Problem = Loc.T("dtp_err_not_in_liquid");
@@ -105,6 +86,80 @@ internal static partial class DrainService
         }
     }
 
+    /// Why the hose network cannot work (the intake first, then the outlet), or null when both traces are fine.
+    private static string TraceProblem(Check c)
+    {
+        string problem = null;
+        if (!c.Intake.Ok)
+        {
+            problem = c.Intake.Reason;
+        }
+        else if (!c.Outlet.Ok)
+        {
+            problem = c.Outlet.Reason;
+        }
+        else
+        {
+            // both traces are fine
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.TraceProblem", Number2, $"Check.TraceProblem: returns {problem ?? "none"}");
+        }
+
+        return problem;
+    }
+
+    /// The liquid under the tip: the strainer's own (locked) liquid, else what the tip is sitting in (then the pump
+    /// locks to it).
+    private static void DetectLiquid(Check c)
+    {
+        c.Liquid = c.Strainer.Liquid;
+        if (c.Liquid == PumpLiquid.None)
+        {
+            c.Liquid = Liquids.Detect(c.Tip);
+            c.NeedsLock = c.Liquid != PumpLiquid.None;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.DetectLiquid", Number2,
+                $"Check.DetectLiquid: liquid={c.Liquid}, needsLock={c.NeedsLock}");
+        }
+    }
+
+    /// Expected outcome: true when the tip is within reach of a tar pit deep enough to pump (fills Pit, Depth,
+    /// Surface and the sampled point).
+    private static bool TipInTar(Check c, out Vector3 at)
+    {
+        bool inTar = TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth,
+            out c.Surface, out at);
+        bool deepEnough = inTar && c.Depth >= ModSettings.MinTarDepth.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.TipInTar", Number2, $"Check.TipInTar: returns {deepEnough} (depth={c.Depth})");
+        }
+
+        return deepEnough;
+    }
+
+    /// Expected outcome: true when the nozzle hangs BELOW the tar surface of a deep enough pit (it would pump tar
+    /// back into the tar).
+    private static bool NozzleInTar(Check c)
+    {
+        LiquidVolume np;
+        float nd, ns;
+        bool inTar = TarPits.TrySample(c.Nozzle, out np, out nd, out ns) && nd >= ModSettings.MinTarDepth.Value &&
+                     c.Nozzle.y <= ns + Number0p05;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.NozzleInTar", Number2, $"Check.NozzleInTar: returns {inTar} (nozzle={c.Nozzle})");
+        }
+
+        return inTar;
+    }
+
     private static Check CheckTar(Check c)
     {
         if (RuleLog.IsOn())
@@ -113,8 +168,7 @@ internal static partial class DrainService
         }
 
         Vector3 at;
-        if (!TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth, out c.Surface,
-                out at) || c.Depth < ModSettings.MinTarDepth.Value)
+        if (!TipInTar(c, out at))
         {
             c.Problem = Loc.T("dtp_err_not_in_tar");
             {
@@ -144,12 +198,9 @@ internal static partial class DrainService
 
         c.Center = new Vector3(at.x, c.Tip.y, at.z); // pull from the deepest tar next to the tip
 
-        LiquidVolume np;
-        float nd, ns;
         // only when the tip is really BELOW the tar surface: a nozzle hanging above / beside a pit (the grid is a 2D
         // area, depth is read straight under the tip) is not in the tar
-        if (TarPits.TrySample(c.Nozzle, out np, out nd, out ns) && nd >= ModSettings.MinTarDepth.Value &&
-            c.Nozzle.y <= ns + Number0p05)
+        if (NozzleInTar(c))
         {
             c.Problem = Loc.T("dtp_err_nozzle_in_tar");
             {

@@ -383,6 +383,39 @@ internal static partial class TarFlow
         }
     }
 
+    /// Expected outcome: the slug's mesh holds the tube(s) of its two path halves between tail and head (empty when
+    /// nothing of it is inside the paths). `la` = length of the first half.
+    private static void RebuildMesh(Slug s, float la, float tail, float head, float radius)
+    {
+        Verts.Clear();
+        Tris.Clear();
+        if (s.A != null)
+        {
+            AddTube(s.A, tail, head, radius);
+        }
+
+        if (s.B != null)
+        {
+            float off = la + (s.A != null ? PumpGap : 0f);
+            AddTube(s.B, tail - off, head - off, radius);
+        }
+
+        s.Mesh.Clear();
+        if (Verts.Count > 0)
+        {
+            s.Mesh.SetVertices(Verts);
+            s.Mesh.SetTriangles(Tris, 0);
+            s.Mesh.RecalculateNormals();
+            s.Mesh.RecalculateBounds();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.RebuildMesh", Number23,
+                $"Timed.RebuildMesh: {Verts.Count} vertices (tail={tail}, head={head}, la={la})");
+        }
+    }
+
     /// Rebuilds the mesh of one slug between its tail and head. false once the whole slug has passed the nozzle.
     private static bool BuildSlug(Slug s, float tail, float head)
     {
@@ -392,27 +425,7 @@ internal static partial class TarFlow
         bool alive = tail < total;
         if (alive)
         {
-            Verts.Clear();
-            Tris.Clear();
-            if (s.A != null)
-            {
-                AddTube(s.A, tail, head, radius);
-            }
-
-            if (s.B != null)
-            {
-                float off = la + (s.A != null ? PumpGap : 0f);
-                AddTube(s.B, tail - off, head - off, radius);
-            }
-
-            s.Mesh.Clear();
-            if (Verts.Count > 0)
-            {
-                s.Mesh.SetVertices(Verts);
-                s.Mesh.SetTriangles(Tris, 0);
-                s.Mesh.RecalculateNormals();
-                s.Mesh.RecalculateBounds();
-            }
+            RebuildMesh(s, la, tail, head, radius);
         }
 
         if (RuleLog.IsOn())

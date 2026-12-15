@@ -31,6 +31,7 @@ internal class DtpCommands : KyCommand
     public override void Run(string[] args)
     {
         string sub = args.Length > 0 ? args[0].ToLowerInvariant() : "info";
+        ModLog.Verbose("DtpCommands.Run: sub-command " + sub + " (" + args.Length + " argument(s))");
         switch (sub)
         {
             case "info":
@@ -45,6 +46,17 @@ internal class DtpCommands : KyCommand
             case "pits":
                 Pits();
                 break;
+            default:
+                RunDiagnostics(sub, args);
+                break;
+        }
+    }
+
+    /// The diagnostics sub-commands (hosecheck, state, clips) and the unknown / WaterAndTarPools ones.
+    private void RunDiagnostics(string sub, string[] args)
+    {
+        switch (sub)
+        {
             case "hosecheck":
                 Print(HoseCheck.Run());
                 break;
@@ -55,21 +67,26 @@ internal class DtpCommands : KyCommand
                 Print(PlayerPumpAnimations.Describe(Player.m_localPlayer));
                 break;
             default:
-                // T-069: WaterAndTarPools adds its own sub-commands (ptest, meshdump, cleanpools)
-                if (PoolHooks.Commands.TryGetValue(sub, out Action<string[]> extra))
-                {
-                    ModLog.Verbose("dtp " + sub + ": handled by WaterAndTarPools");
-                    extra(args.Skip(1).ToArray());
-                }
-                else
-                {
-                    Print(Help + (PoolHooks.Commands.Count > 0
-                        ? " | " + string.Join(" | ", PoolHooks.Commands.Keys)
-                        : ""));
-                }
-
+                Fallback(sub, args);
                 break;
         }
+
+        ModLog.Verbose("DtpCommands.RunDiagnostics: ran " + sub);
+    }
+
+    /// T-069: WaterAndTarPools adds its own sub-commands (ptest, meshdump, cleanpools). Expected outcome: that
+    /// sub-command runs, or the help text (with the extra names) is printed.
+    private void Fallback(string sub, string[] args)
+    {
+        if (PoolHooks.Commands.TryGetValue(sub, out Action<string[]> extra))
+        {
+            extra(args.Skip(1).ToArray());
+            ModLog.Verbose("dtp " + sub + ": handled by WaterAndTarPools");
+            return;
+        }
+
+        ModLog.Verbose("dtp " + sub + ": unknown, printing the help");
+        Print(Help + (PoolHooks.Commands.Count > 0 ? " | " + string.Join(" | ", PoolHooks.Commands.Keys) : ""));
     }
 
     internal static void Print(string s)

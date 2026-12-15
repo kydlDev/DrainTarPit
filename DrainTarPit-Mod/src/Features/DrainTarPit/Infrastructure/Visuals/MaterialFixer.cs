@@ -273,15 +273,41 @@ internal static partial class MaterialFixer
         Texture normal = GetTex(m, "_NormalMap");
         Texture mask = GetTex(m, "_MaskMap");
         Color tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
-        float metallic = m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : 0f;
-        float smooth = m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : 0.3f;
-        float normalScale = m.HasProperty("_NormalScale") ? m.GetFloat("_NormalScale") : 1f;
+        float metallic = FloatOr(m, "_Metallic", 0f);
+        float smooth = FloatOr(m, "_Smoothness", 0.3f);
+        float normalScale = FloatOr(m, "_NormalScale", 1f);
 
         m.shader = shader;
         m.shaderKeywords = new string[0]; // drop HDRP keywords (_MASKMAP, _NORMALMAP_TANGENT_SPACE, ...)
 
         ApplyColourMaps(m, albedo, normal, tint, normalScale);
         ApplyNoEmission(m);
+        ApplyMaskOrScalars(m, mask, metallic, smooth);
+
+        if (ModSettings.DebugLog.Value)
+        {
+            ModLog.Info("Fixed material " + m.name + " (albedo=" + Name(albedo) + ", normal=" + Name(normal) +
+                        ", mask=" + Name(mask) + ")");
+        }
+    }
+
+    /// Expected outcome: the material's float property, or the fallback when the shader has no such property.
+    private static float FloatOr(Material m, string property, float fallback)
+    {
+        float value = m.HasProperty(property) ? m.GetFloat(property) : fallback;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.FloatOr", Number2,
+                $"MaterialFixer.FloatOr: returns {value} ({property} on {m}, fallback={fallback})");
+        }
+
+        return value;
+    }
+
+    /// Uses the HDRP mask map (piece shader or Standard) when the setting allows it and the shader has a slot for it,
+    /// else sets plain metallic / smoothness values.
+    private static void ApplyMaskOrScalars(Material m, Texture mask, float metallic, float smooth)
+    {
         bool useMask = mask != null && ModSettings.UseMaskMap.Value;
         if (useMask && m.HasProperty("_MetallicTex"))
         {
@@ -297,10 +323,10 @@ internal static partial class MaterialFixer
             SetFloatIfPresent(m, "_Glossiness", smooth);
         }
 
-        if (ModSettings.DebugLog.Value)
+        if (RuleLog.IsOn())
         {
-            ModLog.Info("Fixed material " + m.name + " (albedo=" + Name(albedo) + ", normal=" + Name(normal) +
-                        ", mask=" + Name(mask) + ")");
+            ModLog.Every("MaterialFixer.ApplyMaskOrScalars", Number2,
+                $"MaterialFixer.ApplyMaskOrScalars: {m} useMask={useMask} metallic={metallic} smooth={smooth}");
         }
     }
 
@@ -397,6 +423,40 @@ internal static partial class MaterialFixer
         }
     }
 
+    /// Expected outcome: a 256-entry table mapping a channel value c to c^(1/b) (0..255).
+    private static byte[] GammaLut(float b)
+    {
+        byte[] lut = new byte[256];
+        for (int i = 0; i < Number256; i++)
+        {
+            lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0,
+                Number2553);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.GammaLut", Number2, $"MaterialFixer.GammaLut: b={b}, entries={lut.Length}");
+        }
+
+        return lut;
+    }
+
+    /// Expected outcome: the red, green and blue of every pixel replaced through the table (alpha kept).
+    private static void ApplyLut(Color32[] px, byte[] lut)
+    {
+        for (int i = 0; i < px.Length; i++)
+        {
+            px[i].r = lut[px[i].r];
+            px[i].g = lut[px[i].g];
+            px[i].b = lut[px[i].b];
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ApplyLut", Number2, $"MaterialFixer.ApplyLut: {px.Length} pixel(s)");
+        }
+    }
+
     /// Gamma-lifted copy of a colour texture (c' = c^(1/b)); alpha is kept. Falls back to the original on any problem.
     private static Texture Brighten(Texture src, float b)
     {
@@ -434,21 +494,8 @@ internal static partial class MaterialFixer
             RenderTexture.active = rt;
             var t = new Texture2D(src.width, src.height, TextureFormat.RGBA32, true, false);
             t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
-            byte[] lut = new byte[256];
-            for (int i = 0; i < Number256; i++)
-            {
-                lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0,
-                    Number2553);
-            }
-
             Color32[] px = t.GetPixels32();
-            for (int i = 0; i < px.Length; i++)
-            {
-                px[i].r = lut[px[i].r];
-                px[i].g = lut[px[i].g];
-                px[i].b = lut[px[i].b];
-            }
-
+            ApplyLut(px, GammaLut(b));
             t.SetPixels32(px);
             t.Apply(true);
             t.name = src.name + "_bright";

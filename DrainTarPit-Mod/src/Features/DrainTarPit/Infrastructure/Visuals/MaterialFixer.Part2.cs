@@ -282,42 +282,16 @@ internal static partial class MaterialFixer
     /// Same, for an explicit style / opacity (a placed hose re-applies the look it was built with).
     internal static int ApplyLook(GameObject root, HoseStyleOption style, float opacity)
     {
-        bool clear = style == HoseStyleOption.Transparent && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
-        Shader std = clear ? ResolveClearShader() : null;
-        if (clear && std == null)
-        {
-            if (!_noStandardLogged)
-            {
-                _noStandardLogged = true;
-                ModLog.Warn(
-                    $"ClearHoses: no transparent-capable shader found (tried Standard, Sprites/Default, " +
-                    $"Hidden/Internal-Colored) - hoses stay solid (shader={std != null}).");
-            }
-
-            clear = false;
-        }
+        Shader std = ClearShaderFor(style);
+        bool clear = std != null;
 
         int changed = 0;
         foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
         {
-            Material[] mats = r.sharedMaterials;
-            int slot = WallSlot(mats);
-            if (slot < 0)
+            if (ApplyToRenderer(r, root.name, clear, std, opacity))
             {
-                continue;
+                changed++;
             }
-
-            Material current = mats[slot];
-            Material original = SolidOf(current, root.name);
-            Material wanted = clear ? Clear(original, std, opacity) : original;
-            if (wanted == current)
-            {
-                continue;
-            }
-
-            mats[slot] = wanted;
-            r.sharedMaterials = mats;
-            changed++;
         }
 
         {
@@ -330,6 +304,60 @@ internal static partial class MaterialFixer
 
             return applyLook;
         }
+    }
+
+    /// Expected outcome: the shader that makes a Transparent hose see-through, or null when the style is not
+    /// Transparent, there is no graphics device, or no transparent-capable shader exists (then the hoses stay solid;
+    /// logged once).
+    private static Shader ClearShaderFor(HoseStyleOption style)
+    {
+        bool wantsClear = style == HoseStyleOption.Transparent &&
+                          SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+        Shader std = wantsClear ? ResolveClearShader() : null;
+        if (wantsClear && std == null && !_noStandardLogged)
+        {
+            _noStandardLogged = true;
+            ModLog.Warn(
+                $"ClearHoses: no transparent-capable shader found (tried Standard, Sprites/Default, " +
+                $"Hidden/Internal-Colored) - hoses stay solid (shader={std != null}).");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ClearShaderFor", Number2,
+                $"MaterialFixer.ClearShaderFor: returns {std} (style={style})");
+        }
+
+        return std;
+    }
+
+    /// Expected outcome: true when this renderer's wall material was swapped for the wanted look (see-through copy
+    /// when `clear`, the solid original otherwise); false when it has no wall slot or already shows it.
+    private static bool ApplyToRenderer(Renderer r, string rootName, bool clear, Shader std, float opacity)
+    {
+        Material[] mats = r.sharedMaterials;
+        int slot = WallSlot(mats);
+        bool swapped = false;
+        if (slot >= 0)
+        {
+            Material current = mats[slot];
+            Material original = SolidOf(current, rootName);
+            Material wanted = clear ? Clear(original, std, opacity) : original;
+            if (wanted != current)
+            {
+                mats[slot] = wanted;
+                r.sharedMaterials = mats;
+                swapped = true;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ApplyToRenderer", Number2,
+                $"MaterialFixer.ApplyToRenderer: returns {swapped} (renderer={r}, clear={clear})");
+        }
+
+        return swapped;
     }
 
     private static Shader ResolveClearShader()

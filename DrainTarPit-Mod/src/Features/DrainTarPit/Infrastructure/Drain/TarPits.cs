@@ -210,6 +210,45 @@ internal static class TarPits
         }
     }
 
+    /// Expected outcome: true (and the tar / water depth under p) when v is a volume of the asked liquid whose grid
+    /// holds p and has its depth table; false otherwise (dep = 0).
+    private static bool TryDepthIn(LiquidVolume v, Vector3 p, LiquidType type, out float dep)
+    {
+        dep = 0f;
+        bool found = false;
+        if (v != null && (type == LiquidType.All || v.m_liquidType == type))
+        {
+            Vector2 g = ToGrid(v, p);
+            found = InGrid(v, g) && TryDepthAtGrid(v, g, out dep);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Held.TryDepthIn", Number2, $"Held.TryDepthIn: returns {found} (depth={dep}, type={type})");
+        }
+
+        return found;
+    }
+
+    /// Expected outcome: true and the interpolated depth at grid point g when v's depth table is complete.
+    private static bool TryDepthAtGrid(LiquidVolume v, Vector2 g, out float dep)
+    {
+        bool complete;
+        using (Hold(v))
+        {
+            List<float> d = Depths(v);
+            complete = d != null && d.Count >= (v.m_width + 1) * (v.m_width + 1);
+            dep = complete ? DepthAt(v, d, g.x, g.y) : 0f;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Held.TryDepthAtGrid", Number2, $"Held.TryDepthAtGrid: returns {complete} (depth={dep})");
+        }
+
+        return complete;
+    }
+
     /// Finds the pit under world point p. depth = tar depth there, surfaceY = world height of the tar surface.
     internal static bool TrySample(Vector3 p, out LiquidVolume vol, out float depth, out float surfaceY,
         LiquidType type = LiquidType.Tar)
@@ -224,27 +263,10 @@ internal static class TarPits
         surfaceY = 0f;
         foreach (LiquidVolume v in All)
         {
-            if (v == null || (type != LiquidType.All && v.m_liquidType != type))
+            float dep;
+            if (!TryDepthIn(v, p, type, out dep))
             {
                 continue; // only volumes of the asked liquid: a tar strainer never sees a water pool
-            }
-
-            Vector2 g = ToGrid(v, p);
-            if (!InGrid(v, g))
-            {
-                continue;
-            }
-
-            float dep;
-            using (Hold(v))
-            {
-                List<float> d = Depths(v);
-                if (d == null || d.Count < (v.m_width + 1) * (v.m_width + 1))
-                {
-                    continue;
-                }
-
-                dep = DepthAt(v, d, g.x, g.y);
             }
 
             if (vol == null || dep > depth)

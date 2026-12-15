@@ -33,24 +33,40 @@ internal static partial class TarPitDrain
         {
             zdo = nv.GetZDO();
             baseline = ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld);
-            if (ZdoKeys.Bool(zdo, ZPool, ZPoolOld))
-            {
-                why = "a pool made from pumped tar (it does not seep back on its own: that would create tar)";
-            }
-            else if (baseline <= 0f)
-            {
-                why = "never drained";
-            }
-            else
-            {
-                // ours, due and drained: nothing blocks the refill
-            }
+            why = DrainedBlocker(zdo, baseline);
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("TarPitDrain.RefillBlocker", Number2,
                 $"TarPitDrain.RefillBlocker: returns {why ?? "none"} (v={v}, dt={dt}, baseline={baseline})");
+        }
+
+        return why;
+    }
+
+    /// Why a pit that is ours and due still must not refill (a pool made from pumped tar, or never drained); null when
+    /// nothing blocks it.
+    private static string DrainedBlocker(ZDO zdo, float baseline)
+    {
+        string why = null;
+        if (ZdoKeys.Bool(zdo, ZPool, ZPoolOld))
+        {
+            why = "a pool made from pumped tar (it does not seep back on its own: that would create tar)";
+        }
+        else if (baseline <= 0f)
+        {
+            why = "never drained";
+        }
+        else
+        {
+            // ours, due and drained: nothing blocks the refill
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitDrain.DrainedBlocker", Number2,
+                $"TarPitDrain.DrainedBlocker: returns {why ?? "none"} (baseline={baseline})");
         }
 
         return why;

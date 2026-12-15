@@ -14,6 +14,41 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitDebug
 {
+    /// Expected outcome: "[pump pool]" or "[vanilla]", the grid size and scale and whether this client owns the pool.
+    private static string Header(LiquidVolume v)
+    {
+        ZNetView nv = Nview(v);
+        bool valid = nv != null && nv.IsValid();
+        ZDO zdo = valid ? nv.GetZDO() : null;
+        bool pumpPool = zdo != null && ZdoKeys.Bool(zdo, ZPool, ZPoolOld);
+        string text = (pumpPool ? "[pump pool] " : "[vanilla] ") + "grid " + v.m_width + "x" + v.m_width + "@" +
+                      v.m_scale + "m, owner=" + (valid && nv.IsOwner());
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TarPitDebug.Header: returns {text}");
+        }
+
+        return text;
+    }
+
+    /// Expected outcome: the tar depth at grid point g, or -1 when the depth table is not complete.
+    private static float DepthUnder(LiquidVolume v, Vector2 g)
+    {
+        float dep;
+        using (Hold(v))
+        {
+            List<float> d = Depths(v);
+            dep = d != null && d.Count >= (v.m_width + 1) * (v.m_width + 1) ? DepthAt(v, d, g.x, g.y) : -1f;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TarPitDebug.DepthUnder: returns {dep} (g={g})");
+        }
+
+        return dep;
+    }
+
     /// Debug text (dtp pits): what this volume says about world point p - inside its grid?, tar depth there, tar
     /// surface height, kind, owner.
     internal static string DescribeAt(LiquidVolume v, Vector3 p)
@@ -24,13 +59,7 @@ internal static class TarPitDebug
         }
 
         Vector2 g = ToGrid(v, p);
-        ZNetView nv = Nview(v);
-        ZDO zdo = nv != null && nv.IsValid() ? nv.GetZDO() : null;
-        bool pumpPool = zdo != null && ZdoKeys.Bool(zdo, ZPool, ZPoolOld);
-        bool owned = nv != null && nv.IsValid() && nv.IsOwner();
-        string s = (pumpPool ? "[pump pool] " : "[vanilla] ") + "grid " +
-                   v.m_width + "x" + v.m_width + "@" + v.m_scale + "m, owner=" +
-                   owned;
+        string s = Header(v);
         if (!InGrid(v, g))
         {
             string describeAt = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", you are outside its grid";
@@ -42,12 +71,7 @@ internal static class TarPitDebug
             return describeAt;
         }
 
-        float dep;
-        using (Hold(v))
-        {
-            List<float> d = Depths(v);
-            dep = d != null && d.Count >= (v.m_width + 1) * (v.m_width + 1) ? DepthAt(v, d, g.x, g.y) : -1f;
-        }
+        float dep = DepthUnder(v, g);
 
         {
             string describeAtResult = s + ", tracks you: " + Tracks(v, Player.m_localPlayer) + ", under you: depth " +

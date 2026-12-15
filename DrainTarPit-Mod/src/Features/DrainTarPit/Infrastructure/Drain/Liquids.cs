@@ -114,6 +114,41 @@ internal static class Liquids
         }
     }
 
+    /// Expected outcome: true when the tip is within reach of a pit of this liquid that is deep enough to pump and the
+    /// tip is not higher than the strainer reach above its surface.
+    private static bool TipIn(Vector3 tip, LiquidType type)
+    {
+        LiquidVolume pit;
+        float depth, surface;
+        Vector3 at;
+        bool found = TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit, out depth,
+            out surface, out at, type);
+        bool inside = found && depth >= ModSettings.MinTarDepth.Value &&
+                      tip.y <= surface + ModSettings.StrainerReach.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Liquids.TipIn", Number2, $"Liquids.TipIn: returns {inside} (type={type}, depth={depth})");
+        }
+
+        return inside;
+    }
+
+    /// Expected outcome: true when water pumping is allowed and the tip is in a water pool of this mod or under the
+    /// world's water plane (within the strainer reach of its surface).
+    private static bool WaterAt(Vector3 tip)
+    {
+        float depth, surface;
+        bool water = ModSettings.AllowWater.Value && (TipIn(tip, LiquidType.Water) ||
+                                                      WaterDepthAt(tip, out depth, out surface) &&
+                                                      tip.y <= surface + ModSettings.StrainerReach.Value);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Liquids.WaterAt", Number2, $"Liquids.WaterAt: returns {water} (tip={tip})");
+        }
+
+        return water;
+    }
+
     /// What a strainer tip at `tip` is in right now: Tar, Water or None.
     internal static PumpLiquid Detect(Vector3 tip)
     {
@@ -122,11 +157,7 @@ internal static class Liquids
             ModLog.Every("Liquids.Detect", Number2, $"Liquids.Detect(tip={tip})");
         }
 
-        LiquidVolume pit;
-        float depth, surface;
-        Vector3 at;
-        if (TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit, out depth, out surface, out at)
-            && depth >= ModSettings.MinTarDepth.Value && tip.y <= surface + ModSettings.StrainerReach.Value)
+        if (TipIn(tip, LiquidType.Tar))
         {
             const PumpLiquid detect = PumpLiquid.Tar;
             if (RuleLog.IsOn())
@@ -137,10 +168,7 @@ internal static class Liquids
             return detect;
         }
 
-        if (ModSettings.AllowWater.Value && TarPits.TrySampleNear(tip, ModSettings.StrainerSearchRadius.Value, out pit,
-                                             out depth, out surface, out at, LiquidType.Water)
-                                         && depth >= ModSettings.MinTarDepth.Value &&
-                                         tip.y <= surface + ModSettings.StrainerReach.Value)
+        if (WaterAt(tip))
         {
             const PumpLiquid detectResult = PumpLiquid.Water;
             if (RuleLog.IsOn())
@@ -149,18 +177,6 @@ internal static class Liquids
             }
 
             return detectResult;
-        }
-
-        if (ModSettings.AllowWater.Value && WaterDepthAt(tip, out depth, out surface) &&
-            tip.y <= surface + ModSettings.StrainerReach.Value)
-        {
-            const PumpLiquid detectValue = PumpLiquid.Water;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Liquids.Detect:58", Number2, $"Liquids.Detect: returns {detectValue} (line 58)");
-            }
-
-            return detectValue;
         }
 
         {

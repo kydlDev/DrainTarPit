@@ -305,6 +305,39 @@ internal static partial class TarPitDrain
         return ZNet.instance != null ? (long)(ZNet.instance.GetTimeSeconds() * Number1000) : 0L;
     }
 
+    /// Remembers the pit's full volume the first time it is drained (so a refill knows where to stop), carries the old
+    /// key over, and restarts the refill clock. Expected outcome: the ZDO holds a baseline > 0 and a fresh refill time.
+    private static void RememberBaseline(LiquidVolume v, ZNetView nv)
+    {
+        ZDO zdo = nv.GetZDO();
+        if (zdo == null)
+        {
+            ModLog.Verbose($"TarPitDrain.RememberBaseline: returns (no ZDO yet) - inputs (v={v})");
+            return;
+        }
+
+        if (ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld) <= 0f)
+        {
+            zdo.Set(VarBaseline, TotalVolume(v));
+        }
+        else if (zdo.GetFloat(VarBaseline) <= 0f)
+        {
+            zdo.Set(VarBaseline, ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld)); // carry the old key over
+        }
+        else
+        {
+            // a baseline is stored already: nothing to remember
+        }
+
+        zdo.Set(VarRefillTime, NowMs());
+        SyncRevision(v); // refill counts from the last drain
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitDrain.RememberBaseline", Number2,
+                $"TarPitDrain.RememberBaseline: baseline={zdo.GetFloat(VarBaseline)} (v={v})");
+        }
+    }
+
     /// Runs on the pit's owner. Returns the volume actually removed.
     internal static float DrainLocal(LiquidVolume v, Vector3 center, float radius, float volume)
     {
@@ -341,25 +374,7 @@ internal static partial class TarPitDrain
             }
 
             // remember the full volume the first time, so a refill knows where to stop
-            ZDO zdo = nv.GetZDO();
-            if (zdo != null)
-            {
-                if (ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld) <= 0f)
-                {
-                    zdo.Set(VarBaseline, TotalVolume(v));
-                }
-                else if (zdo.GetFloat(VarBaseline) <= 0f)
-                {
-                    zdo.Set(VarBaseline, ZdoKeys.Float(zdo, VarBaseline, VarBaselineOld)); // carry the old key over
-                }
-                else
-                {
-                    // nothing else to do for this case
-                }
-
-                zdo.Set(VarRefillTime, NowMs());
-                SyncRevision(v); // refill counts from the last drain
-            }
+            RememberBaseline(v, nv);
 
             float wantDepthSum = Mathf.Min(availableDepthSum, volume / scale2);
             float fraction =

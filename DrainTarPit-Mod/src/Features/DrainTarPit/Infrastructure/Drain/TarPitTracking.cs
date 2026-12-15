@@ -348,16 +348,14 @@ internal static partial class TarPitTracking
             return;
         }
 
-        Vector3 p = c.transform.position;
-        bool submerged = NearGrid(v, p, 0f) && !list.Contains(c) && v.GetSurface(p) > p.y;
-        Collider col = submerged ? CharacterCollider(c) : null;
+        Collider col = SubmergedCollider(v, list, c);
         if (col == null || !AllowEnter(ls, col))
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TarPitTracking.AdoptCharacter:skip", Number2,
                     $"TarPitTracking.AdoptCharacter: returns (not submerged or refused) - " +
-                    $"inputs (c={c}, submerged={submerged})");
+                    $"inputs (c={c}, submerged={col != null})");
             }
 
             return;
@@ -370,6 +368,22 @@ internal static partial class TarPitTracking
             ModLog.Info("Pit " + v.name + ": " + c.name +
                         " is under the surface (below the trigger sheet) - entered");
         }
+    }
+
+    /// Expected outcome: the character's collider when it is not tracked yet, is over this pool's grid and below its
+    /// surface; null otherwise.
+    private static Collider SubmergedCollider(LiquidVolume v, List<IWaterInteractable> list, Character c)
+    {
+        Vector3 p = c.transform.position;
+        bool submerged = NearGrid(v, p, 0f) && !list.Contains(c) && v.GetSurface(p) > p.y;
+        Collider col = submerged ? CharacterCollider(c) : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.SubmergedCollider", Number2,
+                $"TarPitTracking.SubmergedCollider: returns {col} (c={c}, submerged={submerged})");
+        }
+
+        return col;
     }
 
     private static Collider CharacterCollider(Character c)
@@ -385,38 +399,39 @@ internal static partial class TarPitTracking
         return col;
     }
 
+    /// Expected outcome: true with the surface's tracked list and its pool when there is something to purge (a pit
+    /// of ours with at least one tracked object).
+    private static bool TryPurgeTarget(LiquidSurface ls, out List<IWaterInteractable> list, out LiquidVolume v)
+    {
+        list = null;
+        v = null;
+        bool ok = ls != null && FInWater != null && FLiquid != null;
+        if (ok)
+        {
+            list = FInWater.GetValue(ls) as List<IWaterInteractable>;
+            v = FLiquid.GetValue(ls) as LiquidVolume;
+            ok = list != null && list.Count > 0 && IsLiquid(v);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.TryPurgeTarget", Number2,
+                $"TarPitTracking.TryPurgeTarget: returns {ok} (ls={ls})");
+        }
+
+        return ok;
+    }
+
     internal static void PurgeStale(LiquidSurface ls)
     {
-        if (ls == null || FInWater == null || FLiquid == null)
+        List<IWaterInteractable> list;
+        LiquidVolume v;
+        if (!TryPurgeTarget(ls, out list, out v))
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TarPitTracking.PurgeStale:145", Number2,
-                    $"TarPitTracking.PurgeStale: returns (line 408) - inputs (ls={ls})");
-            }
-
-            return;
-        }
-
-        var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
-        if (list == null || list.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.PurgeStale:147", Number2,
-                    $"TarPitTracking.PurgeStale: returns (line 420) - inputs (ls={ls})");
-            }
-
-            return;
-        }
-
-        var v = FLiquid.GetValue(ls) as LiquidVolume;
-        if (!IsLiquid(v))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.PurgeStale:149", Number2,
-                    $"TarPitTracking.PurgeStale: returns (line 432) - inputs (ls={ls})");
+                    $"TarPitTracking.PurgeStale: returns (nothing to purge) - inputs (ls={ls})");
             }
 
             return;

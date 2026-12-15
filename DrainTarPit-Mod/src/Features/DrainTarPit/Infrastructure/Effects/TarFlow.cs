@@ -102,6 +102,19 @@ internal static partial class TarFlow
     // first-out per pump: every stroke that takes tar starts one slug (Stroke), every confirmed drain claims the oldest
     // unclaimed one (ClaimArrival).
 
+    /// Expected outcome: true when the slug belongs to this pump and still waits for its pour (not claimed, not
+    /// cancelled, its path exists).
+    private static bool Claimable(Slug s, DtpPiece pump)
+    {
+        bool claimable = s.Pump == pump && !s.Claimed && !s.NoPour && s.B != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Slug.Claimable", Number23, $"Slug.Claimable: returns {claimable} (pump={pump})");
+        }
+
+        return claimable;
+    }
+
     /// Seconds from now until the slug of the oldest unclaimed stroke of this pump reaches the nozzle (0 = it is there
     /// already), and marks that slug as taken. -1 = no slug to follow (TarFlow off, none in flight): the caller should
     /// not wait.
@@ -118,7 +131,7 @@ internal static partial class TarFlow
         for (int i = 0; i < Slugs.Count; i++)
         {
             Slug s = Slugs[i];
-            if (s.Pump != pump || s.Claimed || s.NoPour || s.B == null)
+            if (!Claimable(s, pump))
             {
                 continue;
             }
@@ -424,6 +437,30 @@ internal static partial class TarFlow
         Slugs.RemoveAt(i);
     }
 
+    /// Expected outcome: the glossy near-black tar material (Standard shader, else Custom/Piece, else Sprites/Default).
+    private static Material BuildTarMaterial()
+    {
+        Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
+        var mat = new Material(sh) { name = "DTP_TarLiquid" };
+        mat.color = new Color(0.035f, 0.028f, 0.02f, 1f);
+        if (mat.HasProperty("_Glossiness"))
+        {
+            mat.SetFloat("_Glossiness", Number0p9);
+        }
+
+        if (mat.HasProperty("_Metallic"))
+        {
+            mat.SetFloat("_Metallic", Number0p1);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.BuildTarMaterial", Number23, $"Timed.BuildTarMaterial: returns {mat} (shader={sh})");
+        }
+
+        return mat;
+    }
+
     private static Material Mat(PumpLiquid liquid = PumpLiquid.Tar)
     {
         if (RuleLog.IsOn())
@@ -453,20 +490,7 @@ internal static partial class TarFlow
             return matResult;
         }
 
-        Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
-        _mat = new Material(sh) { name = "DTP_TarLiquid" };
-        var c = new Color(0.035f, 0.028f, 0.02f, 1f);
-        _mat.color = c;
-        if (_mat.HasProperty("_Glossiness"))
-        {
-            _mat.SetFloat("_Glossiness", Number0p9);
-        }
-
-        if (_mat.HasProperty("_Metallic"))
-        {
-            _mat.SetFloat("_Metallic", Number0p1);
-        }
-
+        _mat = BuildTarMaterial();
         {
             Material matValue = _mat;
             if (RuleLog.IsOn())
