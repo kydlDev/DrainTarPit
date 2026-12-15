@@ -1,6 +1,5 @@
 // PumpHover.cs - The hover text of the hand pump (split out of PumpController, release gate G04)
 
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;

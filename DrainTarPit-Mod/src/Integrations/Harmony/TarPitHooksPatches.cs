@@ -1,6 +1,5 @@
 // TarPitHooksPatches.cs - Tar Pit Hooks
 
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;

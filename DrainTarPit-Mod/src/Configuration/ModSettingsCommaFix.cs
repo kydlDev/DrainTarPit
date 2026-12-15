@@ -1,7 +1,6 @@
 // ModSettingsCommaFix.cs - A number typed with a decimal COMMA (`DrainRadius = 3,5`, the habit in most of Europe) ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;

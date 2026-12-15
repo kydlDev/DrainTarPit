@@ -1,6 +1,5 @@
 // HoseCheck.cs - Console `dtp hosecheck` (T-44, user: World Hose Style = Solid but the hoses still look ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DrainTarPit.Building;
 using DrainTarPit.Core;

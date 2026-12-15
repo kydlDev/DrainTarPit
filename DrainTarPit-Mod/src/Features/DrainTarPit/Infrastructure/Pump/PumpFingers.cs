@@ -1,7 +1,6 @@
 // PumpFingers.cs - / Fingers and thumb of a hand pinned to the lever: the four fingers curl around the ...
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;

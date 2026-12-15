@@ -1,7 +1,6 @@
 // PumpFx.cs - Small visual + sound effects that do not depend on vanilla prefab names or extra ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;

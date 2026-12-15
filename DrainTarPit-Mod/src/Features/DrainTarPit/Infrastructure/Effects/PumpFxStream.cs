@@ -1,7 +1,6 @@
 // PumpFxStream.cs - / The particle effects of the pump (PumpFx): the spurt out of the nozzle with its ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;

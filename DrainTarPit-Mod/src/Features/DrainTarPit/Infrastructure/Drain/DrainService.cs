@@ -1,6 +1,5 @@
 // DrainService.cs - Stroke Result
 
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DrainTarPit.Building;
 using DrainTarPit.Core;

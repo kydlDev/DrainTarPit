@@ -1,7 +1,6 @@
 // TarLevelPatches.cs - Tar Level
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;

@@ -47,7 +47,7 @@ On a gamepad hold LT + LB and press **X** (in place of Alt, pitch), **Y** (in pl
 
 ## Requirements
 
-KydlCore 1.2.4 or newer (the F6 hub, the shared UI and the version check) and BepInEx. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English is built in; to translate it, see Translation below.
+KydlCore 1.3.0 or newer (the F6 hub, the shared UI and the version check) and BepInEx. **Everyone on the server needs the mod, with the same version (the network check compares major, minor and patch).** English is built in; to translate it, see Translation below.
 
 ## Known limits
 
@@ -63,4 +63,4 @@ Everyone is welcome, and it is the quickest way to reach me. Source code and iss
 
 ## Translation
 
-DrainTarPit writes `config/DrainTarPit/translation/English.json` the first time the game starts (KydlCore 1.2.4). To play it in your language, copy that file to `German.json`, `French.json` or the name of your language, and translate the right-hand side of each line. A line you leave out stays English. KydlCore's page has the list of language names.
+DrainTarPit writes `config/DrainTarPit/translation/English.json` the first time the game starts (KydlCore 1.3.0). It lists the in-game texts and the settings page texts (section names, setting names and descriptions; the `.cfg` file itself stays English). To play it in your language, copy that file to `German.json`, `French.json` or the name of your language, and translate the right-hand side of each line. A line you leave out stays English. KydlCore's page has the list of language names.

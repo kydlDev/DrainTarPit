@@ -1,7 +1,6 @@
 // Liquids.cs - Finds out what a strainer tip is sitting in. Tar - a vanilla tar LiquidVolume with at ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;

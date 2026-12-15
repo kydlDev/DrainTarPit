@@ -1,7 +1,6 @@
 // PumpObserver.cs - / Another player is on the pump: mirrors the pump's ZDO on this client. The lever ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;

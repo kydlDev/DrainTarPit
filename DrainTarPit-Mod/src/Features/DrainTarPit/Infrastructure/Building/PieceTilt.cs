@@ -1,6 +1,5 @@
 // PieceTilt.cs - Vertical rotation for DTP build pieces. Vanilla only yaws the placement ghost: ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using BepInEx;
 using DrainTarPit.Core;

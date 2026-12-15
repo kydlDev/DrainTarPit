@@ -8,7 +8,7 @@
     },
     {
       "guid": "com.kydldev.KydlCore",
-      "minVersion": "1.2.4"
+      "minVersion": "1.3.0"
     }
   ],
   "configOverrides": [
@@ -240,6 +240,7 @@
     "visual-icons",
     "startup-clean",
     "hub-page",
+    "config-text",
     "feature-toggle",
     "pad-combos"
   ]

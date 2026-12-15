@@ -1,7 +1,6 @@
 // HoseNetwork.cs - Follows hose pieces from a pump snap point to the strainer (intake) or nozzle ...
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
 using KydlCore.Common;

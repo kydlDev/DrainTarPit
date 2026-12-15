@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -20,7 +19,7 @@ using UnityEngine;
 namespace DrainTarPit;
 
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
@@ -63,6 +62,9 @@ public class Plugin : BaseUnityPlugin
         ModSettings.Bind(Config);
         int adminShared =
             ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+        // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
+        // F6 page shows them in the player's language (the .cfg file stays English)
+        KyConfigText.Register(Config);
         WatchConfigFile();
         Loc.Register(DtpText.WithKeys()); // English only (the tilt help names the configured keys)
 

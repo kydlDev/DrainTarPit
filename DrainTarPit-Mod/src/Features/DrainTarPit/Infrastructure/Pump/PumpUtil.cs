@@ -1,7 +1,6 @@
 // PumpUtil.cs - Small helpers of the hand pump (split out of PumpController, release gate G04)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;

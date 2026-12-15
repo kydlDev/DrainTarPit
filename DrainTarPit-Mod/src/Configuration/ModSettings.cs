@@ -1,7 +1,6 @@
 // ModSettings.cs - All settings in one place. T-068 (user, config review 2026-10-21): what a player may ...
 
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using BepInEx.Configuration;

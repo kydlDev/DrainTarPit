@@ -1,7 +1,6 @@
 // TestSupport.cs - Where things are, found by walking up from the test assembly to the folder that holds ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 

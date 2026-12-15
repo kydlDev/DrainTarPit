@@ -1,0 +1,65 @@
+{
+  "name": "config-text",
+  "description": "DrainTarPit: every config section, setting name, description and drop-down value the F6 page shows is in the mod's text table (English.json); the shown text is English until a language file translates it; the .cfg file is never touched",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "draintarpit.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.cfgTextCountAtLeast",
+      "args": {
+        "min": 5
+      },
+      "expect": true,
+      "label": "config texts are registered"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.cfgTextMissing",
+      "expect": 0,
+      "label": "every config text is in English.json"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.cfgTextShown",
+      "args": {
+        "section": "General",
+        "key": "Enable Mod",
+        "kind": "name"
+      },
+      "expect": "Enable Mod",
+      "label": "setting name in English before a translation"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.cfgTextShown",
+      "args": {
+        "section": "General",
+        "key": "Enable Mod",
+        "kind": "section"
+      },
+      "expect": "General",
+      "label": "section name in English before a translation"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "DrainTarPit"
+    }
+  ]
+}

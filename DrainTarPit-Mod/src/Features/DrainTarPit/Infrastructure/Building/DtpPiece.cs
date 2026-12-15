@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using DrainTarPit.Visuals;

@@ -1,6 +1,5 @@
 // PumpStroke.cs - One pump stroke (split out of PumpController, release gate G04): stamina, hose + pit ...
 
-using System.Diagnostics.CodeAnalysis;
 using DrainTarPit.Building;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;

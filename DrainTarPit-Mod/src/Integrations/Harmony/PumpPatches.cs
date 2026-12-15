@@ -1,7 +1,6 @@
 // PumpPatches.cs - / Lets the pump play the Exit clip before the player is released, and cleans up when ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;
