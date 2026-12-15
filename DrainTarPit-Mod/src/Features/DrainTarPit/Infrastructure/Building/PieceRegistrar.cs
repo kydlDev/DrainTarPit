@@ -50,22 +50,22 @@ internal static class PieceRegistrar
         try
         {
             // asset names inside the bundle are lowercase paths
-            Register("assets/prefabs/dtp_pump_manual.prefab", "dtp_piece_pump",
+            Register("assets/prefabs/dtp_pump_manual.prefab", "dtp_piece_pump", "Recipe - Hand pump",
                 true,
                 new[]
                 {
                     Req("Wood", Number10), Req("Iron", Number5), Req("LeatherScraps", Number4), Req("Resin", Number5)
                 });
 
-            Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer", false,
+            Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer", "Recipe - Intake strainer hose", false,
                 new[] { Req("Iron", Number2), Req("LeatherScraps", Number22), Req("Tar", Number23) });
-            Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", false,
+            Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", "Recipe - Outlet nozzle hose", false,
                 new[] { Req("Iron", Number2), Req("LeatherScraps", 1), Req("Tar", Number22) });
-            Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", false,
+            Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", "Recipe - Hose (1 m)", false,
                 new[] { Req("LeatherScraps", 1), Req("Tar", 1) });
-            Register("assets/prefabs/dtp_hose_straight_2m.prefab", "dtp_piece_hose2", false,
+            Register("assets/prefabs/dtp_hose_straight_2m.prefab", "dtp_piece_hose2", "Recipe - Hose (2 m)", false,
                 new[] { Req("LeatherScraps", Number2), Req("Tar", Number22) });
-            Register("assets/prefabs/dtp_hose_elbow90.prefab", "dtp_piece_elbow", false,
+            Register("assets/prefabs/dtp_hose_elbow90.prefab", "dtp_piece_elbow", "Recipe - Hose elbow", false,
                 new[] { Req("LeatherScraps", Number2), Req("Tar", Number22) });
         }
         catch (Exception e)
@@ -73,6 +73,9 @@ internal static class PieceRegistrar
             ModLog.Error("RegisterAll failed: " + e);
         }
 
+        // the recipe settings were bound after the plugin's own registration: their texts join the translation table
+        int texts = KyConfigText.Register(Plugin.Instance.Config);
+        ModLog.Verbose("PieceRegistrar.RegisterAll: " + texts + " config text(s) registered");
         ModLog.Check("PieceRegistrar: pieces registered", Registered.Count, ExpectedPieces, 0, "");
         if (!PieceSetup.Headless)
         {
@@ -113,7 +116,8 @@ internal static class PieceRegistrar
         return new KyResource(item, amount);
     }
 
-    private static void Register(string assetPath, string key, bool isPump, KyResource[] reqs)
+    private static void Register(string assetPath, string key, string section, bool isPump,
+        KyResource[] reqs)
     {
         try
         {
@@ -144,7 +148,7 @@ internal static class PieceRegistrar
             piece.m_description = Loc.Token(key + "_desc") + PieceTilt.HelpText();
             // KydlCore 1.2.0 puts the piece into the Hammer's KY-Items category (T-66: the user's own build menu
             // category), adds the prefab to the game and fills the requirements
-            KyResult added = KyItems.Contribute(new KyContribution
+            var contribution = new KyContribution
             {
                 Id = "draintarpit:" + key,
                 ModGuid = Plugin.ModGuid,
@@ -153,7 +157,12 @@ internal static class PieceRegistrar
                 Kind = KyKind.Piece,
                 Recipe = new KyRecipe { Resources = reqs },
                 RegisterInGame = true
-            });
+            };
+            // KydlCore 1.3.0: the recipe (station, level, amount, ingredients) is a setting the server decides; the
+            // values above are its defaults
+            bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution, section);
+            ModLog.Verbose("PieceRegistrar.Register: recipe of " + key + " is a setting: " + recipeBound);
+            KyResult added = KyItems.Contribute(contribution);
             if (!added.Accepted)
             {
                 ModLog.Warn("KyItems did not accept piece " + prefab.name + ": " + added.Reason);

@@ -268,65 +268,19 @@ internal static partial class MaterialFixer
             ModLog.Every("MaterialFixer.ConvertHdrp", Number2, $"MaterialFixer.ConvertHdrp(m={m}, shader={shader})");
         }
 
-        // read everything from the HDRP material *before* swapping the shader
-        Texture albedo = GetTex(m, "_BaseColorMap") ?? GetTex(m, "_MainTex");
-        Texture normal = GetTex(m, "_NormalMap");
-        Texture mask = GetTex(m, "_MaskMap");
-        Color tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
-        float metallic = FloatOr(m, "_Metallic", 0f);
-        float smooth = FloatOr(m, "_Smoothness", 0.3f);
-        float normalScale = FloatOr(m, "_NormalScale", 1f);
-
-        m.shader = shader;
-        m.shaderKeywords = new string[0]; // drop HDRP keywords (_MASKMAP, _NORMALMAP_TANGENT_SPACE, ...)
-
-        ApplyColourMaps(m, albedo, normal, tint, normalScale);
-        ApplyNoEmission(m);
-        ApplyMaskOrScalars(m, mask, metallic, smooth);
+        // KydlCore 1.3.0 (KyMaterials.ConvertHdrp, user 2026-12-16): the shader swap, the colour, normal and mask maps
+        // and the emission clean-up are Core's now; the brighter colour texture (a DrainTarPit setting) stays here
+        bool converted = KyMaterials.ConvertHdrp(m, shader, new KyHdrpOptions { UseMaskMap = ModSettings.UseMaskMap.Value });
+        if (converted)
+        {
+            Texture albedo = GetTex(m, "_MainTex");
+            Set(m, "_MainTex", Brighten(albedo, ModSettings.AlbedoBrightness.Value));
+        }
 
         if (ModSettings.DebugLog.Value)
         {
-            ModLog.Info("Fixed material " + m.name + " (albedo=" + Name(albedo) + ", normal=" + Name(normal) +
-                        ", mask=" + Name(mask) + ")");
-        }
-    }
-
-    /// Expected outcome: the material's float property, or the fallback when the shader has no such property.
-    private static float FloatOr(Material m, string property, float fallback)
-    {
-        float value = m.HasProperty(property) ? m.GetFloat(property) : fallback;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.FloatOr", Number2,
-                $"MaterialFixer.FloatOr: returns {value} ({property} on {m}, fallback={fallback})");
-        }
-
-        return value;
-    }
-
-    /// Uses the HDRP mask map (piece shader or Standard) when the setting allows it and the shader has a slot for it,
-    /// else sets plain metallic / smoothness values.
-    private static void ApplyMaskOrScalars(Material m, Texture mask, float metallic, float smooth)
-    {
-        bool useMask = mask != null && ModSettings.UseMaskMap.Value;
-        if (useMask && m.HasProperty("_MetallicTex"))
-        {
-            ApplyPieceMask(m, mask);
-        }
-        else if (useMask && m.HasProperty("_MetallicGlossMap"))
-        {
-            ApplyStandardMask(m, mask);
-        }
-        else
-        {
-            SetFloatIfPresent(m, "_Metallic", metallic);
-            SetFloatIfPresent(m, "_Glossiness", smooth);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.ApplyMaskOrScalars", Number2,
-                $"MaterialFixer.ApplyMaskOrScalars: {m} useMask={useMask} metallic={metallic} smooth={smooth}");
+            ModLog.Info("Fixed material " + m.name + " (converted=" + converted + ", albedo=" +
+                        Name(GetTex(m, "_MainTex")) + ")");
         }
     }
 
@@ -342,84 +296,6 @@ internal static partial class MaterialFixer
         {
             ModLog.Every("MaterialFixer.SetFloatIfPresent", Number2,
                 $"MaterialFixer.SetFloatIfPresent: {property}={value} on {m} (present={present})");
-        }
-    }
-
-    private static void ApplyColourMaps(Material m, Texture albedo, Texture normal, Color tint, float normalScale)
-    {
-        Set(m, "_MainTex", Brighten(albedo, ModSettings.AlbedoBrightness.Value));
-        if (m.HasProperty("_Color"))
-        {
-            m.SetColor("_Color", tint);
-        }
-
-        if (normal != null && m.HasProperty("_BumpMap"))
-        {
-            m.SetTexture("_BumpMap", normal); // already DXT5nm-swizzled by Unity's Normal-map import (R=1,G=y,A=x)
-            SetFloatIfPresent(m, "_BumpScale", normalScale);
-            m.EnableKeyword("_NORMALMAP");
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.ApplyColourMaps", Number2,
-                $"MaterialFixer.ApplyColourMaps: {m} albedo={albedo}, normal={normal}, tint={tint}");
-        }
-    }
-
-    // HDRP materials carry a legacy white _EmissionColor; Custom/Piece reads it -> everything glows white.
-    private static void ApplyNoEmission(Material m)
-    {
-        if (m.HasProperty("_EmissionColor"))
-        {
-            m.SetColor("_EmissionColor", Color.black);
-        }
-
-        if (m.HasProperty("_EmissionMap"))
-        {
-            m.SetTexture("_EmissionMap", null);
-        }
-
-        m.DisableKeyword("_EMISSION");
-        if (m.HasProperty("_MetalColor"))
-        {
-            m.SetColor("_MetalColor", Color.white);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.ApplyNoEmission", Number2, $"MaterialFixer.ApplyNoEmission: material={m}");
-        }
-    }
-
-    /// Valheim Custom/Piece: _MetallicTex (R metal, A smoothness = HDRP mask layout).
-    private static void ApplyPieceMask(Material m, Texture mask)
-    {
-        m.SetTexture("_MetallicTex", mask);
-        SetFloatIfPresent(m, "_Metallic", 1f);
-        SetFloatIfPresent(m, "_MetallicAlphaGloss", 1f);
-        SetFloatIfPresent(m, "_Glossiness", 1f);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.ApplyPieceMask", Number2, $"MaterialFixer.ApplyPieceMask: {m} mask={mask}");
-        }
-    }
-
-    /// Standard shader fallback.
-    private static void ApplyStandardMask(Material m, Texture mask)
-    {
-        m.SetTexture("_MetallicGlossMap", mask);
-        m.EnableKeyword("_METALLICGLOSSMAP");
-        SetFloatIfPresent(m, "_GlossMapScale", 1f);
-        if (m.HasProperty("_OcclusionMap"))
-        {
-            m.SetTexture("_OcclusionMap", mask);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("MaterialFixer.ApplyStandardMask", Number2,
-                $"MaterialFixer.ApplyStandardMask: {m} mask={mask}");
         }
     }
 
