@@ -173,26 +173,74 @@ internal static partial class PumpFxSound
         }
 
         _groupResolved = true;
-        foreach (string n in new[]
-                 {
-                     "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal"
-                 })
+        _group = FindSfxGroup();
+        ModLog.Verbose("Sound: SFX mixer group " + DescribeGroup(_group));
+        return _group;
+    }
+
+    private static readonly string[] SfxPrefabs =
+        { "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal" };
+
+    /// The first mixer group found on a vanilla sfx prefab (null when none has one).
+    private static AudioMixerGroup FindSfxGroup()
+    {
+        foreach (string n in SfxPrefabs)
         {
-            GameObject p = ZNetScene.instance.GetPrefab(n);
-            AudioSource src = p != null ? p.GetComponentInChildren<AudioSource>(true) : null;
-            if (src != null && src.outputAudioMixerGroup != null)
+            AudioMixerGroup found = GroupOfPrefab(n);
+            if (found != null)
             {
-                _group = src.outputAudioMixerGroup;
-                break;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("PumpFxSound.FindSfxGroup:found", Number22,
+                        $"PumpFxSound.FindSfxGroup: returns {found} (prefab {n})");
+                }
+
+                return found;
             }
         }
 
-        string mixerName = _group != null && _group.audioMixer != null ? _group.audioMixer.name : "?";
-        string groupText = _group != null
-            ? "'" + _group.name + "' of mixer '" + mixerName + "'"
-            : "not found (sounds play without a group)";
-        ModLog.Verbose("Sound: SFX mixer group " + groupText);
-        return _group;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.FindSfxGroup:none", Number22,
+                $"PumpFxSound.FindSfxGroup: returns null - none of {SfxPrefabs.Length} prefabs has a mixer group");
+        }
+
+        return null;
+    }
+
+    private static AudioMixerGroup GroupOfPrefab(string prefabName)
+    {
+        GameObject p = ZNetScene.instance.GetPrefab(prefabName);
+        AudioSource src = p != null ? p.GetComponentInChildren<AudioSource>(true) : null;
+        AudioMixerGroup g = src != null ? src.outputAudioMixerGroup : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.GroupOfPrefab", Number22,
+                $"PumpFxSound.GroupOfPrefab: returns {g} (prefab={prefabName}, found={p != null})");
+        }
+
+        return g;
+    }
+
+    private static string DescribeGroup(AudioMixerGroup g)
+    {
+        string text;
+        if (g == null)
+        {
+            text = "not found (sounds play without a group)";
+        }
+        else
+        {
+            string mixerName = g.audioMixer != null ? g.audioMixer.name : "?";
+            text = "'" + g.name + "' of mixer '" + mixerName + "'";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.DescribeGroup", Number22, $"PumpFxSound.DescribeGroup: returns {text}");
+        }
+
+        return text;
     }
 
     internal static AudioMixerGroup DryGroup()
@@ -223,14 +271,30 @@ internal static partial class PumpFxSound
         } // try again later (no world yet)
 
         _dryResolved = true;
+        _dry = FindEffectsGroup(sfx);
+
+        ModLog.Verbose("Sound: dry group " + (_dry != null
+            ? "'Effects' found, pump sounds play without the SFX reverb"
+            : "NOT found, pump sounds use the SFX group (with its reverb)"));
+        return _dry;
+    }
+
+    /// The mixer's "Effects" group (dry, no SFX reverb); null when it is not found or the lookup fails.
+    private static AudioMixerGroup FindEffectsGroup(AudioMixerGroup sfx)
+    {
         try
         {
             foreach (AudioMixerGroup g in sfx.audioMixer.FindMatchingGroups("Effects"))
             {
                 if (g != null && g.name == "Effects")
                 {
-                    _dry = g;
-                    break;
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("PumpFxSound.FindEffectsGroup:found", Number22,
+                            $"PumpFxSound.FindEffectsGroup: returns {g}");
+                    }
+
+                    return g;
                 }
             }
         }
@@ -246,10 +310,13 @@ internal static partial class PumpFxSound
             ModLog.Warn("Sound: Effects group lookup failed, pump sounds keep the SFX reverb: " + e.Message);
         }
 
-        ModLog.Verbose("Sound: dry group " + (_dry != null
-            ? "'Effects' found, pump sounds play without the SFX reverb"
-            : "NOT found, pump sounds use the SFX group (with its reverb)"));
-        return _dry;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.FindEffectsGroup:none", Number22,
+                $"PumpFxSound.FindEffectsGroup: returns null (mixer={sfx.audioMixer})");
+        }
+
+        return null;
     }
 
     /// The game's sound-effects volume as a factor 0..1 (mixer parameter SfxVol, in dB). 1 when it cannot be read.

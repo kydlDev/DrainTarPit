@@ -65,17 +65,16 @@ internal sealed class PumpObserver
         }
 
         // dedicated server: nothing to show (mount arbitration is the RPC)
-        ZDO z = !PieceSetup.Headless && _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
+        ZDO z = MirrorSource();
         if (z != null)
         {
             long uid = z.GetLong(PumpZdo.User);
-            Player me = Player.m_localPlayer;
-            bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
+            bool occupied = OccupiedByOther(uid);
             if (occupied)
             {
                 MirrorUser(z, uid);
             }
-            else if (Remote != null || _seenPhaseSeq != -1 || _owner.IsActive)
+            else if (HasMirrorState())
             {
                 End();
             }
@@ -90,6 +89,46 @@ internal sealed class PumpObserver
                     $"PumpObserver.Update: occupied={occupied}, uid={uid}, remote={Remote}");
             }
         }
+    }
+
+    /// The pump's ZDO to mirror; null on a dedicated server or while the view is not valid.
+    private ZDO MirrorSource()
+    {
+        ZDO z = !PieceSetup.Headless && _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorSource", Number2,
+                $"PumpObserver.MirrorSource: returns zdo={z != null} (headless={PieceSetup.Headless})");
+        }
+
+        return z;
+    }
+
+    /// Somebody other than the local player is pumping (uid is alive).
+    private static bool OccupiedByOther(long uid)
+    {
+        Player me = Player.m_localPlayer;
+        bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.OccupiedByOther", Number2,
+                $"PumpObserver.OccupiedByOther: returns {occupied} (uid={uid}, me={me != null})");
+        }
+
+        return occupied;
+    }
+
+    /// Anything mirrored that must be ended when nobody pumps.
+    private bool HasMirrorState()
+    {
+        bool has = Remote != null || _seenPhaseSeq != -1 || _owner.IsActive;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.HasMirrorState", Number2,
+                $"PumpObserver.HasMirrorState: returns {has} (remote={Remote != null}, phaseSeq={_seenPhaseSeq})");
+        }
+
+        return has;
     }
 
     private void MirrorUser(ZDO z, long uid)

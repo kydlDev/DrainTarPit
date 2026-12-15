@@ -16,7 +16,7 @@ internal static partial class PumpFxStream
                 $"PumpFxStream.Droplets(pos={pos}, up={up}, count={count}, power={power})");
         }
 
-        Material mat = Mat();
+        Material mat = PumpDropletMaterial.Get();
         if (mat == null)
         {
             if (RuleLog.IsOn())

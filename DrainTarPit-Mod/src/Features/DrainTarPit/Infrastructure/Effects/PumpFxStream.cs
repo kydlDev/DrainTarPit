@@ -22,7 +22,6 @@ internal static partial class PumpFxStream
     private const float Number330 = 330f;
     private const float Number1p06 = 1.06f;
     private const float Number33 = 3f;
-    private const float Number0p12 = 0.1f;
 
     private const float Number0p04 = 0.04f;
     private const float Number28 = 28f;
@@ -31,8 +30,6 @@ internal static partial class PumpFxStream
     private const float Number2p4 = 2.4f;
     private const float Number0p5 = 0.5f;
     private const double Number2 = 2d;
-    private const float Number3 = 3f;
-    private const int Number16 = 16;
     private const float Number0p45 = 0.45f;
     private const float Number0p85 = 0.85f;
     private const float Number0p1 = 0.1f;
@@ -54,11 +51,7 @@ internal static partial class PumpFxStream
     private const float Number0p05 = 0.05f;
     private const int Number32 = 3;
     private const float Number0p01 = 0.01f;
-    private const float Number0p6 = 0.6f;
-    private const float Number0p3 = 0.3f;
-    private const float Number12 = 12f;
 
-    private static Material _mat;
 
     internal static readonly Color TarDark = new(0.04f, 0.03f, 0.02f, 1f), TarLight = new(0.2f, 0.14f, 0.07f, 1f);
 
@@ -68,136 +61,6 @@ internal static partial class PumpFxStream
     internal static readonly Color TarPuddle = new(0.05f, 0.04f, 0.03f, 0.75f),
         WaterPuddle = new(0.32f, 0.55f, 0.7f, 0.55f);
 
-    // Height of the ground under the nozzle. The ray skips our own hoses / pump (the nozzle sits right above its own
-    // collider, which made the puddle float at pipe height) and the player; terrain is the fallback. Bug #7:
-    // TarPool.Landing already used RaycastNonAlloc; this was the last RaycastAll in the stroke path (a new array on
-    // every call, up to 4 per stroke: garbage while pumping continuously). One shared buffer (main thread only). 64
-    // hits is far more than a 12 m ray down through a base meets; if it is ever full the debug log says so.
-    private static readonly RaycastHit[] GroundHits = new RaycastHit[64];
-
-    /// A hit counts as ground unless it is too close, our own piece or a character, or a wall / underside.
-    private static bool IsGround(RaycastHit h)
-    {
-        bool shapeOk = h.collider != null && h.distance >= Number0p05 && h.normal.y >= Number0p3;
-        bool ground = shapeOk && h.collider.GetComponentInParent<DtpPiece>() == null &&
-                      h.collider.GetComponentInParent<Character>() == null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpFxStream.IsGround", Number2,
-                $"PumpFxStream.IsGround: returns {ground} (distance={h.distance}, normalY={h.normal.y})");
-        }
-
-        return ground;
-    }
-
-    internal static float GroundBelow(Vector3 pos)
-    {
-        float best = float.MaxValue;
-        bool found = false;
-        int n = 0;
-        try
-        {
-            n = Physics.RaycastNonAlloc(pos + Vector3.up * Number0p12, Vector3.down, GroundHits, Number12, ~0,
-                QueryTriggerInteraction.Ignore);
-            if (n >= GroundHits.Length && RuleLog.IsOn())
-            {
-                ModLog.Warn("GroundBelow: " + n + " hits fill the buffer at " + pos.ToString("0.0") +
-                            ", lower hits may be missed");
-            }
-
-            for (int i = 0; i < n; i++)
-            {
-                RaycastHit h = GroundHits[i];
-                if (IsGround(h) && h.distance < best)
-                {
-                    best = h.distance;
-                    found = true;
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("GroundBelow: ray failed at " + pos.ToString("0.0") + ": " + e.Message +
-                            " (terrain height used)");
-            }
-
-            found = false;
-        }
-
-        if (found)
-        {
-            float groundY = pos.y + 0.1f - best;
-            ModLog.Verbose(
-                $"PumpFxStream.GroundBelow: returns {groundY} (line 50) - ray hit the ground {best} m below {pos.y}");
-            return groundY;
-        }
-
-        if (ZoneSystem.instance != null)
-        {
-            float terrain = ZoneSystem.instance.GetGroundHeight(pos);
-            ModLog.Verbose("GroundBelow: no ground among " + n + " hits under " + pos.ToString("0.0") +
-                           ", terrain height " + terrain.ToString("0.00") + " used");
-            return terrain;
-        }
-
-        ModLog.Verbose("GroundBelow: no ground and no ZoneSystem at " + pos.ToString("0.0") + ", 0.6 m below used");
-        return pos.y - Number0p6;
-    }
-
-    // T-40 (user: "water splash is too late, by like 0.3 sec"): the stream was followed down to the GROUND under the
-    // nozzle, which in a filled pool is the pool floor; the liquid surface it really hits first is higher, so the
-    // splash (sound and particles) came too late and too low. Now the stream stops at whatever is higher: the ground,
-    // the surface of a pool (pump pool or vanilla tar pit, any liquid) or the sea / a lake.
-    internal static float HitHeight(Vector3 p, float groundY)
-    {
-        float hit = groundY;
-        string what = "ground";
-        try
-        {
-            LiquidVolume vol;
-            float depth, surface;
-            if (TarPits.TrySample(p, out vol, out depth, out surface, LiquidType.All) && depth > Number0p02 &&
-                surface > hit && surface < p.y + Number0p5)
-            {
-                hit = surface;
-                what = "surface of " + vol.name + " (" + depth.ToString("0.00") + " m deep)";
-            }
-
-            float sea;
-            if (Liquids.WaterDepthAt(p, out depth, out sea) && sea > hit && sea < p.y + Number0p5)
-            {
-                hit = sea;
-                what = "sea / lake surface";
-            }
-        }
-        catch (Exception e) when (e is NullReferenceException || e is MissingReferenceException)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("HitHeight: a pool was being unloaded (" + e.Message + "), ground used");
-            }
-
-            hit = groundY;
-            what = "ground";
-        }
-        catch (Exception e)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("HitHeight: liquid lookup failed (" + e.Message + "), ground used");
-            }
-
-            hit = groundY;
-            what = "ground";
-        }
-
-        ModLog.Verbose("Pour stream: hits the " + what + " at y " + hit.ToString("0.00") + (hit > groundY + Number0p01
-            ? " (" + (hit - groundY).ToString("0.00") + " m above the ground)"
-            : ""));
-        return hit;
-    }
 
     // A pressurised spurt (stretched droplets shot out of the nozzle along its axis, then falling in an arc), the
     // splashes where it hits the ground and a puddle that spreads and fades. One spurt per press: it starts hard, fades
@@ -214,7 +77,7 @@ internal static partial class PumpFxStream
         internal Vector3 Pos, Dir, Land;
         internal float Frac, Amount, Speed, Dur, Fall, GroundY;
         internal Color DarkTint, LightTint, PuddleTint;
-        internal Material Mat;
+        internal Material Droplet;
     }
 
     private static void SetColours(Plan plan, PumpLiquid liquid, WaterColour? style)
@@ -258,7 +121,7 @@ internal static partial class PumpFxStream
         const float g = 9.81f;
         // where does it come down? the ground at the landing point can be higher / lower than under the nozzle, so
         // refine a few times
-        float groundY = HitHeight(pos, GroundBelow(pos)), fall = 0.15f;
+        float groundY = PumpStreamGround.HitHeight(pos, PumpStreamGround.GroundBelow(pos)), fall = 0.15f;
         var land = new Vector3(pos.x, groundY, pos.z);
         bool sideways = v.x * v.x + v.z * v.z > 0.04f;
         for (int i = 0; i < Number32; i++)
@@ -272,7 +135,7 @@ internal static partial class PumpFxStream
             }
 
             var probe = new Vector3(land.x, Mathf.Max(pos.y, groundY + 1.5f), land.z);
-            groundY = HitHeight(probe, GroundBelow(probe));
+            groundY = PumpStreamGround.HitHeight(probe, PumpStreamGround.GroundBelow(probe));
         }
 
         plan.GroundY = groundY;
@@ -290,7 +153,7 @@ internal static partial class PumpFxStream
         Vector3 pos = plan.Pos, dir = plan.Dir;
         float frac = plan.Frac, amount = plan.Amount, speed = plan.Speed, dur = plan.Dur, fall = plan.Fall;
         Color dark = plan.DarkTint, light = plan.LightTint;
-        Material mat = plan.Mat;
+        Material mat = plan.Droplet;
 
         // 1) the spurt: fast start, then fades out (not a constant flow)
         var go = new GameObject("DTP_pour");
@@ -338,7 +201,7 @@ internal static partial class PumpFxStream
         Vector3 land = plan.Land;
         float frac = plan.Frac, amount = plan.Amount, dur = plan.Dur, fall = plan.Fall, groundY = plan.GroundY;
         Color dark = plan.DarkTint, light = plan.LightTint;
-        Material mat = plan.Mat;
+        Material mat = plan.Droplet;
 
         AnimationCurve burst = BurstCurve();
         // 2) splashes where it lands, starting when the first droplets arrive
@@ -385,7 +248,7 @@ internal static partial class PumpFxStream
         Vector3 land = plan.Land;
         float frac = plan.Frac, dur = plan.Dur, fall = plan.Fall, groundY = plan.GroundY;
         Color puddle = plan.PuddleTint;
-        Material mat = plan.Mat;
+        Material mat = plan.Droplet;
 
         // 3) puddle: a flat disc on the ground that grows quickly, stays a moment and fades out
         var go3 = new GameObject("DTP_puddle");
@@ -448,10 +311,10 @@ internal static partial class PumpFxStream
         landing = new StreamLanding(pos, 0f);
         var plan = new Plan { Pos = pos, Frac = frac, Amount = amount };
         SetColours(plan, liquid, style);
-        plan.Mat = Mat();
-        if (plan.Mat == null)
+        plan.Droplet = PumpDropletMaterial.Get();
+        if (plan.Droplet == null)
         {
-            ModLog.Verbose($"Pour stream: no particle material, nothing shown (material={plan.Mat != null})");
+            ModLog.Verbose($"Pour stream: no particle material, nothing shown (material={plan.Droplet != null})");
             return;
         }
 
@@ -508,72 +371,4 @@ internal static partial class PumpFxStream
                        puddle);
     }
 
-    // --- droplets ---------------------------------------------------------------------------------------------------
-    internal static Material Mat()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpFxStream.Mat", Number2, $"PumpFxStream.Mat: cached material={_mat != null}");
-        }
-
-        if (_mat != null)
-        {
-            Material matResult = _mat;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpFxStream.Mat:202", Number2, $"PumpFxStream.Mat: returns {matResult} (line 202)");
-            }
-
-            return matResult;
-        }
-
-        Shader sh = null;
-        foreach (string n in new[]
-                 {
-                     "Sprites/Default", "UI/Default", "Legacy Shaders/Particles/Alpha Blended",
-                     "Particles/Standard Unlit"
-                 })
-        {
-            sh = Shader.Find(n);
-            if (sh != null)
-            {
-                break;
-            }
-        }
-
-        if (sh == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpFxStream.Mat:206", Number2,
-                    $"PumpFxStream.Mat: returns null (line 206) - when sh == null: sh={sh}");
-            }
-
-            return null;
-        }
-
-        var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        for (int y = 0; y < Number16; y++)
-        {
-            for (int x = 0; x < Number16; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(8f, 8f)) / 8f;
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * Number3)));
-            }
-        }
-
-        tex.Apply();
-        _mat = new Material(sh) { name = "DTP_Droplet", mainTexture = tex };
-        {
-            Material matValue = _mat;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpFxStream.Mat:216", Number2, $"PumpFxStream.Mat: returns {matValue} (line 216)");
-            }
-
-            return matValue;
-        }
-    }
 }

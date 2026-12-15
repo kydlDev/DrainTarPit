@@ -452,6 +452,33 @@ internal static partial class PumpReachBend
         }
     }
 
+    private static bool BendIsOff(float maxDeg, float maxDrop, float hipLock)
+    {
+        bool off = maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= Epsilon0p0012;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpReachBend.BendIsOff", Number2,
+                $"PumpReachBend.BendIsOff: returns {off} (maxDeg={maxDeg}, maxDrop={maxDrop}, hipLock={hipLock})");
+        }
+
+        return off;
+    }
+
+    /// Remembers the back bones' rotations before the bend moves them.
+    private static void SnapBackBones()
+    {
+        for (int i = 0; i < Number3; i++)
+        {
+            BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpReachBend.SnapBackBones", Number2,
+                $"PumpReachBend.SnapBackBones: {Number3} bones snapped (first={BSnap[0]})");
+        }
+    }
+
     internal static void Apply(Player p, Animator a, Vector3 rightGrip, Vector3 leftGrip, float w)
     {
         Rig r = ReadRig(a, rightGrip, leftGrip);
@@ -470,7 +497,7 @@ internal static partial class PumpReachBend
         float maxDeg = ModSettings.MaxBackBend.Value,
             maxDrop = ModSettings.MaxKneeBend.Value,
             hipLock = Mathf.Clamp01(ModSettings.HipLock.Value);
-        if (maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= Epsilon0p0012)
+        if (BendIsOff(maxDeg, maxDrop, hipLock))
         {
             if (RuleLog.IsOn())
             {
@@ -495,10 +522,7 @@ internal static partial class PumpReachBend
             hipsLocal = LockHips(a, hipsLocal, hipLock, w);
         }
 
-        for (int i = 0; i < Number3; i++)
-        {
-            BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
-        }
+        SnapBackBones();
 
         // forward bend = positive rotation about the player's right axis (Unity: AngleAxis(+, right) tips "up" towards
         // "forward"). Fixed on purpose: the old "try both directions, keep the closer one" decision flipped from frame

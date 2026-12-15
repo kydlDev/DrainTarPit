@@ -148,32 +148,70 @@ internal static partial class PumpFxSound
         AudioSource a = voice.Src;
         float pitch = Mathf.Clamp(span.Pitch <= 0f ? 1f : span.Pitch, 0.5f, 2f);
         a.pitch = pitch;
-        if (span.EndAt > 0f && (voice.FadeEnd <= 0f || span.EndAt < voice.FadeEnd))
+        LimitFade(voice, span, pitch);
+        float from = StartTime(clip, span, skipLead);
+        if (from > Epsilon0p005)
         {
-            // the sound must be gone by EndAt (clip time): the next part of the stroke starts there
+            from = SeekTo(a, clip, from);
+        }
+
+        LogSpan(voice, clip, span, from, pitch);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.ApplySpan", Number22,
+                $"PumpFxSound.ApplySpan: returns pitch={pitch}, from={from} (clip={clip})");
+        }
+
+        return (pitch, from);
+    }
+
+    /// The sound must be gone by span.EndAt (clip time): the next part of the stroke starts there.
+    private static void LimitFade(SfxVoice voice, Span span, float pitch)
+    {
+        bool limited = span.EndAt > 0f && (voice.FadeEnd <= 0f || span.EndAt < voice.FadeEnd);
+        if (limited)
+        {
             voice.FadeEnd = span.EndAt;
             voice.FadeStart = Mathf.Max(0f, span.EndAt - Mathf.Max(Number0p012, span.Fade) * pitch);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.LimitFade", Number22,
+                $"PumpFxSound.LimitFade: limited={limited}, fadeEnd={voice.FadeEnd}, fadeStart={voice.FadeStart}");
+        }
+    }
+
+    private static float StartTime(AudioClip clip, Span span, bool skipLead)
+    {
         float from = span.StartAt;
         if (from < 0f)
         {
             from = skipLead ? Analyze(clip).y : 0f;
         }
 
-        if (from > Epsilon0p005)
+        if (RuleLog.IsOn())
         {
-            from = SeekTo(a, clip, from);
+            ModLog.Every("PumpFxSound.StartTime", Number22,
+                $"PumpFxSound.StartTime: returns {from} (startAt={span.StartAt}, skipLead={skipLead})");
         }
 
-        if (span.StartAt >= 0f || span.EndAt > 0f || !Mathf.Approximately(pitch, 1f))
+        return from;
+    }
+
+    private static void LogSpan(SfxVoice voice, AudioClip clip, Span span, float from, float pitch)
+    {
+        bool changed = span.StartAt >= 0f || span.EndAt > 0f || !Mathf.Approximately(pitch, 1f);
+        if (changed)
         {
             ModLog.Verbose("Sound '" + clip.name + "': clip time " + from.ToString("0.00") + " - " +
                            (voice.FadeEnd > 0f ? voice.FadeEnd.ToString("0.00") : clip.length.ToString("0.00")) +
                            " s at speed " + pitch.ToString("0.00"));
         }
-
-        return (pitch, from);
+        else if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.LogSpan", Number22, $"PumpFxSound.LogSpan: unchanged span (clip={clip})");
+        }
     }
 
     /// Starts the source at clip time `from`; returns the start used (0 when the position is refused).
