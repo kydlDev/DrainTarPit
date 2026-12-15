@@ -330,29 +330,35 @@ internal static partial class DrainService
     internal static StrokeResult Stroke(DtpPiece pump, ZNetView pumpView)
     {
         var r = new StrokeResult();
+        Check c = null;
         if (!ModSettings.DrainOn)
         {
             r.Message = Loc.T(ModSettings.On ? "dtp_drain_off" : "dtp_mod_off");
             ModLog.Verbose("Stroke refused: " +
                            (ModSettings.On ? "[Drain] Enable is off" : "[General] Enable Mod is off"));
-            return r;
         } // T-068: inert
-
-        Check c = Evaluate(pump);
-        if (c.Problem != null)
+        else
         {
-            r.Message = c.Problem;
+            c = Evaluate(pump);
+            if (c.Problem != null)
             {
-                StrokeResult strokeResult = r;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.Stroke:132", Number2, $"Check.Stroke: returns {strokeResult} (line 132)");
-                }
-
-                return strokeResult;
+                r.Message = c.Problem;
             }
         }
 
+        StrokeResult result = c != null && c.Problem == null ? StrokeChecked(pump, pumpView, c, r) : r;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.Stroke:result", Number2,
+                $"Check.Stroke: returns {result} (valid={result.Valid}, message={result.Message})");
+        }
+
+        return result;
+    }
+
+    /// A stroke whose pipe system checked out: locks the liquid, then pours the sea at once or asks the pit's owner.
+    private static StrokeResult StrokeChecked(DtpPiece pump, ZNetView pumpView, Check c, StrokeResult r)
+    {
         r.Valid = true;
         r.NozzleTip = c.Nozzle;
         r.Liquid = c.Liquid;
@@ -363,52 +369,41 @@ internal static partial class DrainService
         }
 
         MarkLiquid(pumpView, c.Liquid); // other clients tint the slug / pour with it
+        StrokeResult result = r;
         if (c.Liquid == PumpLiquid.Water && c.Pit == null)
         {
-            StrokeResult strokeValue = StrokeWater(pump, pumpView, c, r);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.Stroke:139", Number2, $"Check.Stroke: returns {strokeValue} (line 139)");
-            }
-
-            return strokeValue;
-        } // the sea: no pit to ask
-
-        float radius = ModSettings.DrainRadius.Value;
-        float avail = TarPitDrain.Available(c.Pit, c.Center, radius);
-        if (avail < Number0p01)
+            result = StrokeWater(pump, pumpView, c, r); // the sea: no pit to ask
+        }
+        else
         {
-            r.Dry = true;
-            r.Message = Loc.T("dtp_err_air");
+            float radius = ModSettings.DrainRadius.Value;
+            float avail = TarPitDrain.Available(c.Pit, c.Center, radius);
+            if (avail < Number0p01)
             {
-                StrokeResult stroke2 = r;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Check.Stroke:143", Number2, $"Check.Stroke: returns {stroke2} (line 143)");
-                }
-
-                return stroke2;
+                r.Dry = true;
+                r.Message = Loc.T("dtp_err_air");
+            }
+            else
+            {
+                r.Volume = Mathf.Min(ModSettings.VolumePerStroke.Value, avail);
+                ZDOID pumpId = pumpView != null && pumpView.IsValid() ? pumpView.GetZDO().m_uid : ZDOID.None;
+                // The slug of this stroke has to exist BEFORE the request goes out: when this machine also owns the
+                // pit (single player, host) the owner's answer - Poured - comes back inside RequestDrain, and Poured
+                // lines the nozzle effects up with this slug (TarFlow.ClaimArrival).
+                TarFlow.Stroke(pump, true, c.Liquid);
+                r.SlugStarted = true;
+                TarPitDrain.RequestDrain(c.Pit, c.Center, radius, r.Volume, c.Nozzle,
+                    pumpId); // the pit owner answers -> TarPitDrain.OnDrained -> Poured
             }
         }
 
-        r.Volume = Mathf.Min(ModSettings.VolumePerStroke.Value, avail);
-        ZDOID pumpId = pumpView != null && pumpView.IsValid() ? pumpView.GetZDO().m_uid : ZDOID.None;
-        // The slug of this stroke has to exist BEFORE the request goes out: when this machine also owns the pit (single
-        // player, host) the owner's answer - Poured - comes back inside RequestDrain, and Poured lines the nozzle
-        // effects up with this slug (TarFlow.ClaimArrival).
-        TarFlow.Stroke(pump, true, c.Liquid);
-        r.SlugStarted = true;
-        TarPitDrain.RequestDrain(c.Pit, c.Center, radius, r.Volume, c.Nozzle,
-            pumpId); // the pit owner answers -> TarPitDrain.OnDrained -> Poured
+        if (RuleLog.IsOn())
         {
-            StrokeResult stroke3 = r;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Check.Stroke:152", Number2, $"Check.Stroke: returns {stroke3} (line 152)");
-            }
-
-            return stroke3;
+            ModLog.Every("Check.StrokeChecked", Number2,
+                $"Check.StrokeChecked: returns {result} (dry={r.Dry}, volume={r.Volume}, liquid={c.Liquid})");
         }
+
+        return result;
     }
 
     // The sea has no pit to ask: the source is the world's water plane and never runs dry, so the stroke pours its full

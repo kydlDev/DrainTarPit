@@ -269,63 +269,59 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"PumpController.OnUsePressed: phase={_phase}, exit requested={_exitRequested}");
         }
 
+        string outcome;
         if (_exitRequested || _phase == PumpPhase.Exit || _phase == PumpPhase.Cycle)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PumpController.OnUsePressed: returns (line 697) - when _exitRequested || _phase == " +
-                    $"PumpPhase.Exit || _phase == PumpPhase.Cycle: _exitRequested={_exitRequested}, " +
-                    $"_phase={_phase}, PumpPhase.Exit={PumpPhase.Exit}, PumpPhase.Cycle={PumpPhase.Cycle}");
-            }
-
-            return;
+            outcome = "ignored (exiting or cycling)";
         }
-
-        if (!PlayerPumpAnimations
-                .Ready) // clips not detected: still pump, the lever animator alone cannot overlap itself
+        else if (!PlayerPumpAnimations.Ready)
         {
-            if (Time.time < _noClipStrokeReadyAt)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.OnUsePressed: returns (line 713) - when Time.time < _noClipStrokeReadyAt: " +
-                        $"Time.time={Time.time}, _noClipStrokeReadyAt={_noClipStrokeReadyAt}");
-                }
-
-                return;
-            }
-
-            if (TryStroke(_user))
-            {
-                Stroke();
-                _noClipStrokeReadyAt = Time.time + PumpClips.StrokeLength();
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PumpController.OnUsePressed: returns (line 730) - phase={_phase}, exit " +
-                        $"requested={_exitRequested}");
-                }
-
-                return;
-            }
+            // clips not detected: still pump, the lever animator alone cannot overlap itself
+            outcome = StrokeWithoutClips();
         }
-
-        if (_phase == PumpPhase.Idle)
+        else if (_phase == PumpPhase.Idle)
         {
             if (TryStroke(_user))
             {
                 SetPhase(PumpPhase.Push);
             }
+
+            outcome = "idle: stroke tried";
         }
         else
         {
             _queuedUntil = Time.time + Number0p6; // Enter / Push / Pull still running
+            outcome = "queued";
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.OnUsePressed: returns {outcome} (phase={_phase}, " +
+                           $"exit requested={_exitRequested})");
+        }
+    }
+
+    private string StrokeWithoutClips()
+    {
+        string outcome = "waiting for the stroke to end";
+        if (Time.time >= _noClipStrokeReadyAt)
+        {
+            outcome = "no stroke (not ready)";
+            if (TryStroke(_user))
+            {
+                Stroke();
+                _noClipStrokeReadyAt = Time.time + PumpClips.StrokeLength();
+                outcome = "stroked";
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.StrokeWithoutClips: returns {outcome} " +
+                           $"(Time.time={Time.time}, readyAt={_noClipStrokeReadyAt})");
+        }
+
+        return outcome;
     }
 
     // hold E = continuous pumping. Only the local player's button is read.

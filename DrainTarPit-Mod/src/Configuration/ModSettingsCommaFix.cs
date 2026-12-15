@@ -83,46 +83,44 @@ internal static class ModSettingsCommaFix
                     continue;
                 }
 
-                Match m = CommaNumber.Match(line);
-                if (!m.Success)
-                {
-                    continue;
-                }
-
-                var def = new ConfigDefinition(section, m.Groups["k"].Value);
-                if (!c.ContainsKey(def))
-                {
-                    continue;
-                }
-
-                ConfigEntryBase entry = c[def];
-                if (entry.SettingType != typeof(float) && entry.SettingType != typeof(double))
-                {
-                    continue;
-                }
-
-                // Stryker restore Statement
-                double meant;
-                // Stryker disable once all : the regex lets only an optional minus, digits and a comma through, so
-                // TryParse cannot fail
-                if (!double.TryParse(m.Groups["v"].Value.Replace(',', '.'), NumberStyles.Float,
-                        CultureInfo.InvariantCulture, out meant))
-                {
-                    continue;
-                }
-
-                object was = entry.BoxedValue;
-                entry.BoxedValue = entry.SettingType == typeof(float) ? (object)(float)meant : meant;
-                ModLog.Warn("Config [" + section + "] " + def.Key + " = " + m.Groups["v"].Value +
-                            ": a comma is read as the decimal point -> " +
-                            Convert.ToString(entry.BoxedValue, CultureInfo.InvariantCulture) + " (BepInEx had read " +
-                            Convert.ToString(was, CultureInfo.InvariantCulture) +
-                            "). Please use a dot in the config file.");
+                FixCommaLine(c, section, line);
             }
         }
         catch (Exception e)
         {
             ModLog.Warn("Config comma check skipped: " + e.Message);
+        }
+    }
+
+    private static void FixCommaLine(ConfigFile c, string section, string line)
+    {
+        // Stryker disable Statement : every skip below is repeated by a later check (ContainsKey / entry type /
+        // TryParse) that rejects the same line
+        Match m = CommaNumber.Match(line);
+        var def = new ConfigDefinition(section, m.Success ? m.Groups["k"].Value : "");
+        ConfigEntryBase entry = m.Success && c.ContainsKey(def) ? c[def] : null;
+        bool numeric = entry != null && (entry.SettingType == typeof(float) || entry.SettingType == typeof(double));
+        // Stryker restore Statement
+        double meant = 0;
+        // Stryker disable once all : the regex lets only an optional minus, digits and a comma through, so
+        // TryParse cannot fail
+        bool parsed = numeric && double.TryParse(m.Groups["v"].Value.Replace(',', '.'), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out meant);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettingsCommaFix.FixCommaLine: returns (fix={parsed}) - inputs " +
+                           $"(section={section}, line={line}, numeric={numeric}, meant={meant})");
+        }
+
+        if (parsed)
+        {
+            object was = entry.BoxedValue;
+            entry.BoxedValue = entry.SettingType == typeof(float) ? (object)(float)meant : meant;
+            ModLog.Warn("Config [" + section + "] " + def.Key + " = " + m.Groups["v"].Value +
+                        ": a comma is read as the decimal point -> " +
+                        Convert.ToString(entry.BoxedValue, CultureInfo.InvariantCulture) + " (BepInEx had read " +
+                        Convert.ToString(was, CultureInfo.InvariantCulture) +
+                        "). Please use a dot in the config file.");
         }
     }
 }

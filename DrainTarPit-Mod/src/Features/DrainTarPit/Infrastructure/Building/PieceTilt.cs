@@ -97,73 +97,83 @@ internal static class PieceTilt
     internal static void HandleInput(Player p, bool takeInput, int rotationBefore)
     {
         IInputSystem input = UnityInput.Current;
+        string outcome;
         if (!takeInput || !ModSettings.BuildingOn || !IsDtpGhost(p))
         {
-            if (input.GetKeyDown(ModSettings.TiltResetKey.Value) || input.GetKeyDown(ModSettings.RollKey.Value))
-            {
-                ModLog.Verbose("PieceTilt: " + ModSettings.TiltResetKey.Value + " / " + ModSettings.RollKey.Value +
-                               " pressed, ignored (no DTP piece is being placed)");
-            }
-
-            return;
+            LogIgnoredPress(input);
+            outcome = "ignored (no DTP piece is being placed)";
         }
-
-        if (input.GetKeyDown(ModSettings.TiltResetKey.Value) || ModSettings.TiltResetPad.Down())
+        else if (input.GetKeyDown(ModSettings.TiltResetKey.Value) || ModSettings.TiltResetPad.Down())
         {
             Pitch = 0f;
             Roll = 0f;
             Show(p);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"PieceTilt.HandleInput: returns (line 111) - inputs (p={p}, takeInput={takeInput}, " +
-                        $"rotationBefore={rotationBefore})");
-                }
-
-                return;
-            }
+            outcome = "tilt reset";
         }
-
-        if (!input.GetKey(ModSettings.TiltKey.Value) && !ModSettings.TiltPad.Held())
+        else if (!input.GetKey(ModSettings.TiltKey.Value) && !ModSettings.TiltPad.Held())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PieceTilt.HandleInput: returns (line 124) - inputs (p={p}, takeInput={takeInput}, " +
-                    $"rotationBefore={rotationBefore})");
-            }
-
-            return;
-        }
-
-        int now = GetPlaceRotation(p);
-        if (now == rotationBefore)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"PieceTilt.HandleInput: returns (line 137) - inputs (p={p}, takeInput={takeInput}, " +
-                    $"rotationBefore={rotationBefore})");
-            }
-
-            return;
-        }
-
-        PlaceRotField.SetValue(p, rotationBefore); // undo vanilla's yaw step
-        int dir = now > rotationBefore ? 1 : -1;
-        float step = ModSettings.TiltStep.Value;
-
-        if (input.GetKey(ModSettings.RollKey.Value) || ModSettings.RollPad.Held())
-        {
-            Roll = Mathf.Repeat(Roll + dir * step, FullTurnDegrees);
+            outcome = "tilt key not held";
         }
         else
         {
-            Pitch = Mathf.Repeat(Pitch + dir * step, FullTurnDegrees);
+            outcome = StepTilt(p, input, rotationBefore);
         }
 
-        Show(p);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PieceTilt.HandleInput: returns {outcome} - inputs (p={p}, takeInput={takeInput}, " +
+                           $"rotationBefore={rotationBefore})");
+        }
+    }
+
+    private static void LogIgnoredPress(IInputSystem input)
+    {
+        bool pressed = input.GetKeyDown(ModSettings.TiltResetKey.Value) || input.GetKeyDown(ModSettings.RollKey.Value);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PieceTilt.LogIgnoredPress: pressed={pressed}");
+        }
+
+        if (pressed)
+        {
+            ModLog.Verbose("PieceTilt: " + ModSettings.TiltResetKey.Value + " / " + ModSettings.RollKey.Value +
+                           " pressed, ignored (no DTP piece is being placed)");
+        }
+    }
+
+    /// The scroll step while the tilt key is held: undoes vanilla's yaw step and tilts (or rolls) instead.
+    private static string StepTilt(Player p, IInputSystem input, int rotationBefore)
+    {
+        string outcome;
+        int now = GetPlaceRotation(p);
+        if (now == rotationBefore)
+        {
+            outcome = "no scroll";
+        }
+        else
+        {
+            PlaceRotField.SetValue(p, rotationBefore); // undo vanilla's yaw step
+            int dir = now > rotationBefore ? 1 : -1;
+            float step = ModSettings.TiltStep.Value;
+            if (input.GetKey(ModSettings.RollKey.Value) || ModSettings.RollPad.Held())
+            {
+                Roll = Mathf.Repeat(Roll + dir * step, FullTurnDegrees);
+            }
+            else
+            {
+                Pitch = Mathf.Repeat(Pitch + dir * step, FullTurnDegrees);
+            }
+
+            Show(p);
+            outcome = "stepped";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PieceTilt.StepTilt: returns {outcome} (now={now}, before={rotationBefore})");
+        }
+
+        return outcome;
     }
 
     private static void Show(Player p)
