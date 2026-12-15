@@ -15,6 +15,42 @@ internal static partial class TarLevel
     {
         private const double Number24 = 2d;
 
+        /// True when the call is one this patch tracks: a float level and a Tar or Water LiquidType (water pools write
+        /// m_waterLevel the same way, and compete with the ocean's WaterVolume).
+        private static bool IsTracked(Character instance, object[] args)
+        {
+            bool tracked = instance != null && args != null && args.Length >= 2 && args[0] is float &&
+                           args[1] is LiquidType && ((LiquidType)args[1] == LiquidType.Tar ||
+                                                     (LiquidType)args[1] == LiquidType.Water);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_SetLiquidLevel.IsTracked", Number24,
+                    $"Patch_SetLiquidLevel.IsTracked: returns {tracked} (instance={instance}, args={args})");
+            }
+
+            return tracked;
+        }
+
+        private static void Record(Stamp st, bool water, float time, float level)
+        {
+            if (water)
+            {
+                st.WaterTime = time;
+                st.WaterLevel = level;
+            }
+            else
+            {
+                st.Time = time;
+                st.Level = level;
+            }
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Patch_SetLiquidLevel.Record", Number24,
+                    $"Patch_SetLiquidLevel.Record: water={water}, time={time}, level={level}");
+            }
+        }
+
         // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game
         // versions, so they are read by position)
         internal static bool Prefix(Character __instance, object[] __args)
@@ -25,106 +61,36 @@ internal static partial class TarLevel
                     $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
             }
 
-            if (__instance == null || __args == null || __args.Length < 2)
+            bool pass = true;
+            if (IsTracked(__instance, __args))
             {
-                if (RuleLog.IsOn())
+                bool water = (LiquidType)__args[1] == LiquidType.Water;
+                float level = (float)__args[0];
+                Stamp st = Stamps.GetOrCreateValue(__instance);
+                float now = Time.fixedTime;
+                float lastTime = water ? st.WaterTime : st.Time, lastLevel = water ? st.WaterLevel : st.Level;
+                if (!_inUpdate && level <= ExitLevel) // a real exit: nothing tracks the character any more
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:18", Number24,
-                        $"Patch_SetLiquidLevel.Prefix: returns true (line 29) - inputs (__instance={__instance}, " +
-                        $"__args={__args})");
+                    Record(st, water, -1f, level);
                 }
-
-                return true;
-            }
-
-            if (!(__args[0] is float) || !(__args[1] is LiquidType))
-            {
-                if (RuleLog.IsOn())
+                else if (Mathf.Approximately(lastTime, now) && lastLevel > level)
                 {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:19", Number24,
-                        $"Patch_SetLiquidLevel.Prefix: returns true (line 41) - inputs (__instance={__instance}, " +
-                        $"__args={__args})");
-                }
-
-                return true;
-            }
-
-            var type = (LiquidType)__args[1];
-            if (type != LiquidType.Tar && type != LiquidType.Water)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:21", Number24,
-                        $"Patch_SetLiquidLevel.Prefix: returns true (line 54) - inputs (__instance={__instance}, " +
-                        $"__args={__args})");
-                }
-
-                return true;
-            } // water pools write m_waterLevel the same way (and compete with the ocean's WaterVolume)
-
-            bool water = type == LiquidType.Water;
-            float level = (float)__args[0];
-            Stamp st = Stamps.GetOrCreateValue(__instance);
-            if (!_inUpdate && level <= ExitLevel) // a real exit: nothing tracks the character any more
-            {
-                if (water)
-                {
-                    st.WaterTime = -1f;
-                    st.WaterLevel = level;
+                    pass = false; // another volume already gave a higher level in this step
                 }
                 else
                 {
-                    st.Time = -1f;
-                    st.Level = level;
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("Patch_SetLiquidLevel.Prefix:28", Number24,
-                            $"Patch_SetLiquidLevel.Prefix: returns true (line 81) - inputs (__instance={__instance}, " +
-                            $"__args={__args})");
-                    }
-
-                    return true;
+                    Record(st, water, now, level);
                 }
             }
 
-            float now = Time.fixedTime;
-            float lastTime = water ? st.WaterTime : st.Time, lastLevel = water ? st.WaterLevel : st.Level;
-            if (Mathf.Approximately(lastTime, now) && lastLevel > level)
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:32", Number24,
-                        $"Patch_SetLiquidLevel.Prefix: returns false (line 96) - inputs (__instance={__instance}, " +
-                        $"__args={__args})");
-                }
-
-                return false;
-            } // another volume already gave a higher level in this step
-
-            if (water)
-            {
-                st.WaterTime = now;
-                st.WaterLevel = level;
-            }
-            else
-            {
-                st.Time = now;
-                st.Level = level;
+                ModLog.Every("Patch_SetLiquidLevel.Prefix:34", Number24,
+                    $"Patch_SetLiquidLevel.Prefix: returns {pass} (line 118) - inputs (__instance={__instance}, " +
+                    $"__args={__args})");
             }
 
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Patch_SetLiquidLevel.Prefix:34", Number24,
-                        $"Patch_SetLiquidLevel.Prefix: returns true (line 118) - inputs (__instance={__instance}, " +
-                        $"__args={__args})");
-                }
-
-                return true;
-            }
+            return pass;
         }
     }
 

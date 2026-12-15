@@ -211,27 +211,53 @@ internal static partial class TarFlow
         Due.Clear();
     }
 
-    /// Called on every stroke (the pumping player and every client that sees the pump). `takesTar` = false for a stroke
-    /// that found nothing to pump: its slug is shown, but no pour will follow it.
-    internal static void Stroke(DtpPiece pump, bool takesTar = true, PumpLiquid liquid = PumpLiquid.Tar)
+    /// True when no slug is to be shown: that liquid's switch is off ([Effects] TarSlugFlow / WaterSlugFlow, T-068),
+    /// or TarFlow is off / has no pump.
+    private static bool SlugBlocked(DtpPiece pump, PumpLiquid liquid)
     {
-        // T-068: the slug of each liquid has its own switch ([Effects] TarSlugFlow / WaterSlugFlow)
-        bool slugOn = liquid == PumpLiquid.Water
+        bool blocked = true;
+        bool water = liquid == PumpLiquid.Water;
+        bool slugOn = water
             ? ModSettings.WaterSlugFlow == null || ModSettings.WaterSlugFlow.Value
             : ModSettings.TarSlugFlow.Value;
         if (!slugOn)
         {
-            ModLog.Verbose("TarFlow: " + liquid + " slug not shown (" +
-                           (liquid == PumpLiquid.Water ? "WaterSlugFlow" : "TarSlugFlow") + " off)");
-            return;
+            ModLog.Verbose("TarFlow: " + liquid + " slug not shown (" + (water ? "WaterSlugFlow" : "TarSlugFlow") +
+                           " off)");
         }
-
-        if (!Enabled || pump == null)
+        else if (!Enabled || pump == null)
         {
             string why = _disabled
                 ? "switched off after an error this session"
                 : "TarFlow / Effects off or no graphics";
             ModLog.Verbose("TarFlow: stroke not shown (" + (pump == null ? "no pump" : why) + ")");
+        }
+        else
+        {
+            blocked = false;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarFlow.SlugBlocked", Number23,
+                $"TarFlow.SlugBlocked: returns {blocked} (pump={pump}, liquid={liquid})");
+        }
+
+        return blocked;
+    }
+
+    /// Called on every stroke (the pumping player and every client that sees the pump). `takesTar` = false for a stroke
+    /// that found nothing to pump: its slug is shown, but no pour will follow it.
+    internal static void Stroke(DtpPiece pump, bool takesTar = true, PumpLiquid liquid = PumpLiquid.Tar)
+    {
+        if (SlugBlocked(pump, liquid))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TarFlow.Stroke:blocked", Number23,
+                    $"TarFlow.Stroke: returns (blocked) - inputs (pump={pump}, liquid={liquid})");
+            }
+
             return;
         }
 
@@ -239,59 +265,7 @@ internal static partial class TarFlow
         Mesh mesh = null;
         try
         {
-            Path intake = Trace(pump, "intake");
-            Path outlet = Trace(pump, "outlet");
-            if (intake == null && outlet == null)
-            {
-                ModLog.Verbose(
-                    $"TarFlow: stroke not shown, neither the intake nor the outlet chain is complete " +
-                    $"(intake={intake != null}, outlet={outlet != null})");
-                return;
-            }
-
-            if (intake != null)
-            {
-                intake = Reverse(intake); // strainer tip -> pump
-            }
-
-            EnsureHost();
-            int dropped = 0;
-            while (Slugs.Count >= MaxSlugs)
-            {
-                Remove(0);
-                dropped++;
-            }
-
-            go = new GameObject("slug");
-            go.transform.SetParent(_host.transform, false);
-            MeshRenderer mr = go.AddComponent<MeshRenderer>();
-            Vector3? from = intake != null ? intake.Pts[0] : null;
-            Vector3? to = outlet != null ? outlet.Pts[outlet.Pts.Count - 1] : null;
-            mr.sharedMaterial =
-                liquid == PumpLiquid.Water ? WaterMat(PoolHooks.ColourFor(pump, from, to)) : Mat(liquid);
-            mr.shadowCastingMode = ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-            mesh = new Mesh { name = "DTP_slug" };
-            mesh.MarkDynamic();
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            float la = intake != null ? intake.Length : 0f, lb = outlet != null ? outlet.Length : 0f;
-            var slug = new Slug
-            {
-                A = intake,
-                B = outlet,
-                T0 = Time.time,
-                Go = go,
-                Mesh = mesh,
-                Pump = pump,
-                NoPour = !takesTar,
-                Total = la + (intake != null && outlet != null ? PumpGap : 0f) + lb
-            };
-            Slugs.Add(slug);
-            ModLog.Verbose("TarFlow: " + liquid + " slug started, intake " + la.ToString("0.00") + " m, outlet " +
-                           lb.ToString("0.00") + " m, total " + slug.Total.ToString("0.00") +
-                           " m" + (takesTar ? "" : " (no pour follows: nothing to pump)") + (dropped > 0
-                               ? ", " + dropped + " oldest slugs dropped (max " + MaxSlugs + ")"
-                               : ""));
+            StartSlug(pump, takesTar, liquid, ref go, ref mesh);
         }
         catch (MissingReferenceException e)
         {
@@ -308,6 +282,86 @@ internal static partial class TarFlow
             DropHalfMade(go, mesh);
             _disabled = true;
             ModLog.Warn("TarFlow switched off for this session after an error (the config file is not changed): " + e);
+        }
+    }
+
+    private static void StartSlug(DtpPiece pump, bool takesTar, PumpLiquid liquid, ref GameObject go, ref Mesh mesh)
+    {
+        Path intake = Trace(pump, "intake");
+        Path outlet = Trace(pump, "outlet");
+        if (intake == null && outlet == null)
+        {
+            ModLog.Verbose(
+                $"TarFlow: stroke not shown, neither the intake nor the outlet chain is complete " +
+                $"(intake={intake != null}, outlet={outlet != null})");
+            return;
+        }
+
+        if (intake != null)
+        {
+            intake = Reverse(intake); // strainer tip -> pump
+        }
+
+        EnsureHost();
+        int dropped = DropOldestSlugs();
+        NewSlugObject(pump, liquid, intake, outlet, ref go, ref mesh);
+        float la = intake != null ? intake.Length : 0f, lb = outlet != null ? outlet.Length : 0f;
+        var slug = new Slug
+        {
+            A = intake,
+            B = outlet,
+            T0 = Time.time,
+            Go = go,
+            Mesh = mesh,
+            Pump = pump,
+            NoPour = !takesTar,
+            Total = la + (intake != null && outlet != null ? PumpGap : 0f) + lb
+        };
+        Slugs.Add(slug);
+        ModLog.Verbose("TarFlow: " + liquid + " slug started, intake " + la.ToString("0.00") + " m, outlet " +
+                       lb.ToString("0.00") + " m, total " + slug.Total.ToString("0.00") +
+                       " m" + (takesTar ? "" : " (no pour follows: nothing to pump)") + (dropped > 0
+                           ? ", " + dropped + " oldest slugs dropped (max " + MaxSlugs + ")"
+                           : ""));
+    }
+
+    private static int DropOldestSlugs()
+    {
+        int dropped = 0;
+        while (Slugs.Count >= MaxSlugs)
+        {
+            Remove(0);
+            dropped++;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarFlow.DropOldestSlugs", Number23,
+                $"TarFlow.DropOldestSlugs: returns {dropped} (max={MaxSlugs})");
+        }
+
+        return dropped;
+    }
+
+    /// The slug's game object (renderer with the liquid's material, dynamic mesh) under the TarFlow host.
+    private static void NewSlugObject(DtpPiece pump, PumpLiquid liquid, Path intake, Path outlet, ref GameObject go,
+        ref Mesh mesh)
+    {
+        go = new GameObject("slug");
+        go.transform.SetParent(_host.transform, false);
+        MeshRenderer mr = go.AddComponent<MeshRenderer>();
+        Vector3? from = intake != null ? intake.Pts[0] : null;
+        Vector3? to = outlet != null ? outlet.Pts[outlet.Pts.Count - 1] : null;
+        mr.sharedMaterial = liquid == PumpLiquid.Water ? WaterMat(PoolHooks.ColourFor(pump, from, to)) : Mat(liquid);
+        mr.shadowCastingMode = ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        mesh = new Mesh { name = "DTP_slug" };
+        mesh.MarkDynamic();
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarFlow.NewSlugObject", Number23,
+                $"TarFlow.NewSlugObject: pump={pump}, liquid={liquid}, from={from}, to={to}");
         }
     }
 

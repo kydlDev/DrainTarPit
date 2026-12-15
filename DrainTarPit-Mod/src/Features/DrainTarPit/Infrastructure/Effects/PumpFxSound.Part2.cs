@@ -30,22 +30,36 @@ internal static partial class PumpFxSound
         return volume;
     }
 
-    internal static void Sound(Vector3 pos, AudioClip clip, float gain, float tailSeconds, bool skipLead, Span span)
+    /// True when nothing is to be played: the clip is not loaded (yet), or [Effects] SoundEffects is off (T-068: "if
+    /// set to off, then it should disable any audio effects from this mod": every sound of the mod goes through here).
+    private static bool SoundSuppressed(AudioClip clip)
     {
+        bool suppressed = true;
         if (clip == null)
         {
             ModLog.Verbose($"Sound: nothing played, the clip is not loaded (yet) (clip={clip != null})");
-            return;
         }
-
-        // T-068 (user: "if set to off, then it should disable any audio effects from this mod"): every sound of the mod
-        // goes through here
-        if (ModSettings.SoundEffects != null && !ModSettings.SoundEffects.Value)
+        else if (ModSettings.SoundEffects != null && !ModSettings.SoundEffects.Value)
         {
             ModLog.Verbose("Sound: '" + clip.name + "' not played ([Effects] SoundEffects off)");
-            return;
+        }
+        else
+        {
+            suppressed = false;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.SoundSuppressed", Number22,
+                $"PumpFxSound.SoundSuppressed: returns {suppressed} (clip={clip})");
+        }
+
+        return suppressed;
+    }
+
+    /// Only a copy that is already past its main hit is faded; one still building up to it plays on.
+    private static void FadeOldCopy(AudioClip clip)
+    {
         SfxVoice old;
         if (Voices.TryGetValue(clip, out old))
         {
@@ -55,19 +69,18 @@ internal static partial class PumpFxSound
             }
 
             Voices.Remove(clip);
-        } // only a copy that is already past its main hit is faded; one still building up to it plays on
+        }
 
-        var go = new GameObject("DTP_sfx");
-        go.transform.position = pos;
-        AudioSource a = go.AddComponent<AudioSource>();
-        float vol = Mathf.Clamp01((_volumeOverride >= 0f ? _volumeOverride : ModSettings.EffectsVolume.Value) * gain);
-        a.clip = clip;
-        a.spatialBlend = 1f;
-        a.minDistance = Number23;
-        a.maxDistance = Number30;
-        a.rolloffMode = AudioRolloffMode.Linear;
-        a.dopplerLevel = 0f;
-        a.playOnAwake = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.FadeOldCopy", Number22, $"PumpFxSound.FadeOldCopy: clip={clip}, old={old}");
+        }
+    }
+
+    /// Sends the source to the mixer group (dry: the SFX group's volume is skipped, applied here, no reverb zones).
+    /// Returns the volume to use and a log text about the group.
+    private static (float Volume, string Group) RouteOutput(AudioSource a, float vol)
+    {
         AudioMixerGroup dry = ModSettings.DrySound.Value ? DryGroup() : null;
         AudioMixerGroup g = dry ?? Group();
         if (g != null)
@@ -82,9 +95,32 @@ internal static partial class PumpFxSound
             a.reverbZoneMix = 0f; // no world reverb zones either
         }
 
+        string group = ", group " + (g != null ? g.name : "none") + (dry != null ? " (dry)" : "");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.RouteOutput", Number22,
+                $"PumpFxSound.RouteOutput: returns volume {vol}{group}");
+        }
+
+        return (vol, group);
+    }
+
+    private static SfxVoice BuildVoice(GameObject go, AudioClip clip, Vector3 pos, float gain, float tailSeconds)
+    {
+        AudioSource a = go.AddComponent<AudioSource>();
+        float vol = Mathf.Clamp01((_volumeOverride >= 0f ? _volumeOverride : ModSettings.EffectsVolume.Value) * gain);
+        a.clip = clip;
+        a.spatialBlend = 1f;
+        a.minDistance = Number23;
+        a.maxDistance = Number30;
+        a.rolloffMode = AudioRolloffMode.Linear;
+        a.dopplerLevel = 0f;
+        a.playOnAwake = false;
+        (float Volume, string Group) routed = RouteOutput(a, vol);
+        vol = routed.Volume;
         a.volume = vol;
         ModLog.Verbose("Sound '" + clip.name + "' at " + pos.ToString("0.0") + ": volume " + vol.ToString("0.00") +
-                       ", group " + (g != null ? g.name : "none") + (dry != null ? " (dry)" : "") +
+                       routed.Group +
                        (tailSeconds > Number0p012 ? ", tail fade " + tailSeconds.ToString("0.00") + " s" : ""));
         SfxVoice voice = go.AddComponent<SfxVoice>();
         voice.Src = a;
@@ -97,6 +133,19 @@ internal static partial class PumpFxSound
             voice.FadeStart = peak + tailSeconds * Number0p35;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.BuildVoice", Number22,
+                $"PumpFxSound.BuildVoice: returns voice (clip={clip}, volume={vol}, peak={peak})");
+        }
+
+        return voice;
+    }
+
+    /// Pitch, fade end and start position from the span. Returns the pitch and the clip time the sound starts at.
+    private static (float Pitch, float From) ApplySpan(SfxVoice voice, AudioClip clip, Span span, bool skipLead)
+    {
+        AudioSource a = voice.Src;
         float pitch = Mathf.Clamp(span.Pitch <= 0f ? 1f : span.Pitch, 0.5f, 2f);
         a.pitch = pitch;
         if (span.EndAt > 0f && (voice.FadeEnd <= 0f || span.EndAt < voice.FadeEnd))
@@ -114,20 +163,7 @@ internal static partial class PumpFxSound
 
         if (from > Epsilon0p005)
         {
-            try
-            {
-                a.timeSamples = Mathf.Clamp((int)(from * clip.frequency), 0, Mathf.Max(0, clip.samples - 1));
-            }
-            catch (ArgumentException e)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Warn("Sound '" + clip.name + "': start at " + from.ToString("0.00") + " s refused (" +
-                                e.Message + "), plays from 0");
-                }
-
-                from = 0f;
-            }
+            from = SeekTo(a, clip, from);
         }
 
         if (span.StartAt >= 0f || span.EndAt > 0f || !Mathf.Approximately(pitch, 1f))
@@ -137,9 +173,58 @@ internal static partial class PumpFxSound
                            " s at speed " + pitch.ToString("0.00"));
         }
 
+        return (pitch, from);
+    }
+
+    /// Starts the source at clip time `from`; returns the start used (0 when the position is refused).
+    private static float SeekTo(AudioSource a, AudioClip clip, float from)
+    {
+        float used = from;
+        try
+        {
+            a.timeSamples = Mathf.Clamp((int)(from * clip.frequency), 0, Mathf.Max(0, clip.samples - 1));
+        }
+        catch (ArgumentException e)
+        {
+            ModLog.Warn("Sound '" + clip.name + "': start at " + from.ToString("0.00") + " s refused (" + e.Message +
+                        "), plays from 0");
+            used = 0f;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.SeekTo", Number22, $"PumpFxSound.SeekTo: returns {used} (from={from})");
+        }
+
+        return used;
+    }
+
+    internal static void Sound(Vector3 pos, AudioClip clip, float gain, float tailSeconds, bool skipLead, Span span)
+    {
+        if (SoundSuppressed(clip))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("PumpFxSound.Sound:skip", Number22,
+                    $"PumpFxSound.Sound: returns (suppressed) - inputs (clip={clip}, pos={pos})");
+            }
+
+            return;
+        }
+
+        FadeOldCopy(clip);
+        var go = new GameObject("DTP_sfx");
+        go.transform.position = pos;
+        SfxVoice voice = BuildVoice(go, clip, pos, gain, tailSeconds);
+        (float Pitch, float From) played = ApplySpan(voice, clip, span, skipLead);
         Voices[clip] = voice;
-        a.Play();
-        Object.Destroy(go, (clip.length - from) / pitch + Number0p2);
+        voice.Src.Play();
+        Object.Destroy(go, (clip.length - played.From) / played.Pitch + Number0p2);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.Sound", Number22,
+                $"PumpFxSound.Sound: clip={clip}, pos={pos}, pitch={played.Pitch}, from={played.From}");
+        }
     }
 
     /// A repeatable white-noise sample in [-1, 1) (linear congruential, same sound every run).

@@ -242,6 +242,17 @@ internal static partial class TarFlow
 
         int rings = Mathf.Max(2, Mathf.CeilToInt((s1 - s0) / Step) + 1);
         int first = Verts.Count;
+        (Vector3 TanFirst, Vector3 TanLast, Vector3 CentreFirst, Vector3 CentreLast) ends =
+            AddRings(p, s0, s1, radius, rings);
+        StitchRings(first, rings);
+        CapEnds(first, rings, ends, radius);
+    }
+
+    /// The ring vertices along the path (Seg per ring, parallel-transported: no twisting between rings). Returns the
+    /// tangents and centres of the first and the last ring (for the end caps).
+    private static (Vector3 TanFirst, Vector3 TanLast, Vector3 CentreFirst, Vector3 CentreLast) AddRings(Path p,
+        float s0, float s1, float radius, int rings)
+    {
         Vector3 n = Vector3.zero,
             tanFirst = Vector3.forward,
             tanLast = Vector3.forward,
@@ -279,6 +290,19 @@ internal static partial class TarFlow
             centreLast = c;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.AddRings", Number23,
+                $"Timed.AddRings: returns {rings} ring(s) (s0={s0}, s1={s1}, radius={radius}, first={centreFirst}, " +
+                $"last={centreLast})");
+        }
+
+        return (tanFirst, tanLast, centreFirst, centreLast);
+    }
+
+    /// Triangles between neighbouring rings.
+    private static void StitchRings(int first, int rings)
+    {
         for (int i = 0; i < rings - 1; i++)
         {
             for (int j = 0; j < Seg; j++)
@@ -297,11 +321,20 @@ internal static partial class TarFlow
             }
         }
 
-        // rounded-ish ends: one apex vertex in front of the head ring and behind the tail ring
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.StitchRings", Number23, $"Timed.StitchRings: first={first}, rings={rings}");
+        }
+    }
+
+    /// Rounded-ish ends: one apex vertex in front of the head ring and behind the tail ring.
+    private static void CapEnds(int first, int rings,
+        (Vector3 TanFirst, Vector3 TanLast, Vector3 CentreFirst, Vector3 CentreLast) ends, float radius)
+    {
         int apexHead = Verts.Count;
-        Verts.Add(centreLast + tanLast * radius * Number0p9);
+        Verts.Add(ends.CentreLast + ends.TanLast * radius * Number0p9);
         int apexTail = Verts.Count;
-        Verts.Add(centreFirst - tanFirst * radius * Number0p9);
+        Verts.Add(ends.CentreFirst - ends.TanFirst * radius * Number0p9);
         int lastRing = first + (rings - 1) * Seg;
         for (int j = 0; j < Seg; j++)
         {
@@ -312,6 +345,12 @@ internal static partial class TarFlow
             Tris.Add(first + j2);
             Tris.Add(first + j);
             Tris.Add(apexTail);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.CapEnds", Number23,
+                $"Timed.CapEnds: first={first}, rings={rings}, apexHead={apexHead}, apexTail={apexTail}");
         }
     }
 

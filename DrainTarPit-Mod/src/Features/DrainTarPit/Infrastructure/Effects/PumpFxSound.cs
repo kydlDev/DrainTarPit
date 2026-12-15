@@ -269,6 +269,50 @@ internal static partial class PumpFxSound
         return gain;
     }
 
+    private static int LoudestSample(float[] d)
+    {
+        int best = 0;
+        float peak = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float v = Mathf.Abs(d[i]);
+            if (v > peak)
+            {
+                peak = v;
+                best = i;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.LoudestSample", Number22,
+                $"PumpFxSound.LoudestSample: returns {best} (samples={d.Length}, peak={peak})");
+        }
+
+        return best;
+    }
+
+    /// Index of the first sample whose size reaches `threshold` (-1 when none does).
+    private static int FirstSampleAbove(float[] d, float threshold)
+    {
+        int found = -1;
+        for (int i = 0; i < d.Length && found < 0; i++)
+        {
+            if (Mathf.Abs(d[i]) >= threshold)
+            {
+                found = i;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.FirstSampleAbove", Number22,
+                $"PumpFxSound.FirstSampleAbove: returns {found} (threshold={threshold}, samples={d.Length})");
+        }
+
+        return found;
+    }
+
     // One pass over the clip: where the loudest sample is (the main hit) and where the first sample above 5 % of that
     // is (the recording may start with silence / a very quiet lead-in; the pour sound is started from there, so what
     // you HEAR starts when the stream starts).
@@ -297,27 +341,13 @@ internal static partial class PumpFxSound
             float[] d = new float[clip.samples * clip.channels];
             if (MGetData != null && (bool)MGetData.Invoke(clip, new object[] { d, 0 }))
             {
-                int best = 0;
-                float peak = 0f;
-                for (int i = 0; i < d.Length; i++)
-                {
-                    float v = Mathf.Abs(d[i]);
-                    if (v > peak)
-                    {
-                        peak = v;
-                        best = i;
-                    }
-                }
-
+                int best = LoudestSample(d);
+                float peak = d.Length > 0 ? Mathf.Abs(d[best]) : 0f;
                 r.x = best / clip.channels / (float)clip.frequency;
-                float thr = peak * 0.05f;
-                for (int i = 0; i < d.Length; i++)
+                int first = FirstSampleAbove(d, peak * 0.05f);
+                if (first >= 0)
                 {
-                    if (Mathf.Abs(d[i]) >= thr)
-                    {
-                        r.y = Mathf.Max(0f, i / clip.channels / (float)clip.frequency - Number0p012);
-                        break;
-                    }
+                    r.y = Mathf.Max(0f, first / clip.channels / (float)clip.frequency - Number0p012);
                 }
             }
         }
