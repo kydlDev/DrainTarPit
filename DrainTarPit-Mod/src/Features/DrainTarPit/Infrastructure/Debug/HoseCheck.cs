@@ -23,6 +23,145 @@ internal static class HoseCheck
 
     private const float Reach = 12f;
 
+    private static bool IsHose(DtpPiece d)
+    {
+        bool hose = d != null && (d.Kind == DtpKind.Hose || d.Kind == DtpKind.Elbow);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseCheck.IsHose", 2d, $"HoseCheck.IsHose: returns {hose} (piece={d})");
+        }
+
+        return hose;
+    }
+
+    /// The hose under the crosshair, else the nearest one within Reach of the player (how says which).
+    private static DtpPiece FindHose(Player p, out string how)
+    {
+        DtpPiece piece = null;
+        Transform cam = GameCamera.instance.transform;
+        RaycastHit hit;
+        if (Physics.Raycast(cam.position, cam.forward, out hit, Number50, ~0, QueryTriggerInteraction.Ignore) &&
+            hit.collider != null)
+        {
+            piece = hit.collider.GetComponentInParent<DtpPiece>();
+        }
+
+        how = "at the crosshair";
+        if (!IsHose(piece))
+        {
+            piece = Nearest(p);
+            how = "nearest to you";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HoseCheck.FindHose: returns {piece} ({how})");
+        }
+
+        return piece;
+    }
+
+    private static DtpPiece Nearest(Player p)
+    {
+        DtpPiece nearest = null;
+        float best = Reach;
+        foreach (DtpPiece d in DtpPiece.All)
+        {
+            if (!IsHose(d))
+            {
+                continue;
+            }
+
+            float dist = Vector3.Distance(d.transform.position, p.transform.position);
+            if (dist < best)
+            {
+                best = dist;
+                nearest = d;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HoseCheck.Nearest: returns {nearest} (best distance {best})");
+        }
+
+        return nearest;
+    }
+
+    /// The build look stamped on the hose (style and opacity), "none" when nothing was stamped.
+    private static string StoredLook(DtpPiece piece)
+    {
+        ZNetView nv = piece.GetComponent<ZNetView>();
+        ZDO z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
+        string look = "none";
+        if (z == null)
+        {
+            look = "no ZDO";
+        }
+        else if (z.GetInt(DtpPiece.ZHoseStyle, -1) >= 0)
+        {
+            look = (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
+                   z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HoseCheck.StoredLook: returns {look} (piece={piece})");
+        }
+
+        return look;
+    }
+
+    private static void AppendRenderer(StringBuilder sb, Renderer r, MaterialPropertyBlock block, int n)
+    {
+        sb.Append("\n  renderer " + n + " '" + r.name + "' enabled " + r.enabled + ", visible " + r.isVisible);
+        bool hasBlock = r.HasPropertyBlock();
+        if (hasBlock)
+        {
+            r.GetPropertyBlock(block);
+            sb.Append(", property block _Color " +
+                      (block.HasColor("_Color") ? block.GetColor("_Color").ToString() : "not set"));
+        }
+        else
+        {
+            sb.Append(", no property block");
+        }
+
+        Material[] mats = r.sharedMaterials;
+        for (int i = 0; i < mats.Length; i++)
+        {
+            AppendMaterial(sb, i, mats[i]);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HoseCheck.AppendRenderer: renderer {n} '{r.name}', property block={hasBlock}, " +
+                           $"materials={mats.Length}");
+        }
+    }
+
+    private static void AppendMaterial(StringBuilder sb, int i, Material m)
+    {
+        if (m == null)
+        {
+            sb.Append("\n    [" + i + "] null");
+        }
+        else
+        {
+            sb.Append("\n    [" + i + "] " + m.name + " shader " + (m.shader != null ? m.shader.name : "none") +
+                      ", mode " + (m.HasProperty("_Mode") ? m.GetFloat("_Mode").ToString("0") : "-") +
+                      ", queue " + m.renderQueue + ", colour alpha " +
+                      (m.HasProperty("_Color") ? m.color.a.ToString("0.00") : "-") + ", ALPHABLEND " +
+                      m.IsKeywordEnabled("_ALPHABLEND_ON") +
+                      ", our see-through copy " + MaterialFixer.IsClearCopy(m));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HoseCheck.AppendMaterial: slot {i} material={m}");
+        }
+    }
+
     /// Expected outcome: a report about one hose (the returned text says which), or why none was found.
     internal static string Run()
     {
@@ -39,37 +178,8 @@ internal static class HoseCheck
             return "hosecheck: no local player / camera";
         }
 
-        DtpPiece piece = null;
-        Transform cam = GameCamera.instance.transform;
-        RaycastHit hit;
-        if (Physics.Raycast(cam.position, cam.forward, out hit, Number50, ~0, QueryTriggerInteraction.Ignore) &&
-            hit.collider != null)
-        {
-            piece = hit.collider.GetComponentInParent<DtpPiece>();
-        }
-
-        string how = "at the crosshair";
-        if (piece == null || (piece.Kind != DtpKind.Hose && piece.Kind != DtpKind.Elbow))
-        {
-            piece = null;
-            float best = Reach;
-            how = "nearest to you";
-            foreach (DtpPiece d in DtpPiece.All)
-            {
-                if (d == null || (d.Kind != DtpKind.Hose && d.Kind != DtpKind.Elbow))
-                {
-                    continue;
-                }
-
-                float dist = Vector3.Distance(d.transform.position, p.transform.position);
-                if (dist < best)
-                {
-                    best = dist;
-                    piece = d;
-                }
-            }
-        }
-
+        string how;
+        DtpPiece piece = FindHose(p, out how);
         if (piece == null)
         {
             string run = "hosecheck: no hose at the crosshair or within " + Reach + " m";
@@ -82,26 +192,8 @@ internal static class HoseCheck
         }
 
         var sb = new StringBuilder();
-        ZNetView nv = piece.GetComponent<ZNetView>();
-        ZDO z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
-        string look = "none";
-        if (z == null)
-        {
-            look = "no ZDO";
-        }
-        else if (z.GetInt(DtpPiece.ZHoseStyle, -1) >= 0)
-        {
-            look = (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
-                   z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00");
-        }
-        else
-        {
-            // a negative stored style means no look was stamped: it stays "none"
-        }
-
         sb.Append("hosecheck " + piece.name + " (" + how + ") @ " + piece.transform.position.ToString("0.0") +
-                  ": stored build look " +
-                  look +
+                  ": stored build look " + StoredLook(piece) +
                   ", World Hose Style " + ModSettings.WorldHoseStyle.Value + " " +
                   ModSettings.WorldHoseOpacity.Value.ToString("0.00") +
                   ", Build Hose Style " + ModSettings.BuildHoseStyle.Value + ", LODGroup " +
@@ -111,36 +203,7 @@ internal static class HoseCheck
         foreach (Renderer r in piece.GetComponentsInChildren<Renderer>(true))
         {
             n++;
-            sb.Append("\n  renderer " + n + " '" + r.name + "' enabled " + r.enabled + ", visible " + r.isVisible);
-            bool hasBlock = r.HasPropertyBlock();
-            if (hasBlock)
-            {
-                r.GetPropertyBlock(block);
-                sb.Append(", property block _Color " +
-                          (block.HasColor("_Color") ? block.GetColor("_Color").ToString() : "not set"));
-            }
-            else
-            {
-                sb.Append(", no property block");
-            }
-
-            Material[] mats = r.sharedMaterials;
-            for (int i = 0; i < mats.Length; i++)
-            {
-                Material m = mats[i];
-                if (m == null)
-                {
-                    sb.Append("\n    [" + i + "] null");
-                    continue;
-                }
-
-                sb.Append("\n    [" + i + "] " + m.name + " shader " + (m.shader != null ? m.shader.name : "none") +
-                          ", mode " + (m.HasProperty("_Mode") ? m.GetFloat("_Mode").ToString("0") : "-") +
-                          ", queue " + m.renderQueue + ", colour alpha " +
-                          (m.HasProperty("_Color") ? m.color.a.ToString("0.00") : "-") + ", ALPHABLEND " +
-                          m.IsKeywordEnabled("_ALPHABLEND_ON") +
-                          ", our see-through copy " + MaterialFixer.IsClearCopy(m));
-            }
+            AppendRenderer(sb, r, block, n);
         }
 
         if (n == 0)

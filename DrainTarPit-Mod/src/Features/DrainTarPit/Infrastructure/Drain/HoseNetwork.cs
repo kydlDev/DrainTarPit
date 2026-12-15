@@ -64,6 +64,146 @@ internal static class HoseNetwork
         }
     }
 
+    /// The pump's snap point whose name contains snapKey (null when it has none).
+    private static Transform SnapNamed(DtpPiece pump, string snapKey)
+    {
+        Transform found = null;
+        foreach (Transform s in pump.Snaps)
+        {
+            if (s != null && s.name.ToLowerInvariant().Contains(snapKey))
+            {
+                found = s;
+                break;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.SnapNamed", Number2,
+                $"HoseNetwork.SnapNamed: returns {found} (pump={pump}, snapKey={snapKey})");
+        }
+
+        return found;
+    }
+
+    /// The piece (not visited yet) with a snap point nearest to `exit`, within the snap tolerance; entry = that snap.
+    private static DtpPiece Closest(HashSet<DtpPiece> visited, Transform exit, out Transform entry)
+    {
+        DtpPiece next = null;
+        entry = null;
+        float best = ModSettings.SnapTolerance.Value;
+        foreach (DtpPiece p in DtpPiece.All)
+        {
+            if (p == null || visited.Contains(p))
+            {
+                continue;
+            }
+
+            foreach (Transform s in p.Snaps)
+            {
+                float d = s == null ? float.MaxValue : Vector3.Distance(s.position, exit.position);
+                if (d < best)
+                {
+                    best = d;
+                    next = p;
+                    entry = s;
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.Closest", Number2,
+                $"HoseNetwork.Closest: returns {next} (entry={entry}, best distance={best}, visited={visited.Count})");
+        }
+
+        return next;
+    }
+
+    /// The far end of a hose / elbow: its first snap point that is not the one the chain came in by.
+    private static Transform FarSnap(DtpPiece piece, Transform entry)
+    {
+        Transform other = null;
+        foreach (Transform s in piece.Snaps)
+        {
+            if (s != null && s != entry)
+            {
+                other = s;
+                break;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.FarSnap", Number2,
+                $"HoseNetwork.FarSnap: returns {other} (piece={piece}, entry={entry})");
+        }
+
+        return other;
+    }
+
+    private static string StopReason(DtpPiece next, DtpKind wantedTerminal)
+    {
+        string reason = null;
+        if (next.Kind == DtpKind.Strainer || next.Kind == DtpKind.Nozzle || next.Kind == DtpKind.Pump)
+        {
+            reason = Loc.T(wantedTerminal == DtpKind.Strainer ? "dtp_h_must_end_strainer" : "dtp_h_must_end_nozzle");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.StopReason", Number2,
+                $"HoseNetwork.StopReason: returns {reason ?? "none"} (next={next}, wantedTerminal={wantedTerminal})");
+        }
+
+        return reason;
+    }
+
+    /// One step along the chain from `exit`. Returns true when the walk is over (res says how), false to go on.
+    private static bool Advance(HoseWalk res, HashSet<DtpPiece> visited, ref Transform exit, DtpKind wantedTerminal,
+        int step, string side)
+    {
+        Transform entry;
+        DtpPiece next = Closest(visited, exit, out entry);
+        bool done = true;
+        if (next == null)
+        {
+            res.Reason = step == 0 ? Loc.T("dtp_h_nothing", side) : Loc.T("dtp_h_thin_air", side);
+        }
+        else if (next.Kind == wantedTerminal)
+        {
+            visited.Add(next);
+            res.Ok = true;
+            res.Terminal = next;
+            res.TerminalEntry = entry;
+        }
+        else
+        {
+            visited.Add(next);
+            res.Reason = StopReason(next, wantedTerminal);
+            Transform other = res.Reason == null ? FarSnap(next, entry) : null; // through the far end of the hose/elbow
+            if (res.Reason == null && other == null)
+            {
+                res.Reason = Loc.T("dtp_h_broken");
+            }
+
+            if (res.Reason == null)
+            {
+                res.Links.Add(new HoseLink { Piece = next, Entry = entry, Exit = other });
+                exit = other;
+                done = false;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.Advance", Number2,
+                $"HoseNetwork.Advance: returns {done} (step={step}, next={next}, ok={res.Ok}, reason={res.Reason})");
+        }
+
+        return done;
+    }
+
     internal static HoseWalk Walk(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
     {
         if (RuleLog.IsOn())
@@ -73,152 +213,38 @@ internal static class HoseNetwork
         }
 
         var res = new HoseWalk();
-        Transform exit = null;
-        foreach (Transform s in pump.Snaps)
-        {
-            if (s != null && s.name.ToLowerInvariant().Contains(snapKey))
-            {
-                exit = s;
-                break;
-            }
-        }
-
+        Transform exit = SnapNamed(pump, snapKey);
         if (exit == null)
         {
             res.Reason = Loc.T("dtp_h_no_snap", Loc.T("dtp_side_" + snapKey));
+            if (RuleLog.IsOn())
             {
-                HoseWalk walk = res;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HoseNetwork.Walk:50", Number2, $"HoseNetwork.Walk: returns {walk} (line 50)");
-                }
-
-                return walk;
+                ModLog.Every("HoseNetwork.Walk:50", Number2, $"HoseNetwork.Walk: returns {res} (line 50)");
             }
+
+            return res;
         }
 
         res.Start = exit;
-
         string side = Loc.T(wantedTerminal == DtpKind.Strainer ? "dtp_side_intake" : "dtp_side_outlet");
         var visited = new HashSet<DtpPiece> { pump };
-        float tol = ModSettings.SnapTolerance.Value;
-
-        for (int step = 0; step < ModSettings.MaxChainPieces.Value; step++)
+        bool done = false;
+        for (int step = 0; step < ModSettings.MaxChainPieces.Value && !done; step++)
         {
-            DtpPiece next = null;
-            Transform entry = null;
-            float best = tol;
-            foreach (DtpPiece p in DtpPiece.All)
-            {
-                if (p == null || visited.Contains(p))
-                {
-                    continue;
-                }
-
-                foreach (Transform s in p.Snaps)
-                {
-                    if (s == null)
-                    {
-                        continue;
-                    }
-
-                    float d = Vector3.Distance(s.position, exit.position);
-                    if (d < best)
-                    {
-                        best = d;
-                        next = p;
-                        entry = s;
-                    }
-                }
-            }
-
-            if (next == null)
-            {
-                res.Reason = step == 0 ? Loc.T("dtp_h_nothing", side) : Loc.T("dtp_h_thin_air", side);
-                {
-                    HoseWalk walkResult = res;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("HoseNetwork.Walk:73", Number2,
-                            $"HoseNetwork.Walk: returns {walkResult} (line 73)");
-                    }
-
-                    return walkResult;
-                }
-            }
-
-            visited.Add(next);
-
-            if (next.Kind == wantedTerminal)
-            {
-                res.Ok = true;
-                res.Terminal = next;
-                res.TerminalEntry = entry;
-                {
-                    HoseWalk walkValue = res;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("HoseNetwork.Walk:77", Number2,
-                            $"HoseNetwork.Walk: returns {walkValue} (line 77)");
-                    }
-
-                    return walkValue;
-                }
-            }
-
-            if (next.Kind == DtpKind.Strainer || next.Kind == DtpKind.Nozzle || next.Kind == DtpKind.Pump)
-            {
-                res.Reason = Loc.T(wantedTerminal == DtpKind.Strainer
-                    ? "dtp_h_must_end_strainer"
-                    : "dtp_h_must_end_nozzle");
-                {
-                    HoseWalk walk2 = res;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("HoseNetwork.Walk:81", Number2, $"HoseNetwork.Walk: returns {walk2} (line 81)");
-                    }
-
-                    return walk2;
-                }
-            }
-
-            Transform other = null; // continue through the far end of this hose/elbow
-            foreach (Transform s in next.Snaps)
-            {
-                if (s != null && s != entry)
-                {
-                    other = s;
-                    break;
-                }
-            }
-
-            if (other == null)
-            {
-                res.Reason = Loc.T("dtp_h_broken");
-                {
-                    HoseWalk walk3 = res;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("HoseNetwork.Walk:86", Number2, $"HoseNetwork.Walk: returns {walk3} (line 86)");
-                    }
-
-                    return walk3;
-                }
-            }
-
-            res.Links.Add(new HoseLink { Piece = next, Entry = entry, Exit = other });
-            exit = other;
+            done = Advance(res, visited, ref exit, wantedTerminal, step, side);
         }
 
-        res.Reason = Loc.T("dtp_h_too_long", side);
+        if (!done)
         {
-            HoseWalk walk4 = res;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HoseNetwork.Walk:91", Number2, $"HoseNetwork.Walk: returns {walk4} (line 91)");
-            }
-
-            return walk4;
+            res.Reason = Loc.T("dtp_h_too_long", side);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HoseNetwork.Walk:91", Number2,
+                $"HoseNetwork.Walk: returns {res} (line 91) - ok={res.Ok}, reason={res.Reason}");
+        }
+
+        return res;
     }
 }
