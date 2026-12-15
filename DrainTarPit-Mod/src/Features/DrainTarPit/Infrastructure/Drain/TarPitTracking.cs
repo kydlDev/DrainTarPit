@@ -167,51 +167,32 @@ internal static partial class TarPitTracking
             ModLog.Every("TarPitTracking.AllowEnter", Number2, $"TarPitTracking.AllowEnter(ls={ls}, col={col})");
         }
 
-        if (!Ours(ls))
+        IWaterInteractable w = Ours(ls) ? Of(col) : null;
+        bool allow = true; // not ours / not a tracked object: the game goes ahead
+        if (w != null)
         {
-            if (RuleLog.IsOn())
+            Dictionary<IWaterInteractable, HashSet<Collider>> map;
+            if (!Inside.TryGetValue(ls, out map))
             {
-                ModLog.Every("TarPitTracking.AllowEnter:72", Number2,
-                    $"TarPitTracking.AllowEnter: returns true (line 172) - inputs (ls={ls}, col={col})");
+                Inside[ls] = map = new Dictionary<IWaterInteractable, HashSet<Collider>>();
             }
 
-            return true;
-        }
-
-        IWaterInteractable w = Of(col);
-        if (w == null)
-        {
-            if (RuleLog.IsOn())
+            HashSet<Collider> cols;
+            if (!map.TryGetValue(w, out cols))
             {
-                ModLog.Every("TarPitTracking.AllowEnter:74", Number2,
-                    $"TarPitTracking.AllowEnter: returns true (line 184) - inputs (ls={ls}, col={col})");
+                map[w] = cols = new HashSet<Collider>();
             }
 
-            return true;
+            allow = cols.Add(col);
         }
 
-        Dictionary<IWaterInteractable, HashSet<Collider>> map;
-        if (!Inside.TryGetValue(ls, out map))
+        if (RuleLog.IsOn())
         {
-            Inside[ls] = map = new Dictionary<IWaterInteractable, HashSet<Collider>>();
+            ModLog.Every("TarPitTracking.AllowEnter:done", Number2,
+                $"TarPitTracking.AllowEnter: returns {allow} (ls={ls}, col={col}, object={w})");
         }
 
-        HashSet<Collider> cols;
-        if (!map.TryGetValue(w, out cols))
-        {
-            map[w] = cols = new HashSet<Collider>();
-        }
-
-        {
-            bool add = cols.Add(col);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.AllowEnter:206", Number2,
-                    $"TarPitTracking.AllowEnter: returns {add} (line 206)");
-            }
-
-            return add;
-        }
+        return allow;
     }
 
     /// OnTriggerExit prefix: false = skip the game's exit (this collider was never counted or was already released).
@@ -222,56 +203,26 @@ internal static partial class TarPitTracking
             ModLog.Every("TarPitTracking.AllowExit", Number2, $"TarPitTracking.AllowExit(ls={ls}, col={col})");
         }
 
-        if (!Ours(ls))
+        IWaterInteractable w = Ours(ls) ? Of(col) : null;
+        bool allow = true; // not ours / not a tracked object: the game goes ahead
+        if (w != null)
         {
-            if (RuleLog.IsOn())
+            Dictionary<IWaterInteractable, HashSet<Collider>> map;
+            HashSet<Collider> cols;
+            allow = Inside.TryGetValue(ls, out map) && map.TryGetValue(w, out cols) && cols.Remove(col);
+            if (allow && map[w].Count == 0)
             {
-                ModLog.Every("TarPitTracking.AllowExit:86", Number2,
-                    $"TarPitTracking.AllowExit: returns true (line 226) - inputs (ls={ls}, col={col})");
+                map.Remove(w);
             }
-
-            return true;
         }
 
-        IWaterInteractable w = Of(col);
-        if (w == null)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.AllowExit:88", Number2,
-                    $"TarPitTracking.AllowExit: returns true (line 238) - inputs (ls={ls}, col={col})");
-            }
-
-            return true;
+            ModLog.Every("TarPitTracking.AllowExit:done", Number2,
+                $"TarPitTracking.AllowExit: returns {allow} (ls={ls}, col={col}, object={w})");
         }
 
-        Dictionary<IWaterInteractable, HashSet<Collider>> map;
-        HashSet<Collider> cols;
-        if (!Inside.TryGetValue(ls, out map) || !map.TryGetValue(w, out cols) || !cols.Remove(col))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.AllowExit:90", Number2,
-                    $"TarPitTracking.AllowExit: returns false (line 251) - inputs (ls={ls}, col={col})");
-            }
-
-            return false;
-        }
-
-        if (cols.Count == 0)
-        {
-            map.Remove(w);
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.AllowExit:92", Number2,
-                    $"TarPitTracking.AllowExit: returns true (line 266) - inputs (ls={ls}, col={col})");
-            }
-
-            return true;
-        }
+        return allow;
     }
 
     /// The game's exit for `w` once per collider it has inside `ls`; the counter is brought back to 0 if it was already

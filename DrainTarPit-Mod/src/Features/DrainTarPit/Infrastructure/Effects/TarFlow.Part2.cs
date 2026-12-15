@@ -372,19 +372,26 @@ internal static partial class TarFlow
         }
 
         float speed = ModSettings.LiquidFlowSpeed.Value, len = ModSettings.TarSlugLength.Value;
-        const float radius = 0.042f; // bore radius is 0.048
         for (int i = Slugs.Count - 1; i >= 0; i--)
         {
             Slug s = Slugs[i];
-            float la = s.A != null ? s.A.Length : 0f, lb = s.B != null ? s.B.Length : 0f;
-            float total = la + (s.A != null && s.B != null ? PumpGap : 0f) + lb;
-            float head = (Time.time - s.T0) * speed, tail = head - len;
-            if (tail >= total)
+            float head = (Time.time - s.T0) * speed;
+            if (!BuildSlug(s, head - len, head))
             {
                 Remove(i);
-                continue;
             }
+        }
+    }
 
+    /// Rebuilds the mesh of one slug between its tail and head. false once the whole slug has passed the nozzle.
+    private static bool BuildSlug(Slug s, float tail, float head)
+    {
+        const float radius = 0.042f; // bore radius is 0.048
+        float la = s.A != null ? s.A.Length : 0f, lb = s.B != null ? s.B.Length : 0f;
+        float total = la + (s.A != null && s.B != null ? PumpGap : 0f) + lb;
+        bool alive = tail < total;
+        if (alive)
+        {
             Verts.Clear();
             Tris.Clear();
             if (s.A != null)
@@ -399,15 +406,21 @@ internal static partial class TarFlow
             }
 
             s.Mesh.Clear();
-            if (Verts.Count == 0)
+            if (Verts.Count > 0)
             {
-                continue;
+                s.Mesh.SetVertices(Verts);
+                s.Mesh.SetTriangles(Tris, 0);
+                s.Mesh.RecalculateNormals();
+                s.Mesh.RecalculateBounds();
             }
-
-            s.Mesh.SetVertices(Verts);
-            s.Mesh.SetTriangles(Tris, 0);
-            s.Mesh.RecalculateNormals();
-            s.Mesh.RecalculateBounds();
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.BuildSlug", Number23,
+                $"Timed.BuildSlug: returns {alive} (tail={tail}, head={head}, total={total})");
+        }
+
+        return alive;
     }
 }

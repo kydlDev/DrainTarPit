@@ -61,42 +61,48 @@ internal static partial class TarPitTracking
                 $"TarPitTracking.ReleaseSurface(ls={ls}, lines={lines})");
         }
 
-        if (ls == null || FInWater == null || !Ours(ls))
+        bool ours = ls != null && FInWater != null && Ours(ls);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitTracking.ReleaseSurface:182", Number2,
-                    $"TarPitTracking.ReleaseSurface: returns (line 519) - inputs (ls={ls}, lines={lines})");
-            }
-
-            return;
+            ModLog.Every("TarPitTracking.ReleaseSurface:ours", Number2,
+                $"TarPitTracking.ReleaseSurface: ours={ours} (ls={ls}, lines={lines})");
         }
 
-        var v = FLiquid.GetValue(ls) as LiquidVolume;
-        var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
-        if (list != null)
+        if (ours)
         {
-            for (int i = list.Count - 1; i >= 0; i--)
+            var v = FLiquid.GetValue(ls) as LiquidVolume;
+            var list = FInWater.GetValue(ls) as List<IWaterInteractable>;
+            if (list != null)
             {
-                IWaterInteractable w = list[i];
-                var c = w as Component;
-                if (c == null)
-                {
-                    continue;
-                }
+                ReleaseListed(ls, v, list, lines);
+            }
 
+            Forget(ls);
+        }
+    }
+
+    private static void ReleaseListed(LiquidSurface ls, LiquidVolume v, List<IWaterInteractable> list,
+        List<string> lines)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.ReleaseListed", Number2,
+                $"TarPitTracking.ReleaseListed: {list.Count} tracked object(s) (ls={ls}, pool={v})");
+        }
+
+        for (int i = list.Count - 1; i >= 0; i--)
+        {
+            IWaterInteractable w = list[i];
+            var c = w as Component;
+            if (c != null)
+            {
                 int left = Release(ls, w, v.m_liquidType);
-                if (lines != null)
-                {
-                    lines.Add(c.name + " released (" + v.m_liquidType + " counter now " + left +
-                              (left == 0 ? ", level reset" : ", NOT reset: another volume still counts") + ")");
-                }
+                lines?.Add(c.name + " released (" + v.m_liquidType + " counter now " + left +
+                           (left == 0 ? ", level reset" : ", NOT reset: another volume still counts") + ")");
             }
-
-            list.Clear();
         }
 
-        Forget(ls);
+        list.Clear();
     }
 
     private static string Counters(Character p)
