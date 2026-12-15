@@ -13,8 +13,14 @@ internal static class PumpHover
 {
     private const float Number0p25 = 0.25f;
 
-    internal static string Text(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other,
-        ZNetView nview, DtpPiece piece, ref string hoverDesc, ref float hoverDescAt)
+    /// What the last hover text looked up (refreshed a few times per second, see Text).
+    internal sealed class Cache
+    {
+        internal string Desc;
+        internal float At;
+    }
+
+    internal static string UseText(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other)
     {
         string use;
         const string key = "\n[<color=yellow><b>$KEY_Use</b></color>] ",
@@ -40,6 +46,17 @@ internal static class PumpHover
             use = key + Loc.T("dtp_operate");
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"PumpHover.UseText: returns {use.Length} chars (active={active}, pending={pending}, other={other})");
+        }
+
+        return use;
+    }
+
+    internal static string Text(string use, ZNetView nview, DtpPiece piece, Cache cache)
+    {
         string strokes = "";
         if (nview != null && nview.IsValid())
         {
@@ -51,16 +68,16 @@ internal static class PumpHover
         }
 
         // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
-        if (piece != null && (hoverDesc == null || Time.unscaledTime - hoverDescAt > Number0p25))
+        if (piece != null && (cache.Desc == null || Time.unscaledTime - cache.At > Number0p25))
         {
-            hoverDesc = DrainService.Describe(piece);
-            hoverDescAt = Time.unscaledTime;
+            cache.Desc = DrainService.Describe(piece);
+            cache.At = Time.unscaledTime;
         }
 
         {
             string textResult =
                 Localization.instance.Localize(Loc.T("dtp_hand_pump") + use + strokes +
-                                               (piece != null ? "\n" + hoverDesc : ""));
+                                               (piece != null ? "\n" + cache.Desc : ""));
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"PumpHover.Text: returns {textResult} (line 134)");

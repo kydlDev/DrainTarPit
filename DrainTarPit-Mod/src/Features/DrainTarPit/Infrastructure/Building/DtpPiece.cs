@@ -30,22 +30,22 @@ public class DtpPiece : MonoBehaviour
     private const double Number2 = 2d;
 
     /// Local Z distance from the strainer origin (hose side) to the end that sits in the tar.
-    public const float StrainerLength = 0.9f;
+    internal const float StrainerLength = 0.9f;
 
     /// Local Z distance from the nozzle origin to the opening.
-    public const float NozzleLength = 0.46f; // the nozzle model ends at local z = -0.46 (measured in the Unity prefab)
+    internal const float NozzleLength = 0.46f; // the nozzle model ends at local z = -0.46 (measured in the Unity prefab)
 
     /// ZDO key on a strainer: the liquid it was locked to (PumpLiquid as int, 0 = not locked yet).
-    public const string
+    internal const string
         ZLiquid = "DTP_liquid", ZLiquidOld = "TPD_liquid"; // old key: worlds saved before the rename (ZdoKeys)
 
     /// ZDO keys on a hose / elbow: the look it was built with (HoseStyleOption as int, HoseOpacity). Absent = not
     /// stamped yet.
-    public const string ZHoseStyle = "DTP_hoseStyle";
+    internal const string ZHoseStyle = "DTP_hoseStyle";
 
-    public const string ZHoseOpacity = "DTP_hoseOpacity";
+    internal const string ZHoseOpacity = "DTP_hoseOpacity";
     public static readonly List<DtpPiece> All = new();
-    public readonly List<Transform> Snaps = new();
+    internal List<Transform> Snaps { get; } = new();
 
     public DtpKind Kind { get; private set; }
 

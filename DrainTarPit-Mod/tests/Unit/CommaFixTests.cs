@@ -144,10 +144,10 @@ public class CommaFixTests
         var c = new ConfigFile(Path.Combine(_dir, "missing.cfg"), false);
         File.Delete(Path.Combine(_dir, "missing.cfg"));
 
-        Assert.That(Capture(c), Is.Null);
+        Assert.That(Capture(c), Is.Empty);
         Assert.DoesNotThrow(() => Apply(c, null));
         Assert.DoesNotThrow(() => Apply(null, new[] { "x" }));
-        Assert.That(Capture(null), Is.Null);
+        Assert.That(Capture(null), Is.Empty);
     }
 
     [Test]
@@ -182,7 +182,7 @@ public class CommaFixTests
 
         using (new FileStream(c.ConfigFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.That(Capture(c), Is.Null,
+            Assert.That(Capture(c), Is.Empty,
                 "a config file another program holds open must not break the start of the mod");
         }
     }

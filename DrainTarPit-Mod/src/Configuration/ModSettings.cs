@@ -229,6 +229,31 @@ internal static partial class ModSettings
             "while playing normally.");
         ModSettingsHose.Bind(c); // [World Hose Visuals] / [Build Time Hose Visuals]
 
+        BindBuilding(c);
+        BindEffects(c);
+
+        BindDrain(c);
+        BindPump(c);
+
+        ModSettingsCommaFix.Apply(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
+        DropRemoved(c);
+
+        // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
+        ModSettingsHose.Hook();
+        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable Mod = " + EnableMod.Value +
+                                                          (EnableMod.Value
+                                                              ? ", the mod is on"
+                                                              : ", the mod is inert (no pumping, effects or menus)"));
+        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
+    }
+
+    private static void BindBuilding(ConfigFile c)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.BindBuilding(c={c})");
+        }
+
         BuildingEnable = c.Bind("General", "Enable Building", Old(c, "Building", "Enable"),
             "Tilting and rolling the held piece while building (the keys below). Off = pieces are placed flat, the " +
             "keys do nothing.");
@@ -249,6 +274,14 @@ internal static partial class ModSettings
             "Gamepad: hold LT + LB and press B to reset pitch and roll to flat (same as TiltResetKey).");
         TiltStep = c.Bind("Building", "TiltStep", Number45,
             new ConfigDescription("Degrees per scroll step for pitch/roll.", new AcceptableValueRange<float>(5f, 90f)));
+    }
+
+    private static void BindEffects(ConfigFile c)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.BindEffects(c={c})");
+        }
 
         EffectsEnable = c.Bind("General", "Enable Effects", Old(c, "Effects", "Enable"),
             "Everything you see and hear when pumping: the sounds, the liquid slug in the hoses, the stream out of " +
@@ -295,20 +328,6 @@ internal static partial class ModSettings
                 "comes earlier, positive = later. Use it if your audio output has a delay (Bluetooth, large " +
                 "buffers).",
                 new AcceptableValueRange<float>(-Number0p5, 0.5f)));
-
-        BindDrain(c);
-        BindPump(c);
-
-        ModSettingsCommaFix.Apply(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
-        DropRemoved(c);
-
-        // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
-        ModSettingsHose.Hook();
-        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable Mod = " + EnableMod.Value +
-                                                          (EnableMod.Value
-                                                              ? ", the mod is on"
-                                                              : ", the mod is inert (no pumping, effects or menus)"));
-        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
     }
 
     /// Entries that are not bound any more (removed or fixed in code) are dropped from the file, so the file only lists

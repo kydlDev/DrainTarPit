@@ -26,9 +26,9 @@ internal static class PieceTilt
     private const float FullTurnDegrees = 360f;
     private const double Number2 = 2d;
 
-    internal static float Pitch;
-    internal static float Roll;
-    internal static bool GhostIsDtp;
+    internal static float Pitch { get; set; }
+    internal static float Roll { get; set; }
+    internal static bool GhostIsDtp { get; set; }
 
     private static readonly FieldInfo GhostField = AccessTools.Field(typeof(Player), "m_placementGhost");
     private static readonly FieldInfo PlaceRotField = AccessTools.Field(typeof(Player), "m_placeRotation");

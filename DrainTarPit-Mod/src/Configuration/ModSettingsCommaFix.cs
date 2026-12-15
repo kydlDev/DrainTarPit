@@ -26,20 +26,20 @@ internal static class ModSettingsCommaFix
     private static readonly Regex Section = new(@"^\s*\[(?<s>[^\]]+)\]\s*$");
     private static readonly Regex CommaNumber = new(@"^\s*(?<k>[^=#]+?)\s*=\s*(?<v>-?\d+,\d+)\s*$");
 
-    /// The config file's lines as they were before binding (null when there is no file yet).
+    /// The config file's lines as they were before binding (empty when there is no file yet).
     internal static string[] Capture(ConfigFile c)
     {
-        // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns null
+        // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns an empty array
         // as well (same result)
         try
         {
             {
                 string[] capture = c != null && !string.IsNullOrEmpty(c.ConfigFilePath) && File.Exists(c.ConfigFilePath)
                     ? File.ReadAllLines(c.ConfigFilePath)
-                    : null;
+                    : Array.Empty<string>();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ModSettingsCommaFix.Capture: returns {capture} (line 26)");
+                    ModLog.Verbose($"ModSettingsCommaFix.Capture: returns {capture.Length} line(s) (line 26)");
                 }
 
                 return capture;
@@ -48,7 +48,7 @@ internal static class ModSettingsCommaFix
         catch (Exception e)
         {
             ModLog.Warn("Config comma check skipped: " + e.Message);
-            return null;
+            return Array.Empty<string>();
         }
     }
 
@@ -58,7 +58,7 @@ internal static class ModSettingsCommaFix
         {
             // Stryker disable once all : without this guard the null case throws into the catch below, which only adds
             // a log line
-            if (c == null || lines == null)
+            if (c == null || lines == null || lines.Length == 0)
             {
                 if (RuleLog.IsOn())
                 {

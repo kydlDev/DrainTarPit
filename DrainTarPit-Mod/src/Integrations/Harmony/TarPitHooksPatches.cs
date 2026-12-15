@@ -102,20 +102,20 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "Update")]
     internal static class Patch_Update
     {
-        private const double Number2 = 2d;
+        private const double Number2Local = 2d;
 
         internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_Update.Postfix", Number2, $"Patch_Update.Postfix(__instance={__instance})");
+                ModLog.Every("Patch_Update.Postfix", Number2Local, $"Patch_Update.Postfix(__instance={__instance})");
             }
 
             if (!IsLiquid(__instance))
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_Update.Postfix:50", Number2,
+                    ModLog.Every("Patch_Update.Postfix:50", Number2Local,
                         $"Patch_Update.Postfix: returns (line 104) - inputs (__instance={__instance})");
                 }
 

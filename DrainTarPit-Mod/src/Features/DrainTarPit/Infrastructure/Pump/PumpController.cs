@@ -49,8 +49,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
     // hold-to-pump / buffering
     private float _holdStart = -1f;
-    private string _hoverDesc;
-    private float _hoverDescAt;
+    private readonly PumpHover.Cache _hover = new();
     private Player _ikPlayer; // whose fingers PumpHandIK has curled (restored in ReleaseIk)
 
     private float _ikWeight;
@@ -262,9 +261,9 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
 
         {
-            string getHoverText = PumpHover.Text(IsActive, StandPoint, InUse && _user == Player.m_localPlayer,
-                _net.Pending, _net.OccupiedByOther(Player.m_localPlayer), _nview, _piece, ref _hoverDesc,
-                ref _hoverDescAt);
+            string getHoverText = PumpHover.Text(
+                PumpHover.UseText(IsActive, StandPoint, InUse && _user == Player.m_localPlayer, _net.Pending,
+                    _net.OccupiedByOther(Player.m_localPlayer)), _nview, _piece, _hover);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PumpController.GetHoverText:255", Number2,

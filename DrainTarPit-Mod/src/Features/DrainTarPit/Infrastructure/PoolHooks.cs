@@ -42,6 +42,24 @@ internal record struct WaterColour
     }
 }
 
+/// <summary>The liquid volume (and its network view, when there is one) a volume event is about.</summary>
+internal sealed class VolumeEventArgs : EventArgs
+{
+    internal VolumeEventArgs(LiquidVolume volume, ZNetView view)
+    {
+        Volume = volume;
+        View = view;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("VolumeEventArgs.ctor", 2d, $"VolumeEventArgs: volume={volume}, view={view}");
+        }
+    }
+
+    internal LiquidVolume Volume { get; }
+
+    internal ZNetView View { get; }
+}
+
 /// <summary>
 ///     T-069: what DrainTarPit asks the WaterAndTarPools mod for. Without that mod every hook is empty: pumped liquid
 ///     only pours out visually, strainers never pump water (ModSettings.AllowWater stays off), the hose water is the
@@ -52,14 +70,14 @@ internal static class PoolHooks
     private const double Number2 = 2d;
 
     /// Set by WaterAndTarPools when it is loaded (its version, for the log).
-    internal static string PoolsMod = "";
+    internal static string PoolsMod { get; set; } = "";
 
     /// The pour of a stroke reaches the nozzle: deposit `volume` m3 of `liquid` where the stream from `at` (direction
     /// `dir`) lands.
-    internal static Action<Vector3, Vector3, float, PumpLiquid> Deposit;
+    internal static Action<Vector3, Vector3, float, PumpLiquid> Deposit { get; set; }
 
     /// The colour of the water one pump moves (pump, strainer tip, nozzle tip; any may be null). null = the fixed blue.
-    internal static Func<DtpPiece, Vector3?, Vector3?, WaterColour> WaterColourFor;
+    internal static Func<DtpPiece, Vector3?, Vector3?, WaterColour> WaterColourFor { get; set; }
 
     /// Sounds other mods bring (WaterAndTarPools: water_splash), found by PumpFxSound.Clip when DrainTarPit's bundle
     /// has no such clip.
@@ -71,13 +89,13 @@ internal static class PoolHooks
     internal static bool PoolsInstalled => PoolsMod.Length > 0;
 
     /// A liquid volume registers its RPCs on its ZNetView (once per volume, retried until its ZDO exists).
-    internal static event Action<LiquidVolume, ZNetView> VolumeRegister;
+    internal static event EventHandler<VolumeEventArgs> VolumeRegister;
 
     /// Every frame of a loaded liquid volume (LiquidVolume.Update postfix).
-    internal static event Action<LiquidVolume> VolumeUpdate;
+    internal static event EventHandler<VolumeEventArgs> VolumeUpdate;
 
     /// A liquid volume is being destroyed (unloaded / removed).
-    internal static event Action<LiquidVolume> VolumeDestroyed;
+    internal static event EventHandler<VolumeEventArgs> VolumeDestroyed;
 
     internal static WaterColour ColourFor(DtpPiece pump, Vector3? source, Vector3? dest)
     {
@@ -115,7 +133,7 @@ internal static class PoolHooks
             ModLog.Every("PoolHooks.RaiseRegister", Number2, $"PoolHooks.RaiseRegister(v={v}, nv={nv})");
         }
 
-        Action<LiquidVolume, ZNetView> h = VolumeRegister;
+        EventHandler<VolumeEventArgs> h = VolumeRegister;
         if (h == null)
         {
             if (RuleLog.IsOn())
@@ -127,7 +145,7 @@ internal static class PoolHooks
             return 0;
         }
 
-        h(v, nv);
+        h(null, new VolumeEventArgs(v, nv));
         if (RuleLog.IsOn())
         {
             ModLog.Every("PoolHooks.RaiseRegister:119", Number2,
@@ -145,7 +163,7 @@ internal static class PoolHooks
             ModLog.Every("PoolHooks.RaiseUpdate", Number2, $"PoolHooks.RaiseUpdate(v={v})");
         }
 
-        Action<LiquidVolume> h = VolumeUpdate;
+        EventHandler<VolumeEventArgs> h = VolumeUpdate;
         if (h == null)
         {
             if (RuleLog.IsOn())
@@ -157,7 +175,7 @@ internal static class PoolHooks
             return 0;
         }
 
-        h(v);
+        h(null, new VolumeEventArgs(v, null));
         if (RuleLog.IsOn())
         {
             ModLog.Every("PoolHooks.RaiseUpdate:136", Number2,
@@ -174,7 +192,7 @@ internal static class PoolHooks
             ModLog.Every("PoolHooks.RaiseDestroyed", Number2, $"PoolHooks.RaiseDestroyed(v={v})");
         }
 
-        Action<LiquidVolume> h = VolumeDestroyed;
+        EventHandler<VolumeEventArgs> h = VolumeDestroyed;
         if (h == null)
         {
             if (RuleLog.IsOn())
@@ -186,7 +204,7 @@ internal static class PoolHooks
             return 0;
         }
 
-        h(v);
+        h(null, new VolumeEventArgs(v, null));
         if (RuleLog.IsOn())
         {
             ModLog.Every("PoolHooks.RaiseDestroyed:153", Number2,

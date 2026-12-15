@@ -122,7 +122,7 @@ internal static class ModAssembly
             return _asm = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(TestPaths.ModDll)));
         }
 
-        return _asm = Assembly.LoadFrom(TestPaths.ModDll);
+        return _asm = Assembly.UnsafeLoadFrom(TestPaths.ModDll);
     }
 
     private static Assembly CoreAsm()
@@ -140,7 +140,7 @@ internal static class ModAssembly
             }
         }
 
-        return _core = Assembly.LoadFrom(TestPaths.CoreDll);
+        return _core = Assembly.UnsafeLoadFrom(TestPaths.CoreDll);
     }
 
     public static Type Type(string fullName)
@@ -263,9 +263,9 @@ public sealed class GameAssemblyResolver
         string path = Path.Combine(TestPaths.RefDir, name + ".dll");
         if (File.Exists(path))
         {
-            return Assembly.LoadFrom(path);
+            return Assembly.UnsafeLoadFrom(path);
         }
 
-        return name == "KydlCore" && File.Exists(TestPaths.CoreDll) ? Assembly.LoadFrom(TestPaths.CoreDll) : null;
+        return name == "KydlCore" && File.Exists(TestPaths.CoreDll) ? Assembly.UnsafeLoadFrom(TestPaths.CoreDll) : null;
     }
 }
