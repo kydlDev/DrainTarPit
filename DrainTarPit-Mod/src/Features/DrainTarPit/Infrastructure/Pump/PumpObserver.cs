@@ -64,53 +64,32 @@ internal sealed class PumpObserver
                 $"PumpObserver.Update: headless={PieceSetup.Headless}, remote={Remote != null}");
         }
 
-        if (PieceSetup.Headless)
+        // dedicated server: nothing to show (mount arbitration is the RPC)
+        ZDO z = !PieceSetup.Headless && _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
+        if (z != null)
         {
-            if (RuleLog.IsOn())
+            long uid = z.GetLong(PumpZdo.User);
+            Player me = Player.m_localPlayer;
+            bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
+            if (occupied)
             {
-                ModLog.Every("PumpObserver.Update:37", Number2,
-                    $"PumpObserver.Update: returns (line 63) - when PieceSetup.Headless: " +
-                    $"PieceSetup.Headless={PieceSetup.Headless}");
+                MirrorUser(z, uid);
             }
-
-            return;
-        } // dedicated server: nothing to show (mount arbitration is the RPC)
-
-        ZDO z = _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
-        if (z == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpObserver.Update:39", Number2,
-                    $"PumpObserver.Update: returns (line 76) - when z == null: z={z}");
-            }
-
-            return;
-        }
-
-        long uid = z.GetLong(PumpZdo.User);
-        Player me = Player.m_localPlayer;
-        bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
-        if (!occupied)
-        {
-            if (Remote != null || _seenPhaseSeq != -1 || _owner.IsActive)
+            else if (Remote != null || _seenPhaseSeq != -1 || _owner.IsActive)
             {
                 End();
             }
 
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpObserver.Update:43", Number2,
-                        $"PumpObserver.Update: returns (line 96) - when Remote != null || _seenPhaseSeq != -1 || " +
-                        $"_owner.IsActive: Remote={Remote}, _seenPhaseSeq={_seenPhaseSeq}, " +
-                        $"_owner.IsActive={_owner.IsActive}");
-                }
-
-                return;
+                ModLog.Every("PumpObserver.Update:done", Number2,
+                    $"PumpObserver.Update: occupied={occupied}, uid={uid}, remote={Remote}");
             }
         }
+    }
 
+    private void MirrorUser(ZDO z, long uid)
+    {
         var pl = Player.GetPlayer(uid);
         if (pl != Remote)
         {
@@ -130,6 +109,11 @@ internal sealed class PumpObserver
         MirrorSplash(z, liquid);
         MirrorPump(z);
         MirrorPhase(z);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpObserver.MirrorUser", Number2,
+                $"PumpObserver.MirrorUser: uid={uid}, remote={Remote}, liquid={liquid}");
+        }
     }
 
     private void MirrorStroke(ZDO z, PumpLiquid liquid)
@@ -156,7 +140,8 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorStroke", Number2, $"PumpObserver.MirrorStroke: seen strokes={_seenStrokes}, liquid={liquid}");
+            ModLog.Every("PumpObserver.MirrorStroke", Number2,
+                $"PumpObserver.MirrorStroke: seen strokes={_seenStrokes}, liquid={liquid}");
         }
     }
 

@@ -50,6 +50,23 @@ internal static class PumpStroke
             return r.Valid;
         }
 
+        CountStroke(piece, nview, fxPoint, user, soundTiming, r);
+        lastDry = r.Dry;
+        ModLog.Verbose("Pump: stroke counted (" + (r.Dry ? "dry" : "takes liquid") + "), sound " + soundTiming);
+        return r.Valid;
+    }
+
+    /// A stroke that went through: stamina is paid, the counter is raised, the sound and slug are shown.
+    private static void CountStroke(DtpPiece piece, ZNetView nview, Transform fxPoint, Humanoid user,
+        PumpFx.StrokeTiming soundTiming, StrokeResult r)
+    {
+        var player = user as Player;
+        float cost = ModSettings.StaminaPerStroke.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpStroke.CountStroke: cost={cost}, dry={r.Dry}, slug started={r.SlugStarted}");
+        }
+
         if (player != null && cost > 0f)
         {
             player.UseStamina(cost);
@@ -61,7 +78,6 @@ internal static class PumpStroke
             zdo.Set(PumpZdo.Strokes, zdo.GetInt(PumpZdo.Strokes) + 1);
         }
 
-        lastDry = r.Dry;
         PumpFx.Stroke(fxPoint, soundTiming);
         if (!r.SlugStarted)
         {
@@ -74,8 +90,5 @@ internal static class PumpStroke
         {
             PumpController.Tell(user, r.Message);
         }
-
-        ModLog.Verbose("Pump: stroke counted (" + (r.Dry ? "dry" : "takes liquid") + "), sound " + soundTiming);
-        return r.Valid;
     }
 }

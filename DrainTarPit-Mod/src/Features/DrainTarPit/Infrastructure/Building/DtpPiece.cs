@@ -358,69 +358,33 @@ public class DtpPiece : MonoBehaviour
             ModLog.Verbose($"DtpPiece.KindOf(n={n})");
         }
 
+        DtpKind kind = DtpKind.Other;
         if (n.Contains("Pump"))
         {
-            const DtpKind kindOf = DtpKind.Pump;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf} (line 352)");
-            }
-
-            return kindOf;
+            kind = DtpKind.Pump;
         }
-
-        if (n.Contains("IntakeStrainer"))
+        else if (n.Contains("IntakeStrainer"))
         {
-            const DtpKind kindOfResult = DtpKind.Strainer;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfResult} (line 363)");
-            }
-
-            return kindOfResult;
+            kind = DtpKind.Strainer;
         }
-
-        if (n.Contains("OutletNozzle"))
+        else if (n.Contains("OutletNozzle"))
         {
-            const DtpKind kindOfValue = DtpKind.Nozzle;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOfValue} (line 374)");
-            }
-
-            return kindOfValue;
+            kind = DtpKind.Nozzle;
         }
-
-        if (n.Contains("Elbow"))
+        else if (n.Contains("Elbow"))
         {
-            const DtpKind kindOf2 = DtpKind.Elbow;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf2} (line 385)");
-            }
-
-            return kindOf2;
+            kind = DtpKind.Elbow;
         }
-
-        if (n.Contains("Hose"))
+        else if (n.Contains("Hose"))
         {
-            const DtpKind kindOf3 = DtpKind.Hose;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf3} (line 396)");
-            }
-
-            return kindOf3;
+            kind = DtpKind.Hose;
         }
 
+        if (RuleLog.IsOn())
         {
-            const DtpKind kindOf4 = DtpKind.Other;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DtpPiece.KindOf: returns {kindOf4} (line 406)");
-            }
-
-            return kindOf4;
+            ModLog.Verbose($"DtpPiece.KindOf: returns {kind} (n={n})");
         }
+
+        return kind;
     }
 }

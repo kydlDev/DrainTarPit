@@ -247,26 +247,25 @@ internal static partial class MaterialFixer
 
     private static void Fix(Material m, Shader shader)
     {
-        if (!Done.Add(m))
+        bool first = Done.Add(m); // shared between prefabs: convert once
+        bool convert = first && m.shader != shader;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("MaterialFixer.Fix:89", Number2,
-                    $"MaterialFixer.Fix: returns (line 240) - inputs (m={m}, shader={shader})");
-            }
+            ModLog.Every("MaterialFixer.Fix:done", Number2,
+                $"MaterialFixer.Fix: convert={convert} (m={m}, first={first}, shader={shader})");
+        }
 
-            return;
-        } // shared between prefabs: convert once
-
-        if (m.shader == shader)
+        if (convert)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("MaterialFixer.Fix:90", Number2,
-                    $"MaterialFixer.Fix: returns (line 251) - inputs (m={m}, shader={shader})");
-            }
+            ConvertHdrp(m, shader);
+        }
+    }
 
-            return;
+    private static void ConvertHdrp(Material m, Shader shader)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ConvertHdrp", Number2, $"MaterialFixer.ConvertHdrp(m={m}, shader={shader})");
         }
 
         // read everything from the HDRP material *before* swapping the shader
