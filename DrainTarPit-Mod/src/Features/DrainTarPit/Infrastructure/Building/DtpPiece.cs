@@ -162,30 +162,12 @@ public class DtpPiece : MonoBehaviour
         }
     }
 
-    /// Shows this hose as [World Hose Visuals] says: Default = the look stored at build time, Transparent / Solid =
-    /// that for every hose (World Hose Opacity). Reads the stamp only, never writes it. Expected outcome: the look that
-    /// was asked for was resolved (false = nothing to show yet).
-    internal bool ShowHoseLook()
+    /// Which look this hose shows and why: the World Hose Style override first (Transparent / Solid), else the look
+    /// stamped at build time, else the current build look. Expected outcome: style, opacity (0..1) and the reason text.
+    private static HoseStyleOption ResolveLook(ZDO z, int stamped, out float opacity, out string why)
     {
-        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow)
-        {
-            bool showHoseLook = Kind == DtpKind.Hose || Kind == DtpKind.Elbow;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DtpPiece.ShowHoseLook:81", Number2,
-                    $"DtpPiece.ShowHoseLook: returns {showHoseLook} (line 161)");
-            }
-
-            return showHoseLook;
-        }
-
-        ZNetView nv = GetComponent<ZNetView>();
-        ZDO z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
-        int stamped = z != null ? z.GetInt(ZHoseStyle, -1) : -1;
         WorldHoseStyleOption world = ModSettings.EffWorldStyle;
         HoseStyleOption style;
-        float opacity;
-        string why;
         if (world == WorldHoseStyleOption.Transparent)
         {
             style = HoseStyleOption.Transparent;
@@ -213,6 +195,31 @@ public class DtpPiece : MonoBehaviour
             why = "no build look stored yet, current build look";
         }
 
+        ModLog.Verbose("DtpPiece.ResolveLook(stamped=" + stamped + "): " + style + " " + opacity + " (" + why + ")");
+        return style;
+    }
+
+    /// Shows this hose as [World Hose Visuals] says: Default = the look stored at build time, Transparent / Solid =
+    /// that for every hose (World Hose Opacity). Reads the stamp only, never writes it. Expected outcome: the look that
+    /// was asked for was resolved (false = nothing to show yet).
+    internal bool ShowHoseLook()
+    {
+        if (Kind != DtpKind.Hose && Kind != DtpKind.Elbow)
+        {
+            bool showHoseLook = Kind == DtpKind.Hose || Kind == DtpKind.Elbow;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DtpPiece.ShowHoseLook:81", Number2,
+                    $"DtpPiece.ShowHoseLook: returns {showHoseLook} (line 161)");
+            }
+
+            return showHoseLook;
+        }
+
+        ZNetView nv = GetComponent<ZNetView>();
+        ZDO z = nv != null && nv.IsValid() ? nv.GetZDO() : null;
+        int stamped = z != null ? z.GetInt(ZHoseStyle, -1) : -1;
+        HoseStyleOption style = ResolveLook(z, stamped, out float opacity, out string why);
         int changed = MaterialFixer.ApplyLook(gameObject, style, opacity);
         ModLog.Verbose("Hose " + name + ": shown " + style +
                        (style == HoseStyleOption.Transparent ? " " + opacity.ToString("0.00") : "") + " (" + why +

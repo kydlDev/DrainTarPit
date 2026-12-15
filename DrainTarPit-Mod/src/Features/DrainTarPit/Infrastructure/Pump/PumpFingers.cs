@@ -97,6 +97,7 @@ internal static class PumpFingers
 
     /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three
     /// joints curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     internal static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
     {
         if (RuleLog.IsOn())
@@ -144,6 +145,7 @@ internal static class PumpFingers
             PumpBones.ApplyDelta(bone, delta);
         }
     }
+#pragma warning restore S1541
 
     /// Which way the thumb has to turn about the palm normal to move towards the thumb side of the hand: decided once
     /// per thumb (rotate a little, keep the direction that moves it that way).

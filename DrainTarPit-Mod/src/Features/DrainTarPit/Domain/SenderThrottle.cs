@@ -37,6 +37,34 @@ internal sealed class SenderThrottle
     /// Senders currently remembered (diagnostics / tests).
     internal int Count => _last.Count;
 
+    /// Expected outcome: true exactly when the elapsed time since the sender's last request is not negative and below
+    /// MinGap.
+    private bool IsWithinGap(float elapsed)
+    {
+        bool within = elapsed >= 0f && elapsed < _minGap;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"SenderThrottle.IsWithinGap(elapsed={elapsed}, minGap={_minGap}): {within}");
+        }
+
+        return within;
+    }
+
+    /// Expected outcome: the debug text of an allowed request (first request or the gap since the last one, plus how
+    /// many idle senders were dropped).
+    private static string AllowedDetail(bool seen, float elapsed, int pruned)
+    {
+        string when = seen ? " after " + elapsed.ToString("0.000") + " s" : " (first request)";
+        string dropped = pruned > 0 ? ", " + pruned + " idle senders dropped" : "";
+        string text = when + ": allowed" + dropped;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"SenderThrottle.AllowedDetail(seen={seen}, elapsed={elapsed}, pruned={pruned}): {text}");
+        }
+
+        return text;
+    }
+
     /// What the last call decided, for the caller's debug line (null before the first call).
     internal string LastReason { get; private set; }
 
@@ -52,7 +80,7 @@ internal sealed class SenderThrottle
 
         float last;
         bool seen = _last.TryGetValue(sender, out last);
-        bool tooSoon = seen && now - last >= 0f && now - last < _minGap;
+        bool tooSoon = seen && IsWithinGap(now - last);
         if (tooSoon)
         {
             LastReason = "sender " + sender + " asked again after " + (now - last).ToString("0.000") + " s (< " +
@@ -71,9 +99,7 @@ internal sealed class SenderThrottle
 
         _last[sender] = now;
         int pruned = _last.Count > PruneAbove ? Prune(now) : 0;
-        LastReason = "sender " + sender +
-                     (seen ? " after " + (now - last).ToString("0.000") + " s" : " (first request)") + ": allowed" +
-                     (pruned > 0 ? ", " + pruned + " idle senders dropped" : "");
+        LastReason = "sender " + sender + AllowedDetail(seen, now - last, pruned);
         float stored;
         // Stryker disable once all : self-check of the invariant above (the entry was just written), cannot be false
         {

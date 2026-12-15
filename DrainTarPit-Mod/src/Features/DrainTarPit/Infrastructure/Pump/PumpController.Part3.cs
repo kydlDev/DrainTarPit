@@ -12,6 +12,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     // Starts a phase: the player's clip and the lever's animator parameter change in this same call, so both begin
     // on the same frame. (Enter: lever "active" -> Enter; Push: lever "pump" trigger -> Push then Pull by itself;
     // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.)
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private void StartPhase()
     {
         if (RuleLog.IsOn())
@@ -66,6 +67,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 break;
         }
     }
+#pragma warning restore S1541
 
     /// True when the player is no longer on the pump (left by some other route, or pushed too far away): the exit has
     /// been handled here.
@@ -103,6 +105,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
     // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so
     // the lever's Cycle state (which only leaves at the end of a loop) and the player clip end together
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private void ContinueCycle()
     {
         if (_phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt)
@@ -133,6 +136,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
         }
     }
+#pragma warning restore S1541
 
     /// The current phase has run its course: Exit finishes (true), Push goes on to Pull, the rest go back to Idle.
     private bool PhaseEnded()
@@ -216,6 +220,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     }
 
     /// Detects the player animations, then moves the pump on: ends a finished phase, picks the next, starts it.
+#pragma warning disable S3776 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private string AdvancePhase()
     {
         string outcome = "running";
@@ -262,6 +267,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         return outcome;
     }
+#pragma warning restore S3776
 
     // puts the fingers back once the hands are off the handle
     private void ReleaseIk()

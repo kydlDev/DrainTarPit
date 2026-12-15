@@ -96,8 +96,7 @@ public class LoggingRulesTests
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            bool notMethod = NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value);
-            if (!m.Success || lines[i + 1].Trim() != "{" || notMethod || m.Groups[1].Value.Contains("="))
+            if (!IsMethodStart(m, lines[i + 1]))
             {
                 continue;
             }
@@ -117,6 +116,13 @@ public class LoggingRulesTests
         }
 
         return found;
+    }
+
+    private static bool IsMethodStart(Match m, string next)
+    {
+        bool starts = m.Success && next.Trim() == "{";
+        bool excluded = starts && (NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value));
+        return starts && !excluded && !m.Groups[1].Value.Contains("=");
     }
 
     private static string Code(string line)
@@ -140,43 +146,7 @@ public class LoggingRulesTests
         var found = new List<LogStatement>();
         foreach (Match m in LogCall.Matches(text))
         {
-            int i = m.Index + m.Length, depth = 1, argStart = i;
-            bool inString = false;
-            var args = new List<string>();
-            for (; i < text.Length && depth > 0; i++)
-            {
-                char c = text[i];
-                if (c == '"' && (i == 0 || text[i - 1] != '\\'))
-                {
-                    inString = !inString;
-                    continue;
-                }
-
-                if (inString)
-                {
-                    continue;
-                }
-
-                if (c == '(' || c == '[')
-                {
-                    depth++;
-                }
-                else if (c == ')' || c == ']')
-                {
-                    depth--;
-                }
-                else if (c == ',' && depth == 1)
-                {
-                    args.Add(text.Substring(argStart, i - argStart));
-                    argStart = i + 1;
-                }
-                else
-                {
-                    // nothing else to do for this case
-                }
-            }
-
-            args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+            List<string> args = SplitArguments(text, m.Index + m.Length, out int i);
             string kind = m.Groups[1].Value;
             string message = kind == "Every" ? args.Last().Trim() : args[0].Trim();
             found.Add(new LogStatement
@@ -189,6 +159,52 @@ public class LoggingRulesTests
         }
 
         return found;
+    }
+
+    /// <summary>
+    ///     The arguments of the call whose "(" ends just before <paramref name="start" /> (commas at the top level only,
+    ///     string literals skipped); <paramref name="end" /> is the index after the closing bracket.
+    /// </summary>
+    private static List<string> SplitArguments(string text, int start, out int end)
+    {
+        int i = start, depth = 1, argStart = start;
+        bool inString = false;
+        var args = new List<string>();
+        for (; i < text.Length && depth > 0; i++)
+        {
+            char c = text[i];
+            if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+            {
+                inString = !inString;
+                continue;
+            }
+
+            if (inString)
+            {
+                continue;
+            }
+
+            depth += BracketStep(c);
+            if (c == ',' && depth == 1)
+            {
+                args.Add(text.Substring(argStart, i - argStart));
+                argStart = i + 1;
+            }
+        }
+
+        args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+        end = i;
+        return args;
+    }
+
+    private static int BracketStep(char c)
+    {
+        if (c == '(' || c == '[')
+        {
+            return 1;
+        }
+
+        return c == ')' || c == ']' ? -1 : 0;
     }
 
     /// <summary>
@@ -313,51 +329,67 @@ public class LoggingRulesTests
         var bad = new List<string>();
         foreach (string f in SourceFiles())
         {
-            string[] lines = File.ReadAllLines(f);
-            List<LogStatement> logs = LogStatements(lines);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
-                // 2026-11-26)
-                string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
-                Match c = Catch.Match(code);
-                if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
-                {
-                    continue;
-                }
-
-                string variable = c.Groups[2].Value;
-                int depth = 0, end = i;
-                bool opened = false;
-                for (int j = i; j < lines.Length; j++)
-                {
-                    string body = Code(lines[j]);
-                    depth += body.Count(ch => ch == '{') - body.Count(ch => ch == '}');
-                    if (body.Contains("{"))
-                    {
-                        opened = true;
-                    }
-
-                    end = j;
-                    if (opened && depth <= 0)
-                    {
-                        break;
-                    }
-                }
-
-                bool logsIt = variable.Length > 0 && logs.Any(s => s.First >= i && s.First <= end
-                    && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
-                if (!logsIt)
-                {
-                    bad.Add(Path.GetFileName(f) + ":" + (i + 1) + (variable.Length == 0
-                        ? " catch without a variable"
-                        : " catch (" + variable + ") does not log it"));
-                }
-            }
+            bad.AddRange(CatchesThatDoNotLog(f));
         }
 
         Assert.That(bad, Is.Empty,
             "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName " +
             "/ ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
+    }
+
+    private static List<string> CatchesThatDoNotLog(string file)
+    {
+        var bad = new List<string>();
+        string[] lines = File.ReadAllLines(file);
+        List<LogStatement> logs = LogStatements(lines);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
+            // 2026-11-26)
+            string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
+            Match c = Catch.Match(code);
+            if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
+            {
+                continue;
+            }
+
+            string variable = c.Groups[2].Value;
+            if (!CatchLogsVariable(lines, logs, variable, i, CatchEnd(lines, i)))
+            {
+                bad.Add(Path.GetFileName(file) + ":" + (i + 1) + CatchProblem(variable));
+            }
+        }
+
+        return bad;
+    }
+
+    private static int CatchEnd(string[] lines, int start)
+    {
+        int depth = 0, end = start;
+        bool opened = false;
+        for (int j = start; j < lines.Length; j++)
+        {
+            string body = Code(lines[j]);
+            depth += body.Count(ch => ch == '{') - body.Count(ch => ch == '}');
+            opened |= body.Contains("{");
+            end = j;
+            if (opened && depth <= 0)
+            {
+                break;
+            }
+        }
+
+        return end;
+    }
+
+    private static bool CatchLogsVariable(string[] lines, List<LogStatement> logs, string variable, int start, int end)
+    {
+        return variable.Length > 0 && logs.Any(s => s.First >= start && s.First <= end
+            && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
+    }
+
+    private static string CatchProblem(string variable)
+    {
+        return variable.Length == 0 ? " catch without a variable" : " catch (" + variable + ") does not log it";
     }
 }

@@ -157,6 +157,7 @@ internal static class PumpHandIK
         PumpBones.Release(p);
     }
 
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private static float Hand(Animator a, bool isRight, Vector3 palmTarget, Transform handle, float w)
     {
         if (RuleLog.IsOn())
@@ -224,6 +225,7 @@ internal static class PumpHandIK
             return handValue;
         }
     }
+#pragma warning restore S1541
 
     /// Hand roll: the forearm takes part of it, the hand bone the rest.
     private static void RollHand(Animator a, Transform B, Transform C, bool isRight, Quaternion want, float w)
@@ -279,6 +281,7 @@ internal static class PumpHandIK
 
     /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the humanoid
     /// finger bones. false when the rig has no finger bones.
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private static bool HandFrame(Animator a, Transform hand, bool isRight, out Vector3 f, out Vector3 n,
         out Vector3 palm)
     {
@@ -326,6 +329,7 @@ internal static class PumpHandIK
 
         return ok;
     }
+#pragma warning restore S1541
 
     /// The part of rotation q that turns around `axis` (swing-twist split).
     private static Quaternion TwistAround(Quaternion q, Vector3 axis)
@@ -363,6 +367,7 @@ internal static class PumpHandIK
     }
 
     /// Two-bone IK: swings the upper arm and forearm so the wrist (hand bone) ends up on `wrist`.
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     private static float Arm(Transform A, Transform B, Transform C, Vector3 wristTarget, float w, Vector3 side,
         bool isRight)
     {
@@ -452,4 +457,5 @@ internal static class PumpHandIK
             return armResult;
         }
     }
+#pragma warning restore S1541
 }

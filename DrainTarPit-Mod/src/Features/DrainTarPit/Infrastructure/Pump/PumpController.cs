@@ -26,6 +26,7 @@ namespace DrainTarPit.Pump;
 ///     links are derived from the placed pieces' positions (HoseNetwork), so nothing is stored for them.
 /// </summary>
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
+#pragma warning disable S1200 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
 public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;
@@ -361,6 +362,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
+#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
         var p = user as Player;
@@ -415,6 +417,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         return handled;
     }
+#pragma warning restore S1541
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
@@ -468,3 +471,4 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         _net.WriteFlag(PumpZdo.Pumping, on, _hasUser);
     }
 }
+#pragma warning restore S1200
