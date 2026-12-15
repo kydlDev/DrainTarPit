@@ -1,0 +1,15 @@
+{
+  "name": "f6-shots",
+  "description": "Release gate G24: every F6 hub tab of this mod is opened, scrolled and photographed (only the hub window); pictures and texts land in BepInEx\\f6shots\\com.kydldev.DrainTarPit",
+  "timeout": 600,
+  "steps": [
+    { "do": "hook", "name": "draintarpit.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "kc.f6ShotsStart", "args": { "outDir": "", "mod": "com.kydldev.DrainTarPit" }, "contains": "started", "label": "start the F6 pictures" },
+    { "do": "wait", "seconds": 20 },
+    { "do": "wait", "seconds": 20 },
+    { "do": "wait", "seconds": 20 },
+    { "do": "hook", "name": "kc.f6ShotsStatus", "contains": "done", "label": "all pages photographed" },
+    { "do": "hook", "name": "kc.errorsThisTest", "expect": "errors 0", "label": "no errors of any KydlDev mod" },
+    { "do": "check", "check": "noErrors", "source": "DrainTarPit", "label": "no errors in this mod's log" }
+  ]
+}
