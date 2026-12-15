@@ -150,24 +150,38 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 $"PumpController.LateUpdate: has user={_hasUser}, ik weight={_ikWeight}");
         }
 
+        string outcome;
+        Player who = null;
+        PumpPhase ph = PumpPhase.None;
         if (InteractPoint == null || !ModSettings.HandIK.Value)
         {
             ReleaseIk();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpController.LateUpdate:363", Number2,
-                        $"PumpController.LateUpdate: returns (line 144) - when InteractPoint == null || " +
-                        $"!ModSettings.HandIK.Value: InteractPoint={InteractPoint}, " +
-                        $"ModSettings.HandIK.Value={ModSettings.HandIK.Value}");
-                }
-
-                return;
-            }
+            outcome = "IK off";
+        }
+        else if (!IkSubject(out who, out ph))
+        {
+            _ikWeight = 0f;
+            ReleaseIk();
+            outcome = "nobody pumping";
+        }
+        else
+        {
+            outcome = BlendIk(who, ph);
         }
 
-        Player who;
-        PumpPhase ph;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.LateUpdate:done", Number2,
+                $"PumpController.LateUpdate: returns {outcome} (ik weight={_ikWeight}, who={who}, phase={ph})");
+        }
+    }
+
+    /// Whose hand the IK follows: the local user, else the remote player seen pumping.
+    private bool IkSubject(out Player who, out PumpPhase ph)
+    {
+        who = null;
+        ph = PumpPhase.None;
+        bool found = true;
         if (_hasUser && _user != null)
         {
             who = _user;
@@ -180,19 +194,21 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
         else
         {
-            _ikWeight = 0f;
-            ReleaseIk();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpController.LateUpdate:367", Number2,
-                        $"PumpController.LateUpdate: returns (line 173) - ik weight={_ikWeight}");
-                }
-
-                return;
-            }
+            found = false;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.IkSubject", Number2,
+                $"PumpController.IkSubject: returns {found} (who={who}, phase={ph})");
+        }
+
+        return found;
+    }
+
+    private string BlendIk(Player who, PumpPhase ph)
+    {
+        string outcome = "released";
         float target = ph == PumpPhase.None || ph == PumpPhase.Exit ? 0f : 1f;
         _ikWeight = Mathf.MoveTowards(_ikWeight, target,
             Time.deltaTime / Mathf.Max(Number0p05, ModSettings.HandIKBlendSeconds.Value));
@@ -204,11 +220,21 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             {
                 _stand.AutoReach(need, _phase);
             }
+
+            outcome = "applied, need=" + need;
         }
         else
         {
             ReleaseIk();
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.BlendIk", Number2,
+                $"PumpController.BlendIk: returns {outcome} (target={target}, weight={_ikWeight})");
+        }
+
+        return outcome;
     }
 
     private void OnDestroy()

@@ -16,45 +16,57 @@ internal static partial class TarFlow
         Material m;
         if (!WaterMats.TryGetValue(style, out m) || m == null)
         {
-            Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
-            m = new Material(sh) { name = "DTP_WaterLiquid_" + style };
-            if (m.HasProperty("_Glossiness"))
-            {
-                m.SetFloat("_Glossiness", Number0p95);
-            }
-
-            if (m.HasProperty("_Metallic"))
-            {
-                m.SetFloat("_Metallic", 0f);
-            }
-
-            WaterMats[style] = m;
-            WaterLookKeys.Remove(style);
-            ModLog.Verbose("TarFlow: hose water material for the " + style + " style made (shader '" + sh.name + "')");
+            m = NewWaterMat(style);
         }
 
-        Color col, glow;
-        col = look.Body;
-        glow = look.Glow;
-        string from = look.Key;
-        string key = from + " " + col + " " + glow, was;
-        if (WaterLookKeys.TryGetValue(style, out was) && was == key)
+        string key = look.Key + " " + look.Body + " " + look.Glow, was;
+        if (!WaterLookKeys.TryGetValue(style, out was) || was != key)
         {
-            Material waterMat = m;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Timed.WaterMat:446", Number23, $"Timed.WaterMat: returns {waterMat} (line 446)");
-            }
-
-            return waterMat;
+            WaterLookKeys[style] = key;
+            ApplyWaterLook(m, look);
         }
 
-        WaterLookKeys[style] = key;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Timed.WaterMat:done", Number23, $"Timed.WaterMat: returns {m} (style={style}, key={key})");
+        }
+
+        return m;
+    }
+
+    private static Material NewWaterMat(string style)
+    {
+        Shader sh = Shader.Find("Standard") ?? Shader.Find("Custom/Piece") ?? Shader.Find("Sprites/Default");
+        var m = new Material(sh) { name = "DTP_WaterLiquid_" + style };
+        if (m.HasProperty("_Glossiness"))
+        {
+            m.SetFloat("_Glossiness", Number0p95);
+        }
+
+        if (m.HasProperty("_Metallic"))
+        {
+            m.SetFloat("_Metallic", 0f);
+        }
+
+        WaterMats[style] = m;
+        WaterLookKeys.Remove(style);
+        ModLog.Verbose("TarFlow: hose water material for the " + style + " style made (shader '" + sh.name + "')");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarFlow.NewWaterMat", Number23, $"TarFlow.NewWaterMat: returns {m} (style={style})");
+        }
+
+        return m;
+    }
+
+    private static void ApplyWaterLook(Material m, WaterColour look)
+    {
+        Color col = look.Body;
+        Color glow = look.Glow;
         m.color = col;
         if (m.HasProperty("_EmissionColor"))
         {
-            int lit = glow.maxColorComponent > 0.001f ? 1 : 0;
-            if (lit == 1)
+            if (glow.maxColorComponent > 0.001f)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", glow);
@@ -66,17 +78,8 @@ internal static partial class TarFlow
             }
         }
 
-        ModLog.Verbose("TarFlow: hose water colour set from the " + from + " water style" +
+        ModLog.Verbose("TarFlow: hose water colour set from the " + look.Key + " water style" +
                        ": colour " + col + ", glow " + glow);
-        {
-            Material waterMatResult = m;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Timed.WaterMat:475", Number23, $"Timed.WaterMat: returns {waterMatResult} (line 475)");
-            }
-
-            return waterMatResult;
-        }
     }
 
     // --- path tracing

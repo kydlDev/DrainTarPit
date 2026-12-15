@@ -201,61 +201,66 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
     private void UserUpdate()
     {
-        if (PlayerLeft())
+        string outcome = "left the pump";
+        if (!PlayerLeft())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpController.UserUpdate:313", Number2,
-                    $"PumpController.UserUpdate: returns (line 877) - left the pump, phase={_phase}");
-            }
-
-            return;
+            ReadHold();
+            outcome = AdvancePhase();
         }
 
-        ReadHold();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.UserUpdate:done", Number2,
+                $"PumpController.UserUpdate: returns {outcome} (phase={_phase}, exit={_exitRequested})");
+        }
+    }
 
+    /// Detects the player animations, then moves the pump on: ends a finished phase, picks the next, starts it.
+    private string AdvancePhase()
+    {
+        string outcome = "running";
         if (!PlayerPumpAnimations.Ready)
         {
             PlayerPumpAnimations.TryDetect(_user);
-            if (!PlayerPumpAnimations.Ready)
+        }
+
+        if (!PlayerPumpAnimations.Ready)
+        {
+            if (_exitRequested)
             {
-                if (_exitRequested)
+                FinishExit();
+            }
+
+            outcome = "animations not ready";
+        }
+        else
+        {
+            ContinueCycle();
+            if (_phaseStarted && Time.time >= _phaseEnd && PhaseEnded())
+            {
+                outcome = "phase ended";
+            }
+            else
+            {
+                if (_phase == PumpPhase.Idle)
                 {
-                    FinishExit();
+                    PickNext();
                 }
 
-                if (RuleLog.IsOn())
+                if (!_phaseStarted)
                 {
-                    ModLog.Every("PumpController.UserUpdate:327", Number2,
-                        $"PumpController.UserUpdate: returns (line 917) - animations not ready, " +
-                        $"_exitRequested={_exitRequested}");
+                    StartPhase();
                 }
-
-                return;
             }
         }
 
-        ContinueCycle();
-        if (_phaseStarted && Time.time >= _phaseEnd && PhaseEnded())
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpController.UserUpdate:344", Number2,
-                    $"PumpController.UserUpdate: returns (line 344) - phase={_phase}");
-            }
-
-            return;
+            ModLog.Every("PumpController.AdvancePhase", Number2,
+                $"PumpController.AdvancePhase: returns {outcome} (phase={_phase})");
         }
 
-        if (_phase == PumpPhase.Idle)
-        {
-            PickNext();
-        }
-
-        if (!_phaseStarted)
-        {
-            StartPhase();
-        }
+        return outcome;
     }
 
     // puts the fingers back once the hands are off the handle
