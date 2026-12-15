@@ -32,79 +32,37 @@ internal static class PumpClips
             ModLog.Every("PumpClips.ClipOf", Number2, $"PumpClips.ClipOf(p={p})");
         }
 
+        string clip = null;
         switch (p)
         {
             case PumpPhase.Enter:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:15", Number2,
-                        $"PumpClips.ClipOf: returns \"pumpenter\" (line 32) - inputs (p={p})");
-                }
-
-                return "pumpenter";
-            }
+                clip = "pumpenter";
+                break;
             case PumpPhase.Idle:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:16", Number2,
-                        $"PumpClips.ClipOf: returns \"pumpidle\" (line 42) - inputs (p={p})");
-                }
-
-                return "pumpidle";
-            }
+                clip = "pumpidle";
+                break;
             case PumpPhase.Push:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:17", Number2,
-                        $"PumpClips.ClipOf: returns \"pumppush\" (line 52) - inputs (p={p})");
-                }
-
-                return "pumppush";
-            }
+                clip = "pumppush";
+                break;
             case PumpPhase.Pull:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:18", Number2,
-                        $"PumpClips.ClipOf: returns \"pumppull\" (line 62) - inputs (p={p})");
-                }
-
-                return "pumppull";
-            }
+                clip = "pumppull";
+                break;
             case PumpPhase.Cycle:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:19", Number2,
-                        $"PumpClips.ClipOf: returns \"pumpcycle\" (line 72) - inputs (p={p})");
-                }
-
-                return "pumpcycle";
-            }
+                clip = "pumpcycle";
+                break;
             case PumpPhase.Exit:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:20", Number2,
-                        $"PumpClips.ClipOf: returns \"pumpexit\" (line 82) - inputs (p={p})");
-                }
-
-                return "pumpexit";
-            }
+                clip = "pumpexit";
+                break;
             default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpClips.ClipOf:92", Number2,
-                        $"PumpClips.ClipOf: returns null (line 92) - inputs (p={p})");
-                }
-
-                return null;
-            }
+                break; // no clip for the other phases
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpClips.ClipOf:done", Number2, $"PumpClips.ClipOf: returns '{clip}' (p={p})");
+        }
+
+        return clip;
     }
 
     internal static float StrokeLength()

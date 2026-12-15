@@ -296,59 +296,35 @@ internal static class PumpHandIK
             a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
         Transform lit =
             a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
-        if (mid == null || idx == null || lit == null)
+        bool ok = mid != null && idx != null && lit != null;
+        Vector3 toMid = ok ? mid.position - hand.position : Vector3.zero;
+        ok = ok && toMid.sqrMagnitude >= Epsilon6;
+        if (ok)
         {
-            if (RuleLog.IsOn())
+            f = toMid.normalized;
+            Vector3 across = idx.position - lit.position; // little finger -> index finger
+            n = Vector3.Cross(f, across); // right hand: out of the palm; the left hand is mirrored
+            ok = n.sqrMagnitude >= Epsilon8;
+        }
+
+        if (ok)
+        {
+            n.Normalize();
+            if (!isRight)
             {
-                ModLog.Every("PumpHandIK.HandFrame:144", Number2,
-                    $"PumpHandIK.HandFrame: returns false (line 261) - inputs (a={a}, hand={hand}, isRight={isRight})");
+                n = -n;
             }
 
-            return false;
+            palm = hand.position + toMid * PalmCentre;
         }
 
-        Vector3 toMid = mid.position - hand.position;
-        if (toMid.sqrMagnitude < Epsilon6)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpHandIK.HandFrame:147", Number2,
-                    $"PumpHandIK.HandFrame: returns false (line 273) - inputs (a={a}, hand={hand}, isRight={isRight})");
-            }
-
-            return false;
+            ModLog.Every("PumpHandIK.HandFrame:done", Number2,
+                $"PumpHandIK.HandFrame: returns {ok} - inputs (a={a}, hand={hand}, isRight={isRight})");
         }
 
-        f = toMid.normalized;
-        Vector3 across = idx.position - lit.position; // little finger -> index finger
-        n = Vector3.Cross(f, across); // right hand: out of the palm; the left hand is mirrored
-        if (n.sqrMagnitude < Epsilon8)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpHandIK.HandFrame:151", Number2,
-                    $"PumpHandIK.HandFrame: returns false (line 287) - inputs (a={a}, hand={hand}, isRight={isRight})");
-            }
-
-            return false;
-        }
-
-        n.Normalize();
-        if (!isRight)
-        {
-            n = -n;
-        }
-
-        palm = hand.position + toMid * PalmCentre;
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpHandIK.HandFrame:155", Number2,
-                    $"PumpHandIK.HandFrame: returns true (line 304) - inputs (a={a}, hand={hand}, isRight={isRight})");
-            }
-
-            return true;
-        }
+        return ok;
     }
 
     /// The part of rotation q that turns around `axis` (swing-twist split).
