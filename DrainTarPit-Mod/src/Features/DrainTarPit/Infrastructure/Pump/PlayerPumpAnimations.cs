@@ -466,7 +466,7 @@ internal static partial class PlayerPumpAnimations
         internal bool HasCur => Cur >= 0 && Has[Cur];
     }
 
-    private sealed class Runner : MonoBehaviour
+    internal sealed class Runner : MonoBehaviour
     {
         private const double Number2 = 2d;
 

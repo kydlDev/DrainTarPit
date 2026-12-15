@@ -11,7 +11,7 @@ namespace DrainTarPit.Drain;
 internal static partial class TarLevel
 {
     [HarmonyPatch(typeof(Character), "SetLiquidLevel")]
-    private static class Patch_SetLiquidLevel
+    internal static class Patch_SetLiquidLevel
     {
         private const double Number24 = 2d;
 
@@ -131,7 +131,7 @@ internal static partial class TarLevel
     /// Marks the surface updates (see above) and first drops the entries that no longer belong to the surface
     /// (TarPitTracking.PurgeStale).
     [HarmonyPatch(typeof(LiquidSurface), "UpdateFloaters")]
-    private static class Patch_UpdateFloaters
+    internal static class Patch_UpdateFloaters
     {
         private const double Number23 = 2d;
 
@@ -175,7 +175,7 @@ internal static partial class TarLevel
     /// collider that is already inside and an exit of a collider that was already released are skipped, so the game's
     /// counter can reach exactly 0 again and reset the level.
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerEnter")]
-    private static class Patch_OnTriggerEnter
+    internal static class Patch_OnTriggerEnter
     {
         private const double Number22 = 2d;
 
@@ -202,7 +202,7 @@ internal static partial class TarLevel
     }
 
     [HarmonyPatch(typeof(LiquidSurface), "OnTriggerExit")]
-    private static class Patch_OnTriggerExit
+    internal static class Patch_OnTriggerExit
     {
         private const double Number2 = 2d;
 
@@ -229,7 +229,7 @@ internal static partial class TarLevel
     }
 
     [HarmonyPatch(typeof(LiquidSurface), "OnDestroy")]
-    private static class Patch_SurfaceOnDestroy
+    internal static class Patch_SurfaceOnDestroy
     {
         // the game's OnDestroy decrements once per tracked object; ours does it per counted collider and empties the
         // list first

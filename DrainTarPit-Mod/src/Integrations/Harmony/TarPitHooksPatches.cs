@@ -14,7 +14,7 @@ namespace DrainTarPit.Drain;
 internal static partial class TarPitHooks
 {
     [HarmonyPatch(typeof(LiquidVolume), "GetSurface", typeof(Vector3))]
-    private static class Patch_GetSurface
+    internal static class Patch_GetSurface
     {
         private const float Number10000 = 10000f;
         private const double Number24 = 2d;
@@ -47,7 +47,7 @@ internal static partial class TarPitHooks
     }
 
     [HarmonyPatch(typeof(LiquidVolume), "Awake")]
-    private static class Patch_Awake
+    internal static class Patch_Awake
     {
         private const double Number23 = 2d;
 
@@ -79,7 +79,7 @@ internal static partial class TarPitHooks
     }
 
     [HarmonyPatch(typeof(LiquidVolume), "OnDestroy")]
-    private static class Patch_OnDestroy
+    internal static class Patch_OnDestroy
     {
         private const double Number22 = 2d;
 
@@ -100,7 +100,7 @@ internal static partial class TarPitHooks
     }
 
     [HarmonyPatch(typeof(LiquidVolume), "Update")]
-    private static class Patch_Update
+    internal static class Patch_Update
     {
         private const double Number2 = 2d;
 
