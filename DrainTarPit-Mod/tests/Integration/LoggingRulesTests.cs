@@ -162,8 +162,8 @@ public class LoggingRulesTests
     }
 
     /// <summary>
-    ///     The arguments of the call whose "(" ends just before <paramref name="start" /> (commas at the top level only,
-    ///     string literals skipped); <paramref name="end" /> is the index after the closing bracket.
+    ///     The arguments of the call whose "(" ends just before <paramref name="start" /> (commas at the top level
+    ///     only, string literals skipped); <paramref name="end" /> is the index after the closing bracket.
     /// </summary>
     private static List<string> SplitArguments(string text, int start, out int end)
     {
@@ -385,7 +385,10 @@ public class LoggingRulesTests
     private static bool CatchLogsVariable(string[] lines, List<LogStatement> logs, string variable, int start, int end)
     {
         return variable.Length > 0 && logs.Any(s => s.First >= start && s.First <= end
-            && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
+                                                                     && string.Join("\n",
+                                                                             lines.Skip(s.First)
+                                                                                 .Take(s.Last - s.First + 1))
+                                                                         .Contains(variable));
     }
 
     private static string CatchProblem(string variable)

@@ -138,7 +138,8 @@ internal static class PumpStreamGround
         return hit;
     }
 
-    /// The surface of a pump pool or vanilla tar pit (any liquid) when it is higher than `hit` and not above the nozzle.
+    /// The surface of a pump pool or vanilla tar pit (any liquid) when it is higher than `hit` and not above the
+    /// nozzle.
     private static float PoolSurface(Vector3 p, float hit, ref string what)
     {
         LiquidVolume vol;
@@ -182,7 +183,9 @@ internal static class PumpStreamGround
 
     private static string AboveGround(float hit, float groundY)
     {
-        string text = hit > groundY + Number0p01 ? " (" + (hit - groundY).ToString("0.00") + " m above the ground)" : "";
+        string text = hit > groundY + Number0p01
+            ? " (" + (hit - groundY).ToString("0.00") + " m above the ground)"
+            : "";
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpStreamGround.AboveGround", Number2,

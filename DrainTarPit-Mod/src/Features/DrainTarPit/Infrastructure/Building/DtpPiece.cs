@@ -33,7 +33,8 @@ public class DtpPiece : MonoBehaviour
     internal const float StrainerLength = 0.9f;
 
     /// Local Z distance from the nozzle origin to the opening.
-    internal const float NozzleLength = 0.46f; // the nozzle model ends at local z = -0.46 (measured in the Unity prefab)
+    internal const float
+        NozzleLength = 0.46f; // the nozzle model ends at local z = -0.46 (measured in the Unity prefab)
 
     /// ZDO key on a strainer: the liquid it was locked to (PumpLiquid as int, 0 = not locked yet).
     internal const string
@@ -45,8 +46,8 @@ public class DtpPiece : MonoBehaviour
 
     internal const string ZHoseOpacity = "DTP_hoseOpacity";
     private static readonly List<DtpPiece> Pieces = new();
-    public static IReadOnlyList<DtpPiece> All => Pieces;
     private readonly List<Transform> _snaps = new();
+    public static IReadOnlyList<DtpPiece> All => Pieces;
 
     internal IReadOnlyList<Transform> Snaps => _snaps;
 

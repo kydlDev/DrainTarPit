@@ -11,8 +11,9 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     // Starts a phase: the player's clip and the lever's animator parameter change in this same call, so both begin
     // on the same frame. (Enter: lever "active" -> Enter; Push: lever "pump" trigger -> Push then Pull by itself;
-    // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.)
-#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.) user-approved suppression (2026-12-15),
+    // DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1541
     private void StartPhase()
     {
         if (RuleLog.IsOn())
@@ -103,9 +104,10 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         return left;
     }
 
-    // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so
-    // the lever's Cycle state (which only leaves at the end of a loop) and the player clip end together
-#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so the
+    // lever's Cycle state (which only leaves at the end of a loop) and the player clip end together user-approved
+    // suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1541
     private void ContinueCycle()
     {
         if (_phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt)
@@ -220,7 +222,8 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     }
 
     /// Detects the player animations, then moves the pump on: ends a finished phase, picks the next, starts it.
-#pragma warning disable S3776 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S3776
     private string AdvancePhase()
     {
         string outcome = "running";

@@ -1,9 +1,6 @@
 // PumpDropletMaterial.cs - the shared droplet material of the pump effects (split out of PumpFxStream, Sonar S1200)
 
-using System;
-using DrainTarPit.Building;
 using DrainTarPit.Core;
-using DrainTarPit.Drain;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -71,7 +68,8 @@ internal static class PumpDropletMaterial
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpDropletMaterial.Get", Number2, $"PumpDropletMaterial.Get: cached material={_mat != null}");
+            ModLog.Every("PumpDropletMaterial.Get", Number2,
+                $"PumpDropletMaterial.Get: cached material={_mat != null}");
         }
 
         if (_mat != null)
@@ -79,7 +77,8 @@ internal static class PumpDropletMaterial
             Material matResult = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpDropletMaterial.Get:202", Number2, $"PumpDropletMaterial.Get: returns {matResult} (line 202)");
+                ModLog.Every("PumpDropletMaterial.Get:202", Number2,
+                    $"PumpDropletMaterial.Get: returns {matResult} (line 202)");
             }
 
             return matResult;
@@ -103,7 +102,8 @@ internal static class PumpDropletMaterial
             Material matValue = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpDropletMaterial.Get:216", Number2, $"PumpDropletMaterial.Get: returns {matValue} (line 216)");
+                ModLog.Every("PumpDropletMaterial.Get:216", Number2,
+                    $"PumpDropletMaterial.Get: returns {matValue} (line 216)");
             }
 
             return matValue;

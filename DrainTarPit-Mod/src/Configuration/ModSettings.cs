@@ -29,59 +29,6 @@ internal static partial class ModSettings
     private const float Number45 = 45f;
     private const int Number2 = 2;
 
-    // [General] / [DebugLog]
-    internal static ConfigEntry<bool> EnableMod { get; private set; }
-    internal static ConfigEntry<bool> DebugLog { get; private set; }
-
-    // [World Hose Visuals] / [Build Time Hose Visuals] (ModSettingsHose)
-    internal static ConfigEntry<bool> WorldHoseEnable { get; set; }
-    internal static ConfigEntry<bool> BuildHoseEnable { get; set; }
-    internal static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle { get; set; }
-    internal static ConfigEntry<float> WorldHoseOpacity { get; set; }
-    internal static ConfigEntry<HoseStyleOption> BuildHoseStyle { get; set; }
-    internal static ConfigEntry<float> BuildHoseOpacity { get; set; }
-
-    // [Building]
-    internal static ConfigEntry<bool> BuildingEnable { get; private set; }
-    internal static ConfigEntry<KeyCode> TiltKey { get; private set; }
-    internal static ConfigEntry<KeyCode> RollKey { get; private set; }
-    internal static ConfigEntry<KeyCode> TiltResetKey { get; private set; }
-
-    /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
-    internal static KyPadCombo TiltPad { get; private set; }
-    internal static KyPadCombo RollPad { get; private set; }
-    internal static KyPadCombo TiltResetPad { get; private set; }
-
-    internal static ConfigEntry<float> TiltStep { get; private set; }
-
-    // [Effects]
-    internal static ConfigEntry<bool> EffectsEnable { get; private set; }
-    internal static ConfigEntry<bool> SoundEffects { get; private set; }
-    internal static ConfigEntry<float> EffectsVolume { get; private set; }
-    internal static ConfigEntry<bool> ScratchSounds { get; private set; }
-    internal static ConfigEntry<bool> TarSplashSound { get; private set; }
-    internal static ConfigEntry<bool> TarSlugFlow { get; private set; }
-    internal static ConfigEntry<float> LiquidFlowSpeed { get; private set; }
-    internal static ConfigEntry<float> NozzleFlowAmount { get; private set; }
-    internal static ConfigEntry<bool> NozzlePuddle { get; private set; }
-    internal static ConfigEntry<float> NozzlePressure { get; private set; }
-    internal static ConfigEntry<float> NozzleFlowSeconds { get; private set; }
-    internal static ConfigEntry<float> PourSoundOffset { get; private set; }
-
-    // [Drain] (ModSettingsDrain)
-    internal static ConfigEntry<bool> DrainEnable { get; private set; }
-    internal static ConfigEntry<float> VolumePerStroke { get; private set; }
-    internal static ConfigEntry<float> DrainRadius { get; private set; }
-    internal static ConfigEntry<float> StrainerSearchRadius { get; private set; }
-    internal static ConfigEntry<float> StrainerReach { get; private set; }
-    internal static ConfigEntry<float> MinTarDepth { get; private set; }
-    internal static ConfigEntry<int> MaxChainPieces { get; private set; }
-    internal static ConfigEntry<float> SnapTolerance { get; private set; }
-    internal static ConfigEntry<float> RefillMinutes { get; private set; }
-
-    // [Drain] AutoReach (ModSettingsPump; the other pump values are Tunables)
-    internal static ConfigEntry<bool> AutoReach { get; private set; }
-
     // --- fixed values (Tunables): not in the config file, KydlTools can change them for testing
     // --------------------------------------------
     internal static readonly Tunable<string> TestOutDir = new("DebugLog", "TestOutDir", "",
@@ -147,6 +94,60 @@ internal static partial class ModSettings
     internal static readonly Tunable<bool> WaterSlugFlow = new Tunable<bool>("Effects", "WaterSlugFlow", true,
             "Slug of water travelling through see-through hoses (WaterAndTarPools config).")
         .SetFromConfigOf("WaterAndTarPools");
+
+    // [General] / [DebugLog]
+    internal static ConfigEntry<bool> EnableMod { get; private set; }
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
+
+    // [World Hose Visuals] / [Build Time Hose Visuals] (ModSettingsHose)
+    internal static ConfigEntry<bool> WorldHoseEnable { get; set; }
+    internal static ConfigEntry<bool> BuildHoseEnable { get; set; }
+    internal static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle { get; set; }
+    internal static ConfigEntry<float> WorldHoseOpacity { get; set; }
+    internal static ConfigEntry<HoseStyleOption> BuildHoseStyle { get; set; }
+    internal static ConfigEntry<float> BuildHoseOpacity { get; set; }
+
+    // [Building]
+    internal static ConfigEntry<bool> BuildingEnable { get; private set; }
+    internal static ConfigEntry<KeyCode> TiltKey { get; private set; }
+    internal static ConfigEntry<KeyCode> RollKey { get; private set; }
+    internal static ConfigEntry<KeyCode> TiltResetKey { get; private set; }
+
+    /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
+    internal static KyPadCombo TiltPad { get; private set; }
+
+    internal static KyPadCombo RollPad { get; private set; }
+    internal static KyPadCombo TiltResetPad { get; private set; }
+
+    internal static ConfigEntry<float> TiltStep { get; private set; }
+
+    // [Effects]
+    internal static ConfigEntry<bool> EffectsEnable { get; private set; }
+    internal static ConfigEntry<bool> SoundEffects { get; private set; }
+    internal static ConfigEntry<float> EffectsVolume { get; private set; }
+    internal static ConfigEntry<bool> ScratchSounds { get; private set; }
+    internal static ConfigEntry<bool> TarSplashSound { get; private set; }
+    internal static ConfigEntry<bool> TarSlugFlow { get; private set; }
+    internal static ConfigEntry<float> LiquidFlowSpeed { get; private set; }
+    internal static ConfigEntry<float> NozzleFlowAmount { get; private set; }
+    internal static ConfigEntry<bool> NozzlePuddle { get; private set; }
+    internal static ConfigEntry<float> NozzlePressure { get; private set; }
+    internal static ConfigEntry<float> NozzleFlowSeconds { get; private set; }
+    internal static ConfigEntry<float> PourSoundOffset { get; private set; }
+
+    // [Drain] (ModSettingsDrain)
+    internal static ConfigEntry<bool> DrainEnable { get; private set; }
+    internal static ConfigEntry<float> VolumePerStroke { get; private set; }
+    internal static ConfigEntry<float> DrainRadius { get; private set; }
+    internal static ConfigEntry<float> StrainerSearchRadius { get; private set; }
+    internal static ConfigEntry<float> StrainerReach { get; private set; }
+    internal static ConfigEntry<float> MinTarDepth { get; private set; }
+    internal static ConfigEntry<int> MaxChainPieces { get; private set; }
+    internal static ConfigEntry<float> SnapTolerance { get; private set; }
+    internal static ConfigEntry<float> RefillMinutes { get; private set; }
+
+    // [Drain] AutoReach (ModSettingsPump; the other pump values are Tunables)
+    internal static ConfigEntry<bool> AutoReach { get; private set; }
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no pumping, no effects, no menus; built pieces stay
     /// in the world.

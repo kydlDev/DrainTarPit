@@ -1,12 +1,8 @@
 // PumpFxSound.Part3.cs - more members of PumpFxSound (class split: no class over 500 lines)
 
-using System;
-using System.Collections.Generic;
-using System.Reflection;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Audio;
 
 namespace DrainTarPit.Effects;
 
@@ -29,11 +25,11 @@ internal static partial class PumpFxSound
     internal record struct Span
     {
         private const float Number0p06 = 0.06f;
-
-        internal float StartAt; // clip time (s) to start from; < 0 = from 0 (or the first audible sample with skipLead)
-        internal float Pitch; // playback speed (1 = as recorded); also shifts the pitch, keep it near 1
         internal float EndAt; // clip time (s) by which the sound is faded out; <= 0 = no limit
         internal float Fade; // real seconds of that fade
+        internal float Pitch; // playback speed (1 = as recorded); also shifts the pitch, keep it near 1
+
+        internal float StartAt; // clip time (s) to start from; < 0 = from 0 (or the first audible sample with skipLead)
         internal static Span Whole => new() { StartAt = -1f, Pitch = 1f, EndAt = -1f, Fade = Number0p06 };
     }
 

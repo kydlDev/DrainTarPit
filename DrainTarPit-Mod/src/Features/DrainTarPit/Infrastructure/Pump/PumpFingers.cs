@@ -97,7 +97,8 @@ internal static class PumpFingers
 
     /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three
     /// joints curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
-#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1541
     internal static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
     {
         if (RuleLog.IsOn())

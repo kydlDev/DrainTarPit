@@ -1,15 +1,11 @@
 // PlayerPumpAnimations.Part3.cs - more members of PlayerPumpAnimations (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
-using System.Reflection;
 using DrainTarPit.Core;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
-using Object = UnityEngine.Object;
 
 namespace DrainTarPit.Pump;
 

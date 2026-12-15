@@ -129,8 +129,8 @@ internal static partial class DrainService
         }
     }
 
-    /// Expected outcome: true when the tip is within reach of a tar pit deep enough to pump (fills Pit, Depth,
-    /// Surface and the sampled point).
+    /// Expected outcome: true when the tip is within reach of a tar pit deep enough to pump (fills Pit, Depth, Surface
+    /// and the sampled point).
     private static bool TipInTar(Check c, out Vector3 at)
     {
         bool inTar = TarPits.TrySampleNear(c.Tip, ModSettings.StrainerSearchRadius.Value, out c.Pit, out c.Depth,
@@ -144,8 +144,8 @@ internal static partial class DrainService
         return deepEnough;
     }
 
-    /// Expected outcome: true when the nozzle hangs BELOW the tar surface of a deep enough pit (it would pump tar
-    /// back into the tar).
+    /// Expected outcome: true when the nozzle hangs BELOW the tar surface of a deep enough pit (it would pump tar back
+    /// into the tar).
     private static bool NozzleInTar(Check c)
     {
         LiquidVolume np;
@@ -438,9 +438,9 @@ internal static partial class DrainService
             {
                 r.Volume = Mathf.Min(ModSettings.VolumePerStroke.Value, avail);
                 ZDOID pumpId = pumpView != null && pumpView.IsValid() ? pumpView.GetZDO().m_uid : ZDOID.None;
-                // The slug of this stroke has to exist BEFORE the request goes out: when this machine also owns the
-                // pit (single player, host) the owner's answer - Poured - comes back inside RequestDrain, and Poured
-                // lines the nozzle effects up with this slug (TarFlow.ClaimArrival).
+                // The slug of this stroke has to exist BEFORE the request goes out: when this machine also owns the pit
+                // (single player, host) the owner's answer - Poured - comes back inside RequestDrain, and Poured lines
+                // the nozzle effects up with this slug (TarFlow.ClaimArrival).
                 TarFlow.Stroke(pump, true, c.Liquid);
                 r.SlugStarted = true;
                 TarPitDrain.RequestDrain(c.Pit, c.Center, radius, r.Volume, c.Nozzle,

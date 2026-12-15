@@ -18,7 +18,8 @@ internal static class BundleLoader
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"BundleLoader.Load: looking for the bundle '{Plugin.BundleName}' (embedded resource first, then the file " +
+                $"BundleLoader.Load: looking for the bundle '{Plugin.BundleName}' (embedded resource first, then the " +
+                $"file " +
                 $"next to the DLL)");
         }
 

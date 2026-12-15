@@ -1,7 +1,5 @@
 // PumpFxStream.cs - / The particle effects of the pump (PumpFx): the spurt out of the nozzle with its ...
 
-using System;
-using DrainTarPit.Building;
 using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using KydlCore.Common;
@@ -53,15 +51,6 @@ internal static partial class PumpFxStream
     private const float Number0p01 = 0.01f;
 
 
-    internal static readonly Color TarDark = new(0.04f, 0.03f, 0.02f, 1f), TarLight = new(0.2f, 0.14f, 0.07f, 1f);
-
-    internal static readonly Color WaterDark = new(0.30f, 0.52f, 0.68f, 0.9f),
-        WaterLight = new(0.78f, 0.92f, 1f, 0.95f);
-
-    internal static readonly Color TarPuddle = new(0.05f, 0.04f, 0.03f, 0.75f),
-        WaterPuddle = new(0.32f, 0.55f, 0.7f, 0.55f);
-
-
     // A pressurised spurt (stretched droplets shot out of the nozzle along its axis, then falling in an arc), the
     // splashes where it hits the ground and a puddle that spreads and fades. One spurt per press: it starts hard, fades
     // out within NozzleFlowSeconds and the landing point is worked out from the exit speed, so the splashes / puddle
@@ -71,14 +60,14 @@ internal static partial class PumpFxStream
     /// nozzle, else the fixed blue.
     private const float MinNozzleSpeed = 0.5f, MinSpurtSeconds = 0.1f, SpurtBase = 0.75f, SpurtSpread = 0.5f;
 
-    /// Everything one nozzle spurt is built from (set step by step by Stream).
-    private sealed class Plan
-    {
-        internal Vector3 Pos, Dir, Land;
-        internal float Frac, Amount, Speed, Dur, Fall, GroundY;
-        internal Color DarkTint, LightTint, PuddleTint;
-        internal Material Droplet;
-    }
+
+    internal static readonly Color TarDark = new(0.04f, 0.03f, 0.02f, 1f), TarLight = new(0.2f, 0.14f, 0.07f, 1f);
+
+    internal static readonly Color WaterDark = new(0.30f, 0.52f, 0.68f, 0.9f),
+        WaterLight = new(0.78f, 0.92f, 1f, 0.95f);
+
+    internal static readonly Color TarPuddle = new(0.05f, 0.04f, 0.03f, 0.75f),
+        WaterPuddle = new(0.32f, 0.55f, 0.7f, 0.55f);
 
     private static void SetColours(Plan plan, PumpLiquid liquid, WaterColour? style)
     {
@@ -113,8 +102,8 @@ internal static partial class PumpFxStream
         return burst;
     }
 
-    /// Where the stream comes down: the ground at the landing point can be higher / lower than under the nozzle, so
-    /// it is refined a few times. Fills plan.GroundY, plan.Fall and plan.Land.
+    /// Where the stream comes down: the ground at the landing point can be higher / lower than under the nozzle, so it
+    /// is refined a few times. Fills plan.GroundY, plan.Fall and plan.Land.
     private static void FindLanding(Plan plan)
     {
         Vector3 pos = plan.Pos, v = plan.Dir * plan.Speed;
@@ -329,7 +318,8 @@ internal static partial class PumpFxStream
         FindLanding(plan);
         landing = new StreamLanding(new Vector3(plan.Land.x, plan.GroundY, plan.Land.z), plan.Fall);
         plan.Dur = Mathf.Max(MinSpurtSeconds,
-            ModSettings.NozzleFlowSeconds.Value * (SpurtBase + SpurtSpread * frac)); // how long this press keeps spurting
+            ModSettings.NozzleFlowSeconds.Value *
+            (SpurtBase + SpurtSpread * frac)); // how long this press keeps spurting
         SpawnSpurt(plan);
         SpawnSplash(plan);
         if (!ModSettings.NozzlePuddle.Value)
@@ -371,4 +361,12 @@ internal static partial class PumpFxStream
                        puddle);
     }
 
+    /// Everything one nozzle spurt is built from (set step by step by Stream).
+    private sealed class Plan
+    {
+        internal Color DarkTint, LightTint, PuddleTint;
+        internal Material Droplet;
+        internal float Frac, Amount, Speed, Dur, Fall, GroundY;
+        internal Vector3 Pos, Dir, Land;
+    }
 }

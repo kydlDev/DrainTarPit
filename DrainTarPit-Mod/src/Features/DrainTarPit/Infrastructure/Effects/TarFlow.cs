@@ -224,8 +224,8 @@ internal static partial class TarFlow
         Due.Clear();
     }
 
-    /// True when no slug is to be shown: that liquid's switch is off ([Effects] TarSlugFlow / WaterSlugFlow, T-068),
-    /// or TarFlow is off / has no pump.
+    /// True when no slug is to be shown: that liquid's switch is off ([Effects] TarSlugFlow / WaterSlugFlow, T-068), or
+    /// TarFlow is off / has no pump.
     private static bool SlugBlocked(DtpPiece pump, PumpLiquid liquid)
     {
         bool blocked = true;

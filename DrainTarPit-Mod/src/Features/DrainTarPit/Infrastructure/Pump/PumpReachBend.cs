@@ -107,15 +107,6 @@ internal static partial class PumpReachBend
         }
     }
 
-    /// The bones one Apply works on, found once per call (with the hand targets and where the feet were).
-    private sealed class Rig
-    {
-        internal Transform Hips, RA, RB, RC, LA, LB, LC, UL, KL, FL, UR, KR, FR;
-        internal Vector3 RightGrip, LeftGrip, FootLPos, FootRPos;
-        internal Quaternion FootLRot = Quaternion.identity, FootRRot = Quaternion.identity;
-        internal bool Legs;
-    }
-
     private static Rig ReadRig(Animator a, Vector3 rightGrip, Vector3 leftGrip)
     {
         var r = new Rig
@@ -247,7 +238,8 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.BeginBones", Number2, $"PumpReachBend.BeginBones: hips={r.Hips}, legs={r.Legs}");
+            ModLog.Every("PumpReachBend.BeginBones", Number2,
+                $"PumpReachBend.BeginBones: hips={r.Hips}, legs={r.Legs}");
         }
     }
 
@@ -309,7 +301,7 @@ internal static partial class PumpReachBend
 
         float lw = hipLock * w * (1f - relax);
         _hipsRot = Quaternion.Slerp(_hipsRot, hr.Rot, lw);
-        Vector3 held = Vector3.Lerp(hipsLocal, hr.Pos, lw);
+        var held = Vector3.Lerp(hipsLocal, hr.Pos, lw);
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpReachBend.LockHips", Number2,
@@ -319,8 +311,8 @@ internal static partial class PumpReachBend
         return held;
     }
 
-    /// Bisects for the smallest bend that still reaches: the back bend between 0 and `top` (fixedDeg ignored), or,
-    /// with dropMode, the hip drop between 0 and `top` while the back stays bent by fixedDeg.
+    /// Bisects for the smallest bend that still reaches: the back bend between 0 and `top` (fixedDeg ignored), or, with
+    /// dropMode, the hip drop between 0 and `top` while the back stays bent by fixedDeg.
     private static float Bisect(Rig r, Vector3 hipsLocal, Vector3 axis, float top, float fixedDeg, bool dropMode)
     {
         float lo = 0f, hi = top;
@@ -348,7 +340,8 @@ internal static partial class PumpReachBend
     }
 
     /// The back bend and hip drop that bring both hands to their grips with the least movement.
-    private static (float Deg, float Drop, float Resid) SolveBend(Rig r, Vector3 hipsLocal, Vector3 axis, float maxDeg, float maxDrop)
+    private static (float Deg, float Drop, float Resid) SolveBend(Rig r, Vector3 hipsLocal, Vector3 axis, float maxDeg,
+        float maxDrop)
     {
         (float Deg, float Drop, float Resid) solved = (0f, 0f, 0f);
         BendPose(r.Hips, hipsLocal, axis, 0f, 0f);
@@ -380,7 +373,8 @@ internal static partial class PumpReachBend
     }
 
     /// The bend is at its limit and the hands still do not reach: drop the hips (up to maxDrop) as well.
-    private static (float Deg, float Drop, float Resid) SolveDrop(Rig r, Vector3 hipsLocal, Vector3 axis, float maxDeg, float maxDrop)
+    private static (float Deg, float Drop, float Resid) SolveDrop(Rig r, Vector3 hipsLocal, Vector3 axis, float maxDeg,
+        float maxDrop)
     {
         BendPose(r.Hips, hipsLocal, axis, maxDeg, maxDrop);
         float s2 = ReachGap(r);
@@ -477,5 +471,14 @@ internal static partial class PumpReachBend
             ModLog.Every("PumpReachBend.SnapBackBones", Number2,
                 $"PumpReachBend.SnapBackBones: {Number3} bones snapped (first={BSnap[0]})");
         }
+    }
+
+    /// The bones one Apply works on, found once per call (with the hand targets and where the feet were).
+    private sealed class Rig
+    {
+        internal Quaternion FootLRot = Quaternion.identity, FootRRot = Quaternion.identity;
+        internal Transform Hips, RA, RB, RC, LA, LB, LC, UL, KL, FL, UR, KR, FR;
+        internal bool Legs;
+        internal Vector3 RightGrip, LeftGrip, FootLPos, FootRPos;
     }
 }

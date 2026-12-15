@@ -3,7 +3,6 @@
 using System;
 using System.Collections;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using DrainTarPit.Bootstrap;
@@ -29,14 +28,16 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModName = "DrainTarPit";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
     internal const string ModVersion = "2.0.3";
+
     internal const string BundleName = "draintarpit";
 
-    internal static Plugin Instance { get; private set; }
-    internal static AssetBundle Bundle { get; private set; }
     // config hot reload: see ConfigFileWatcher
     private ConfigFileWatcher _cfgWatcher;
     private Harmony _harmony;
     private ModInstaller _installer;
+
+    internal static Plugin Instance { get; private set; }
+    internal static AssetBundle Bundle { get; private set; }
 
     private void Awake()
     {

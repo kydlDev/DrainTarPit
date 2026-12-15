@@ -1,12 +1,9 @@
 // MaterialFixer.Part4.cs - more members of MaterialFixer (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace DrainTarPit.Visuals;
 

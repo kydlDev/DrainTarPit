@@ -324,8 +324,9 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         return outcome;
     }
 
-    // hold E = continuous pumping. Only the local player's button is read.
-#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // hold E = continuous pumping. Only the local player's button is read. user-approved suppression (2026-12-15),
+    // DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1541
     private void ReadHold()
     {
         if (RuleLog.IsOn())

@@ -29,8 +29,8 @@ internal static class ModSettingsCommaFix
     /// The config file's lines as they were before binding (empty when there is no file yet).
     internal static string[] Capture(ConfigFile c)
     {
-        // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns an empty array
-        // as well (same result)
+        // Stryker disable once all : a missing file or a null config throws inside the try and the catch returns an
+        // empty array as well (same result)
         try
         {
             {
@@ -102,8 +102,8 @@ internal static class ModSettingsCommaFix
         bool numeric = entry != null && (entry.SettingType == typeof(float) || entry.SettingType == typeof(double));
         // Stryker restore Statement
         double meant = 0;
-        // Stryker disable once all : the regex lets only an optional minus, digits and a comma through, so
-        // TryParse cannot fail
+        // Stryker disable once all : the regex lets only an optional minus, digits and a comma through, so TryParse
+        // cannot fail
         bool parsed = numeric && double.TryParse(m.Groups["v"].Value.Replace(',', '.'), NumberStyles.Float,
             CultureInfo.InvariantCulture, out meant);
         if (RuleLog.IsOn())

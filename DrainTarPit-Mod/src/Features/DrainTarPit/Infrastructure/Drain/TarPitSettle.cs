@@ -70,8 +70,8 @@ internal static class TarPitSettle
         }
     }
 
-    /// One floating item next to the volume: woken when it hangs in the air over a level it was given earlier, or sleeps
-    /// without anything under it.
+    /// One floating item next to the volume: woken when it hangs in the air over a level it was given earlier, or
+    /// sleeps without anything under it.
     private static void SettleOne(LiquidVolume v, Floating f)
     {
         Vector3 pos = f.transform.position;

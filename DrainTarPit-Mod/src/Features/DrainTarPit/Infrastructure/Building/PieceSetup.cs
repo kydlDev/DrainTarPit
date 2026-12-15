@@ -6,7 +6,6 @@ using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Object = UnityEngine.Object;
 
 namespace DrainTarPit.Building;
 
@@ -60,8 +59,8 @@ internal static class PieceSetup
     }
 
     /// Valheim only looks at DIRECT children of the piece root for snap points (Piece.GetSnapPoints), but the bundle
-    /// keeps them under "model". Moves them to the root, keeping world positions. Expected outcome: every snappoint
-    /// is a direct child of the root; returns how many were moved.
+    /// keeps them under "model". Moves them to the root, keeping world positions. Expected outcome: every snappoint is
+    /// a direct child of the root; returns how many were moved.
     private static int HoistSnapPoints(GameObject prefab)
     {
         var snaps = new List<Transform>();
@@ -86,8 +85,8 @@ internal static class PieceSetup
         return snaps.Count;
     }
 
-    /// Puts every transform on the piece layer (placement raycasts / hover) and tags the snap points. Expected
-    /// outcome: all children are on layer "piece"; the snappoints carry the tag Valheim's snap system looks for.
+    /// Puts every transform on the piece layer (placement raycasts / hover) and tags the snap points. Expected outcome:
+    /// all children are on layer "piece"; the snappoints carry the tag Valheim's snap system looks for.
     private static void AssignPieceLayer(GameObject prefab)
     {
         int pieceLayer = LayerMask.NameToLayer("piece");

@@ -26,7 +26,8 @@ namespace DrainTarPit.Pump;
 ///     links are derived from the placed pieces' positions (HoseNetwork), so nothing is stored for them.
 /// </summary>
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
-#pragma warning disable S1200 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+// user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1200
 public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;
@@ -40,6 +41,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
     private static readonly Dictionary<Player, PumpController> Users = new();
     private static readonly FieldInfo FAttachPoint = AccessTools.Field(typeof(Player), "m_attachPoint");
+    private readonly PumpHover.Cache _hover = new();
 
     // continuous pumping
     private float _cycleLen, _cycleCheckAt;
@@ -50,7 +52,6 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
     // hold-to-pump / buffering
     private float _holdStart = -1f;
-    private readonly PumpHover.Cache _hover = new();
     private Player _ikPlayer; // whose fingers PumpHandIK has curled (restored in ReleaseIk)
 
     private float _ikWeight;
@@ -177,67 +178,6 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    /// Whose hand the IK follows: the local user, else the remote player seen pumping.
-    private bool IkSubject(out Player who, out PumpPhase ph)
-    {
-        who = null;
-        ph = PumpPhase.None;
-        bool found = true;
-        if (_hasUser && _user != null)
-        {
-            who = _user;
-            ph = _phase;
-        }
-        else if (_observer.Remote != null)
-        {
-            who = _observer.Remote;
-            ph = _observer.RemotePhase;
-        }
-        else
-        {
-            found = false;
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpController.IkSubject", Number2,
-                $"PumpController.IkSubject: returns {found} (who={who}, phase={ph})");
-        }
-
-        return found;
-    }
-
-    private string BlendIk(Player who, PumpPhase ph)
-    {
-        string outcome = "released";
-        float target = ph == PumpPhase.None || ph == PumpPhase.Exit ? 0f : 1f;
-        _ikWeight = Mathf.MoveTowards(_ikWeight, target,
-            Time.deltaTime / Mathf.Max(Number0p05, ModSettings.HandIKBlendSeconds.Value));
-        if (_ikWeight > Epsilon0p001)
-        {
-            float need = PumpHandIK.Apply(who, InteractPoint, _ikWeight);
-            _ikPlayer = who;
-            if (_hasUser && who == _user)
-            {
-                _stand.AutoReach(need, _phase);
-            }
-
-            outcome = "applied, need=" + need;
-        }
-        else
-        {
-            ReleaseIk();
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpController.BlendIk", Number2,
-                $"PumpController.BlendIk: returns {outcome} (target={target}, weight={_ikWeight})");
-        }
-
-        return outcome;
-    }
-
     private void OnDestroy()
     {
         _destroying = true;
@@ -305,64 +245,8 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    /// A pump without a stand point (or a user that is not a player): no mounting, E starts / strokes, Shift+E stops.
-    private void InteractUnmounted(Humanoid user, bool alt)
-    {
-        if (StandPoint == null)
-        {
-            ModLog.Warn($"Pump: prefab {name} has no 'stand_point' - mounting disabled.");
-        }
-
-        if (alt)
-        {
-            if (IsActive)
-            {
-                SetActive(false);
-            }
-        }
-        else if (!IsActive)
-        {
-            SetActive(true);
-        }
-        else if (TryStroke(user))
-        {
-            Stroke();
-        }
-        else
-        {
-            // the stroke was refused (TryStroke told the player why): nothing more to do
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"PumpController.InteractUnmounted: user={user}, alt={alt}, active={IsActive}");
-        }
-    }
-
-    /// Nobody is on the pump yet: E asks to mount unless someone else is on it (Shift+E / a pending mount do nothing).
-    private void InteractFree(Player p, bool alt)
-    {
-        string other = alt || _net.Pending ? null : _net.OccupiedByOther(p);
-        if (other != null)
-        {
-            Tell(p, Loc.T("dtp_msg_in_use_by", other));
-        }
-        else if (!alt && !_net.Pending)
-        {
-            _net.RequestMount(p);
-        }
-        else
-        {
-            // Shift+E or a mount already pending: nothing to do
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"PumpController.InteractFree: player={p}, alt={alt}, pending={_net.Pending}, other={other}");
-        }
-    }
-
-#pragma warning disable S1541 // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
+#pragma warning disable S1541
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
         var p = user as Player;
@@ -427,6 +311,125 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
 
         return false;
+    }
+
+    /// Whose hand the IK follows: the local user, else the remote player seen pumping.
+    private bool IkSubject(out Player who, out PumpPhase ph)
+    {
+        who = null;
+        ph = PumpPhase.None;
+        bool found = true;
+        if (_hasUser && _user != null)
+        {
+            who = _user;
+            ph = _phase;
+        }
+        else if (_observer.Remote != null)
+        {
+            who = _observer.Remote;
+            ph = _observer.RemotePhase;
+        }
+        else
+        {
+            found = false;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.IkSubject", Number2,
+                $"PumpController.IkSubject: returns {found} (who={who}, phase={ph})");
+        }
+
+        return found;
+    }
+
+    private string BlendIk(Player who, PumpPhase ph)
+    {
+        string outcome = "released";
+        float target = ph == PumpPhase.None || ph == PumpPhase.Exit ? 0f : 1f;
+        _ikWeight = Mathf.MoveTowards(_ikWeight, target,
+            Time.deltaTime / Mathf.Max(Number0p05, ModSettings.HandIKBlendSeconds.Value));
+        if (_ikWeight > Epsilon0p001)
+        {
+            float need = PumpHandIK.Apply(who, InteractPoint, _ikWeight);
+            _ikPlayer = who;
+            if (_hasUser && who == _user)
+            {
+                _stand.AutoReach(need, _phase);
+            }
+
+            outcome = "applied, need=" + need;
+        }
+        else
+        {
+            ReleaseIk();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.BlendIk", Number2,
+                $"PumpController.BlendIk: returns {outcome} (target={target}, weight={_ikWeight})");
+        }
+
+        return outcome;
+    }
+
+    /// A pump without a stand point (or a user that is not a player): no mounting, E starts / strokes, Shift+E stops.
+    private void InteractUnmounted(Humanoid user, bool alt)
+    {
+        if (StandPoint == null)
+        {
+            ModLog.Warn($"Pump: prefab {name} has no 'stand_point' - mounting disabled.");
+        }
+
+        if (alt)
+        {
+            if (IsActive)
+            {
+                SetActive(false);
+            }
+        }
+        else if (!IsActive)
+        {
+            SetActive(true);
+        }
+        else if (TryStroke(user))
+        {
+            Stroke();
+        }
+        else
+        {
+            // the stroke was refused (TryStroke told the player why): nothing more to do
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.InteractUnmounted: user={user}, alt={alt}, active={IsActive}");
+        }
+    }
+
+    /// Nobody is on the pump yet: E asks to mount unless someone else is on it (Shift+E / a pending mount do nothing).
+    private void InteractFree(Player p, bool alt)
+    {
+        string other = alt || _net.Pending ? null : _net.OccupiedByOther(p);
+        if (other != null)
+        {
+            Tell(p, Loc.T("dtp_msg_in_use_by", other));
+        }
+        else if (!alt && !_net.Pending)
+        {
+            _net.RequestMount(p);
+        }
+        else
+        {
+            // Shift+E or a mount already pending: nothing to do
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"PumpController.InteractFree: player={p}, alt={alt}, pending={_net.Pending}, other={other}");
+        }
     }
 
     public static PumpController For(Player p)

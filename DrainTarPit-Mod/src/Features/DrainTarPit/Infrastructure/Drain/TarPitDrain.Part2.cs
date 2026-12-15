@@ -10,6 +10,8 @@ namespace DrainTarPit.Drain;
 
 internal static partial class TarPitDrain
 {
+    private const float MsPerSecond = 1000f;
+
     /// Why this volume is not refilled right now (null = it is: ours to change, timer due, drained, not a pumped pool).
     private static string RefillBlocker(LiquidVolume v, float dt, out ZDO zdo, out float baseline)
     {
@@ -166,8 +168,6 @@ internal static partial class TarPitDrain
 
         return best;
     }
-
-    private const float MsPerSecond = 1000f;
 
     internal static void RefillTick(LiquidVolume v, float dt)
     {

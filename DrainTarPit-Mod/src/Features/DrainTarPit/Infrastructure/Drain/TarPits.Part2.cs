@@ -1,13 +1,9 @@
 // TarPits.Part2.cs - more members of TarPits (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 using DrainTarPit.Core;
-using HarmonyLib;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace DrainTarPit.Drain;
 

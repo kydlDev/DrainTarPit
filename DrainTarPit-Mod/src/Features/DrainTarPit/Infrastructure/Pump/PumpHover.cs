@@ -13,13 +13,6 @@ internal static class PumpHover
 {
     private const float Number0p25 = 0.25f;
 
-    /// What the last hover text looked up (refreshed a few times per second, see Text).
-    internal sealed class Cache
-    {
-        internal string Desc;
-        internal float At;
-    }
-
     internal static string UseText(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other)
     {
         string use;
@@ -85,5 +78,12 @@ internal static class PumpHover
 
             return textResult;
         }
+    }
+
+    /// What the last hover text looked up (refreshed a few times per second, see Text).
+    internal sealed class Cache
+    {
+        internal float At;
+        internal string Desc;
     }
 }

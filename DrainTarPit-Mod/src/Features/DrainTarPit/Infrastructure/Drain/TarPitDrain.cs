@@ -241,7 +241,8 @@ internal static partial class TarPitDrain
         bool ok = !float.IsNaN(x) && !float.IsInfinity(x) && x > 0f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.IsPositiveNumber", Number2, $"TarPitDrain.IsPositiveNumber: returns {ok} (x={x})");
+            ModLog.Every("TarPitDrain.IsPositiveNumber", Number2,
+                $"TarPitDrain.IsPositiveNumber: returns {ok} (x={x})");
         }
 
         return ok;

@@ -30,6 +30,22 @@ internal sealed class ConfigFileWatcher : IDisposable
         ModLog.Verbose($"ConfigFileWatcher: watching {config.ConfigFilePath}");
     }
 
+    /// Stops the watcher.
+    public void Dispose()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ConfigFileWatcher.Dispose: watcher present={_cfgWatcher != null}");
+        }
+
+        if (_cfgWatcher != null)
+        {
+            _cfgWatcher.EnableRaisingEvents = false;
+            _cfgWatcher.Dispose();
+            _cfgWatcher = null;
+        }
+    }
+
     /// Starts watching the config file. Expected outcome: a save of the .cfg sets the reload flag (or a warning says
     /// edits need a restart).
     internal void Watch()
@@ -106,22 +122,6 @@ internal sealed class ConfigFileWatcher : IDisposable
             {
                 ModLog.Warn("Config reload failed: " + e.Message);
             }
-        }
-    }
-
-    /// Stops the watcher.
-    public void Dispose()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ConfigFileWatcher.Dispose: watcher present={_cfgWatcher != null}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.EnableRaisingEvents = false;
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
         }
     }
 }

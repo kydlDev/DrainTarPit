@@ -139,8 +139,8 @@ internal static class Liquids
     {
         float depth, surface;
         bool water = ModSettings.AllowWater.Value && (TipIn(tip, LiquidType.Water) ||
-                                                      WaterDepthAt(tip, out depth, out surface) &&
-                                                      tip.y <= surface + ModSettings.StrainerReach.Value);
+                                                      (WaterDepthAt(tip, out depth, out surface) &&
+                                                       tip.y <= surface + ModSettings.StrainerReach.Value));
         if (RuleLog.IsOn())
         {
             ModLog.Every("Liquids.WaterAt", Number2, $"Liquids.WaterAt: returns {water} (tip={tip})");

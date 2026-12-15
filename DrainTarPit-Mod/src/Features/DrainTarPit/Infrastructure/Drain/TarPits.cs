@@ -1,9 +1,7 @@
 // TarPits.cs - How vanilla tar pits work (from assembly_valheim.dll): a pit is a LiquidVolume with ...
 
-using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Threading;
 using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;

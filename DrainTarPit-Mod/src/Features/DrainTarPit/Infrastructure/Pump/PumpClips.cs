@@ -53,8 +53,6 @@ internal static class PumpClips
             case PumpPhase.Exit:
                 clip = "pumpexit";
                 break;
-            default:
-                break; // no clip for the other phases
         }
 
         if (RuleLog.IsOn())

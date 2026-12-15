@@ -37,6 +37,9 @@ internal sealed class SenderThrottle
     /// Senders currently remembered (diagnostics / tests).
     internal int Count => _last.Count;
 
+    /// What the last call decided, for the caller's debug line (null before the first call).
+    internal string LastReason { get; private set; }
+
     /// Expected outcome: true exactly when the elapsed time since the sender's last request is not negative and below
     /// MinGap.
     private bool IsWithinGap(float elapsed)
@@ -64,9 +67,6 @@ internal sealed class SenderThrottle
 
         return text;
     }
-
-    /// What the last call decided, for the caller's debug line (null before the first call).
-    internal string LastReason { get; private set; }
 
     /// Expected outcome: the request is allowed exactly when this sender has no request within the last MinGap seconds;
     /// an allowed request is remembered as the sender's latest (so the returned value equals "the table now holds `now`

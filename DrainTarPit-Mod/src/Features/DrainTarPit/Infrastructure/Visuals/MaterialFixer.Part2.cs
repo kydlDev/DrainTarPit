@@ -331,8 +331,8 @@ internal static partial class MaterialFixer
         return std;
     }
 
-    /// Expected outcome: true when this renderer's wall material was swapped for the wanted look (see-through copy
-    /// when `clear`, the solid original otherwise); false when it has no wall slot or already shows it.
+    /// Expected outcome: true when this renderer's wall material was swapped for the wanted look (see-through copy when
+    /// `clear`, the solid original otherwise); false when it has no wall slot or already shows it.
     private static bool ApplyToRenderer(Renderer r, string rootName, bool clear, Shader std, float opacity)
     {
         Material[] mats = r.sharedMaterials;

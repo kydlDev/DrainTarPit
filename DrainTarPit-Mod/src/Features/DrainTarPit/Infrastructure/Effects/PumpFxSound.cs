@@ -78,6 +78,9 @@ internal static partial class PumpFxSound
     // EffectsVolume of DrainTarPit
     private static float _volumeOverride = -1f;
 
+    private static readonly string[] SfxPrefabs =
+        { "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal" };
+
     internal static bool Loading(string key)
     {
         if (RuleLog.IsOn())
@@ -177,9 +180,6 @@ internal static partial class PumpFxSound
         ModLog.Verbose("Sound: SFX mixer group " + DescribeGroup(_group));
         return _group;
     }
-
-    private static readonly string[] SfxPrefabs =
-        { "sfx_build_hammer_wood", "sfx_wood_break", "sfx_build_hammer_default", "sfx_build_hammer_metal" };
 
     /// The first mixer group found on a vanilla sfx prefab (null when none has one).
     private static AudioMixerGroup FindSfxGroup()

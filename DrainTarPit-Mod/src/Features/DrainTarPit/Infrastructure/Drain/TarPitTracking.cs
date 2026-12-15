@@ -399,8 +399,8 @@ internal static partial class TarPitTracking
         return col;
     }
 
-    /// Expected outcome: true with the surface's tracked list and its pool when there is something to purge (a pit
-    /// of ours with at least one tracked object).
+    /// Expected outcome: true with the surface's tracked list and its pool when there is something to purge (a pit of
+    /// ours with at least one tracked object).
     private static bool TryPurgeTarget(LiquidSurface ls, out List<IWaterInteractable> list, out LiquidVolume v)
     {
         list = null;

@@ -213,7 +213,8 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorSplash", Number2, $"PumpObserver.MirrorSplash: seen splash={_seenSplash}, liquid={liquid}");
+            ModLog.Every("PumpObserver.MirrorSplash", Number2,
+                $"PumpObserver.MirrorSplash: seen splash={_seenSplash}, liquid={liquid}");
         }
     }
 
@@ -265,7 +266,8 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorPhase", Number2, $"PumpObserver.MirrorPhase: seen phase seq={_seenPhaseSeq}, remote={Remote}");
+            ModLog.Every("PumpObserver.MirrorPhase", Number2,
+                $"PumpObserver.MirrorPhase: seen phase seq={_seenPhaseSeq}, remote={Remote}");
         }
     }
 

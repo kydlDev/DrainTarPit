@@ -25,10 +25,10 @@ namespace DrainTarPit;
 internal record struct WaterColour
 {
     private const double Number22 = 2d;
+    internal static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
+    internal Color Body, Glow;
 
     internal string Key;
-    internal Color Body, Glow;
-    internal static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
     internal static WaterColour Game => new() { Key = "Game", Body = GameBody, Glow = Color.black };
 
     public override string ToString()
@@ -71,6 +71,13 @@ internal static class PoolHooks
 {
     private const double Number2 = 2d;
 
+    /// Sounds other mods bring (WaterAndTarPools: water_splash), found by PumpFxSound.Clip when DrainTarPit's bundle
+    /// has no such clip.
+    internal static readonly Dictionary<string, AudioClip> Clips = new(StringComparer.OrdinalIgnoreCase);
+
+    /// Extra `dtp` console sub-commands (name -> handler with the arguments after the name).
+    internal static readonly Dictionary<string, Action<string[]>> Commands = new(StringComparer.OrdinalIgnoreCase);
+
     /// Set by WaterAndTarPools when it is loaded (its version, for the log).
     internal static string PoolsMod { get; set; } = "";
 
@@ -80,13 +87,6 @@ internal static class PoolHooks
 
     /// The colour of the water one pump moves (pump, strainer tip, nozzle tip; any may be null). null = the fixed blue.
     internal static Func<DtpPiece, Vector3?, Vector3?, WaterColour> WaterColourFor { get; set; }
-
-    /// Sounds other mods bring (WaterAndTarPools: water_splash), found by PumpFxSound.Clip when DrainTarPit's bundle
-    /// has no such clip.
-    internal static readonly Dictionary<string, AudioClip> Clips = new(StringComparer.OrdinalIgnoreCase);
-
-    /// Extra `dtp` console sub-commands (name -> handler with the arguments after the name).
-    internal static readonly Dictionary<string, Action<string[]>> Commands = new(StringComparer.OrdinalIgnoreCase);
 
     internal static bool PoolsInstalled => PoolsMod.Length > 0;
 

@@ -7,8 +7,6 @@ using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
-using Object = UnityEngine.Object;
 
 namespace DrainTarPit.Effects;
 
