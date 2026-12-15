@@ -43,50 +43,11 @@ internal static partial class MaterialFixer
 
         if (std.name != "Standard")
         {
-            // Sprites/Default blends premultiplied (it multiplies rgb by alpha itself); Internal-Colored needs its
-            // blend set by hand
-            if (c.HasProperty("_SrcBlend"))
-            {
-                c.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            }
-
-            if (c.HasProperty("_DstBlend"))
-            {
-                c.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-            }
-
-            if (c.HasProperty("_ZWrite"))
-            {
-                c.SetInt("_ZWrite", 0);
-            }
-
-            if (c.HasProperty("_Cull"))
-            {
-                c.SetInt("_Cull", 0);
-            }
-
-            c.renderQueue = Number3000;
+            ConfigureBlended(c);
         }
         else
         {
-            if (c.HasProperty("_Metallic"))
-            {
-                c.SetFloat("_Metallic", 0f);
-            }
-
-            if (c.HasProperty("_Glossiness"))
-            {
-                c.SetFloat("_Glossiness", Number0p4);
-            }
-
-            c.SetFloat("_Mode", Number22); // Fade
-            c.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            c.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-            c.SetInt("_ZWrite", 0);
-            c.DisableKeyword("_ALPHATEST_ON");
-            c.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            c.EnableKeyword("_ALPHABLEND_ON");
-            c.renderQueue = Number3000;
+            ConfigureStandardFade(c);
         }
 
         SetOpacity(c, opacity);
@@ -101,6 +62,57 @@ internal static partial class MaterialFixer
             }
 
             return clearValue;
+        }
+    }
+
+    /// Sprites/Default blends premultiplied (it multiplies rgb by alpha itself); Internal-Colored needs its blend set
+    /// by hand.
+    private static void ConfigureBlended(Material c)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ConfigureBlended", Number2, $"MaterialFixer.ConfigureBlended(c={c})");
+        }
+
+        SetIntIfPresent(c, "_SrcBlend", (int)BlendMode.SrcAlpha);
+        SetIntIfPresent(c, "_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        SetIntIfPresent(c, "_ZWrite", 0);
+        SetIntIfPresent(c, "_Cull", 0);
+        c.renderQueue = Number3000;
+    }
+
+    private static void ConfigureStandardFade(Material c)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.ConfigureStandardFade", Number2,
+                $"MaterialFixer.ConfigureStandardFade(c={c})");
+        }
+
+        SetFloatIfPresent(c, "_Metallic", 0f);
+        SetFloatIfPresent(c, "_Glossiness", Number0p4);
+        c.SetFloat("_Mode", Number22); // Fade
+        c.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+        c.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        c.SetInt("_ZWrite", 0);
+        c.DisableKeyword("_ALPHATEST_ON");
+        c.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        c.EnableKeyword("_ALPHABLEND_ON");
+        c.renderQueue = Number3000;
+    }
+
+    private static void SetIntIfPresent(Material c, string prop, int value)
+    {
+        bool present = c.HasProperty(prop);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("MaterialFixer.SetIntIfPresent", Number2,
+                $"MaterialFixer.SetIntIfPresent(prop={prop}, value={value}, present={present})");
+        }
+
+        if (present)
+        {
+            c.SetInt(prop, value);
         }
     }
 

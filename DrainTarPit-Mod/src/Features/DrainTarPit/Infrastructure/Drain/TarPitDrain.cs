@@ -172,68 +172,106 @@ internal static partial class TarPitDrain
         float radius = pkg.ReadSingle(), volume = pkg.ReadSingle();
         Vector3 nozzle = pkg.ReadVector3();
         ZDOID pumpId = pkg.ReadZDOID();
-        bool badRadius = float.IsNaN(radius) || float.IsInfinity(radius) || radius <= 0f;
-        bool badVolume = float.IsNaN(volume) || float.IsInfinity(volume) || volume <= 0f;
-        if (badRadius || badVolume)
+        string refusal = RequestRefusal(v, sender, center, radius, volume);
+        float removed = 0f;
+        if (refusal.Length == 0)
         {
-            ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, bad numbers (radius " +
-                           radius + ", volume " + volume + ")");
-            return;
+            volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * Number1p01 + Epsilon0p001);
+            radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Number0p01);
+            removed = DrainLocal(v, center, radius, volume);
         }
 
-        volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * Number1p01 + Epsilon0p001);
-        radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Number0p01);
-        if (!InGrid(v, ToGrid(v, center)))
+        if (RuleLog.IsOn())
         {
-            ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, " + center.ToString("0.0") +
-                           " is outside the grid");
-            return;
+            ModLog.Every("TarPitDrain.OnDrainRequest:done", Number2,
+                $"TarPitDrain.OnDrainRequest: refusal='{refusal}', removed={removed} (v={v}, sender={sender})");
         }
 
+        if (removed > 0f)
+        {
+            var reply = new ZPackage();
+            reply.Write(removed);
+            reply.Write(nozzle);
+            reply.Write(pumpId);
+            Nview(v).InvokeRPC(sender, RpcDrained, reply);
+        }
+    }
+
+    /// Why a drain request is refused (bad numbers, outside the grid, peer too far, throttled), or "" when it is fine.
+    private static string RequestRefusal(LiquidVolume v, long sender, Vector3 center, float radius, float volume)
+    {
+        string why = "";
+        if (!IsPositiveNumber(radius) || !IsPositiveNumber(volume))
+        {
+            why = "bad numbers (radius " + radius + ", volume " + volume + ")";
+        }
+        else if (!InGrid(v, ToGrid(v, center)))
+        {
+            why = center.ToString("0.0") + " is outside the grid";
+        }
+        else
+        {
+            why = PeerRefusal(sender, center);
+        }
+
+        if (why.Length > 0)
+        {
+            ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, " + why);
+        }
+        else
+        {
+            bool allowed = DrainThrottle.Allow(sender, Time.unscaledTime);
+            ModLog.Verbose("Pit " + v.name + ": drain request, " + DrainThrottle.LastReason + " (" +
+                           DrainThrottle.Count + " senders remembered)");
+            why = allowed ? "" : "throttled";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitDrain.RequestRefusal", Number2,
+                $"TarPitDrain.RequestRefusal: returns '{why}' (sender={sender}, radius={radius}, volume={volume})");
+        }
+
+        return why;
+    }
+
+    private static bool IsPositiveNumber(float x)
+    {
+        bool ok = !float.IsNaN(x) && !float.IsInfinity(x) && x > 0f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitDrain.IsPositiveNumber", Number2, $"TarPitDrain.IsPositiveNumber: returns {ok} (x={x})");
+        }
+
+        return ok;
+    }
+
+    /// A remote sender must be a known peer standing within reach of the pump chain; "" when fine.
+    private static string PeerRefusal(long sender, Vector3 center)
+    {
+        string why = "";
         bool local = ZDOMan.instance != null && sender == ZDOMan.GetSessionID();
         if (!local)
         {
             ZNetPeer peer = ZNet.instance != null ? ZNet.instance.GetPeer(sender) : null;
             float reach = ModSettings.MaxChainPieces.Value * 2.5f + 15f;
-            if (peer == null || (peer.m_refPos - center).sqrMagnitude > reach * reach)
+            if (peer == null)
             {
-                ModLog.Verbose("Pit " + v.name + ": drain request from " + sender + " refused, " +
-                               (peer == null ? "unknown peer" : "sender farther than " + reach.ToString("0") + " m"));
-                return;
+                why = "unknown peer";
+            }
+            else if ((peer.m_refPos - center).sqrMagnitude > reach * reach)
+            {
+                why = "sender farther than " + reach.ToString("0") + " m";
             }
         }
 
-        bool allowed = DrainThrottle.Allow(sender, Time.unscaledTime);
-        ModLog.Verbose("Pit " + v.name + ": drain request, " + DrainThrottle.LastReason + " (" + DrainThrottle.Count +
-                       " senders remembered)");
-        if (!allowed)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitDrain.OnDrainRequest:198", Number2,
-                    $"TarPitDrain.OnDrainRequest: returns (line 198) - inputs (v={v}, sender={sender}, pkg={pkg})");
-            }
-
-            return;
+            ModLog.Every("TarPitDrain.PeerRefusal", Number2,
+                $"TarPitDrain.PeerRefusal: returns '{why}' (sender={sender}, local={local})");
         }
 
-        float removed = DrainLocal(v, center, radius, volume);
-        if (removed <= 0f)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TarPitDrain.OnDrainRequest:100", Number2,
-                    $"TarPitDrain.OnDrainRequest: returns (line 206) - inputs (v={v}, sender={sender}, pkg={pkg})");
-            }
-
-            return;
-        }
-
-        var reply = new ZPackage();
-        reply.Write(removed);
-        reply.Write(nozzle);
-        reply.Write(pumpId);
-        Nview(v).InvokeRPC(sender, RpcDrained, reply);
+        return why;
     }
 
     // runs on the client that pumped; `v` is this machine's copy of the pit that answered, which says what came out
