@@ -61,33 +61,12 @@ internal static partial class DrainService
             return;
         }
 
-        Vector3 dir = Vector3.down; // fallback when the nozzle cannot be found
         DtpPiece piece = pumpView != null && pumpView.IsValid() ? pumpView.GetComponent<DtpPiece>() : null;
-        if (piece != null)
-        {
-            ChainResult outlet = HoseNetwork.Trace(piece, "outlet", DtpKind.Nozzle);
-            if (outlet.Ok && outlet.Terminal != null)
-            {
-                dir = outlet.Terminal.NozzleDir;
-            }
-        }
+        Vector3 dir = NozzleDirection(piece);
 
         // start the spurt in FRONT of the nozzle's open end (the stretched droplets trail back along the stream)
         Vector3 at = nozzleTip + dir * 0.2f;
-        // the liquid lands where the stream lands and fills the hole / basin / moat there T-069: only with
-        // WaterAndTarPools (PoolHooks.Deposit); without it the liquid just pours out visually
-        Action deposit = null;
-        if (PoolHooks.Deposit != null && (liquid == PumpLiquid.Tar || liquid == PumpLiquid.Water))
-        {
-            deposit = () => PoolHooks.Deposit(at, dir, volume, liquid);
-        }
-        else
-        {
-            ModLog.Verbose("Pour: " + volume.ToString("0.00") + " m3 of " + liquid + " pours out visually only (" +
-                           (PoolHooks.Deposit == null ? "WaterAndTarPools not installed" : "nothing to deposit") + ")");
-        }
-
-        PumpFx.PourWhenArrives(piece, at, dir, volume, deposit, liquid);
+        PumpFx.PourWhenArrives(piece, at, dir, volume, DepositAction(at, dir, volume, liquid), liquid);
         if (pumpView == null || !pumpView.IsValid())
         {
             if (RuleLog.IsOn())
@@ -118,5 +97,51 @@ internal static partial class DrainService
         zdo.Set(PumpZdo.NozzleDir, dir);
         zdo.Set(PumpZdo.SplashVol, volume);
         zdo.Set(PumpZdo.SplashSeq, zdo.GetInt(PumpZdo.SplashSeq) + 1);
+    }
+
+    /// The direction the nozzle at the end of the pump's outlet chain points (down when it cannot be found).
+    private static Vector3 NozzleDirection(DtpPiece piece)
+    {
+        Vector3 dir = Vector3.down; // fallback when the nozzle cannot be found
+        if (piece != null)
+        {
+            ChainResult outlet = HoseNetwork.Trace(piece, "outlet", DtpKind.Nozzle);
+            if (outlet.Ok && outlet.Terminal != null)
+            {
+                dir = outlet.Terminal.NozzleDir;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.NozzleDirection", Number2, $"Check.NozzleDirection: returns {dir} (piece={piece})");
+        }
+
+        return dir;
+    }
+
+    /// The liquid lands where the stream lands and fills the hole / basin / moat there (T-069: only with
+    /// WaterAndTarPools, PoolHooks.Deposit); without it the liquid just pours out visually (null).
+    private static Action DepositAction(Vector3 at, Vector3 dir, float volume, PumpLiquid liquid)
+    {
+        Action deposit = null;
+        if (PoolHooks.Deposit != null && (liquid == PumpLiquid.Tar || liquid == PumpLiquid.Water))
+        {
+            deposit = () => PoolHooks.Deposit(at, dir, volume, liquid);
+        }
+        else
+        {
+            ModLog.Verbose("Pour: " + volume.ToString("0.00") + " m3 of " + liquid + " pours out visually only (" +
+                           (PoolHooks.Deposit == null ? "WaterAndTarPools not installed" : "nothing to deposit") + ")");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Check.DepositAction", Number2,
+                $"Check.DepositAction: returns {(deposit == null ? "none" : "deposit")} (volume={volume}, " +
+                $"liquid={liquid})");
+        }
+
+        return deposit;
     }
 }

@@ -184,87 +184,71 @@ internal sealed class PumpStand
             ModLog.Every("PumpStand.AutoReach", Number2, $"PumpStand.AutoReach(need={need}, phase={phase})");
         }
 
+        string outcome;
         if (!ModSettings.AutoReach.Value || _point == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpStand.AutoReach:78", Number2,
-                    $"PumpStand.AutoReach: returns (line 174) - inputs (need={need}, phase={phase})");
-            }
-
-            return;
+            outcome = "auto reach off";
         }
-
-        if (phase == PumpPhase.Push || phase == PumpPhase.Pull || phase == PumpPhase.Cycle)
+        else if (phase == PumpPhase.Push || phase == PumpPhase.Pull || phase == PumpPhase.Cycle)
         {
-            if (need > _pendingNeed)
-            {
-                _pendingNeed = need;
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpStand.AutoReach:82", Number2,
-                        $"PumpStand.AutoReach: returns (line 191) - inputs (need={need}, phase={phase})");
-                }
-
-                return;
-            }
+            _pendingNeed = Mathf.Max(_pendingNeed, need); // only remembered: nothing moves while pumping
+            outcome = "remembered";
         }
-
-        if (phase == PumpPhase.Exit)
+        else if (phase == PumpPhase.Exit)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpStand.AutoReach:84", Number2,
-                    $"PumpStand.AutoReach: returns (line 203) - inputs (need={need}, phase={phase})");
-            }
-
-            return;
+            outcome = "exiting";
+        }
+        else
+        {
+            outcome = StepTowardsLever(Mathf.Max(need, _pendingNeed));
         }
 
-        need = Mathf.Max(need, _pendingNeed);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpStand.AutoReach:78", Number2,
+                $"PumpStand.AutoReach: returns ({outcome}) - inputs (need={need}, phase={phase})");
+        }
+    }
+
+    /// One smooth step (at most 0.5 m/s) of the shortfall: towards the lever first, then up. Returns what happened.
+    private string StepTowardsLever(float need)
+    {
+        string result;
+        float d = Mathf.Min(need, 0.5f * Time.deltaTime);
+        float stepRoom = ModSettings.MaxAutoStep.Value - _autoStep,
+            raiseRoom = ModSettings.MaxAutoRaise.Value - _autoRaise;
         if (need <= Epsilon0p005)
         {
             _pendingNeed = 0f;
+            result = "reached";
+        }
+        else if (stepRoom > Epsilon0p001 || raiseRoom > Epsilon0p001)
+        {
+            if (stepRoom > Epsilon0p001)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpStand.AutoReach:86", Number2,
-                        $"PumpStand.AutoReach: returns (line 217) - inputs (need={need}, phase={phase})");
-                }
-
-                return;
+                _autoStep += Mathf.Min(d, stepRoom);
             }
-        }
+            else
+            {
+                _autoRaise += Mathf.Min(d, raiseRoom);
+            }
 
-        float d = Mathf.Min(need, 0.5f * Time.deltaTime); // smooth, at most 0.5 m/s
-        float stepRoom = ModSettings.MaxAutoStep.Value - _autoStep,
-            raiseRoom = ModSettings.MaxAutoRaise.Value - _autoRaise;
-        if (stepRoom > Epsilon0p001)
-        {
-            _autoStep += Mathf.Min(d, stepRoom);
-        }
-        else if (raiseRoom > Epsilon0p001)
-        {
-            _autoRaise += Mathf.Min(d, raiseRoom);
+            _pendingNeed = Mathf.Max(0f, _pendingNeed - d);
+            Apply();
+            result = "stepped";
         }
         else
         {
             _pendingNeed = 0f;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpStand.AutoReach:91", Number2,
-                        $"PumpStand.AutoReach: returns (line 242) - inputs (need={need}, phase={phase})");
-                }
+            result = "limits reached: nothing more to do";
+        }
 
-                return;
-            }
-        } // limits reached: nothing more to do
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpStand.StepTowardsLever", Number2,
+                $"PumpStand.StepTowardsLever: returns {result} (need={need}, d={d})");
+        }
 
-        _pendingNeed = Mathf.Max(0f, _pendingNeed - d);
-        Apply();
+        return result;
     }
 }

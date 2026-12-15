@@ -136,23 +136,37 @@ internal static class PumpFingers
             var delta = Quaternion.AngleAxis(ThumbAngles[j] * curl, axis);
             if (j == 0 && spread > Epsilon0p001 && idx != null && lit != null)
             {
-                float sign;
-                if (!ThumbSign.TryGetValue(b0, out sign))
-                {
-                    // decide once: rotate a little about the palm normal, keep the direction that moves the thumb
-                    // towards the thumb side of the hand
-                    Transform tip = a.GetBoneTransform(chain[2]) ?? a.GetBoneTransform(chain[1]);
-                    Vector3 side = (idx.position - lit.position).normalized;
-                    Vector3 d = (tip != null ? tip.position : b0.position + f * 0.05f) - b0.position;
-                    sign = Vector3.Dot(Quaternion.AngleAxis(Number10, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
-                    ThumbSign[b0] = sign;
-                }
+                float sign = SpreadSign(a, chain, idx, lit, f, n);
 
                 delta = Quaternion.AngleAxis(sign * spread, n) * delta;
             }
 
             PumpBones.ApplyDelta(bone, delta);
         }
+    }
+
+    /// Which way the thumb has to turn about the palm normal to move towards the thumb side of the hand: decided once
+    /// per thumb (rotate a little, keep the direction that moves it that way).
+    private static float SpreadSign(Animator a, HumanBodyBones[] chain, Transform idx, Transform lit, Vector3 f,
+        Vector3 n)
+    {
+        Transform b0 = a.GetBoneTransform(chain[0]);
+        float sign;
+        if (!ThumbSign.TryGetValue(b0, out sign))
+        {
+            Transform tip = a.GetBoneTransform(chain[2]) ?? a.GetBoneTransform(chain[1]);
+            Vector3 side = (idx.position - lit.position).normalized;
+            Vector3 d = (tip != null ? tip.position : b0.position + f * 0.05f) - b0.position;
+            sign = Vector3.Dot(Quaternion.AngleAxis(Number10, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
+            ThumbSign[b0] = sign;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFingers.SpreadSign", Number2, $"PumpFingers.SpreadSign: returns {sign} (thumb={b0})");
+        }
+
+        return sign;
     }
 
     /// Forgets the thumb decisions of player p (or all of them when p is null).

@@ -17,6 +17,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitSettle
 {
+    private const double Number2 = 2d;
+
     private const float Number0p35 = 0.35f;
     private const float Number0p3 = 0.3f;
     private const float Number1p5 = 1.5f;
@@ -68,6 +70,53 @@ internal static class TarPitSettle
         }
     }
 
+    /// One floating item next to the volume: woken when it hangs in the air over a level it was given earlier, or sleeps
+    /// without anything under it.
+    private static void SettleOne(LiquidVolume v, Floating f)
+    {
+        Vector3 pos = f.transform.position;
+        Rigidbody rb = InGrid(v, ToGrid(v, pos)) ? f.GetComponent<Rigidbody>() : null;
+        bool woke = rb != null && !rb.isKinematic && WakeIfStranded(v, f, rb, pos);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitSettle.SettleOne", Number2,
+                $"TarPitSettle.SettleOne: item={f}, volume={v}, in grid={rb != null}, woke={woke}");
+        }
+    }
+
+    /// An item above the surface (in / on the liquid Floating handles it) is woken when the level it was last given is
+    /// stale, or when it sleeps with nothing under it (lying on something: left alone). Returns true when woken.
+    private static bool WakeIfStranded(LiquidVolume v, Floating f, Rigidbody rb, Vector3 pos)
+    {
+        float surf = v.GetSurface(pos);
+        bool wake = pos.y > surf + Number0p3;
+        if (wake)
+        {
+            // the level the item was last given by this kind of liquid
+            FieldInfo lvl = v.m_liquidType == LiquidType.Water ? FFloatWater : FFloatTar;
+            bool stale = lvl != null && (float)lvl.GetValue(f) > surf + 0.02f;
+            wake = stale || (rb.IsSleeping() &&
+                             !Physics.Raycast(pos, Vector3.down, Number0p35, ~0, QueryTriggerInteraction.Ignore));
+            if (stale)
+            {
+                lvl.SetValue(f, surf);
+            }
+
+            if (wake)
+            {
+                rb.WakeUp();
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitSettle.WakeIfStranded", Number2,
+                $"TarPitSettle.WakeIfStranded: returns {wake} (item={f}, y={pos.y}, surface={surf})");
+        }
+
+        return wake;
+    }
+
     internal static void SettleFloaters(LiquidVolume v)
     {
         if (RuleLog.IsOn())
@@ -85,41 +134,7 @@ internal static class TarPitSettle
                     continue;
                 }
 
-                Vector3 pos = f.transform.position;
-                if (!InGrid(v, ToGrid(v, pos)))
-                {
-                    continue;
-                }
-
-                Rigidbody rb = f.GetComponent<Rigidbody>();
-                if (rb == null || rb.isKinematic)
-                {
-                    continue;
-                }
-
-                float surf = v.GetSurface(pos);
-                if (pos.y <= surf + Number0p3)
-                {
-                    continue; // in / on the liquid: Floating handles it
-                }
-
-                FieldInfo
-                    lvl = v.m_liquidType == LiquidType.Water
-                        ? FFloatWater
-                        : FFloatTar; // the level the item was last given by this kind of liquid
-                bool stale = lvl != null && (float)lvl.GetValue(f) > surf + 0.02f;
-                if (!stale && !(rb.IsSleeping() &&
-                                !Physics.Raycast(pos, Vector3.down, Number0p35, ~0, QueryTriggerInteraction.Ignore)))
-                {
-                    continue; // lying on something: leave it alone
-                }
-
-                if (stale)
-                {
-                    lvl.SetValue(f, surf);
-                }
-
-                rb.WakeUp();
+                SettleOne(v, f);
             }
         }
         catch (Exception e)
