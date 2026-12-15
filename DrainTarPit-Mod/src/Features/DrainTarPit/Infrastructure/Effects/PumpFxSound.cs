@@ -423,64 +423,68 @@ internal static partial class PumpFxSound
                 ModLog.Every("SfxVoice.Update", Number2, $"SfxVoice.Update: source={Src != null}, volume={Volume}");
             }
 
-            if (Src == null)
+            if (Src != null)
             {
-                if (RuleLog.IsOn())
+                float v = TailFade(Volume);
+                v = v >= 0f ? TakeOverFade(v) : v;
+                if (v < 0f)
                 {
-                    ModLog.Every("SfxVoice.Update:235", Number2,
-                        $"SfxVoice.Update: returns (line 577) - when Src == null: Src={Src}");
+                    Src.Stop();
+                    Destroy(gameObject);
+                }
+                else
+                {
+                    Src.volume = v;
                 }
 
-                return;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("SfxVoice.Update:done", Number2, $"SfxVoice.Update: volume {v} (negative = finished)");
+                }
             }
+        }
 
-            float v = Volume;
+        /// The tail fade-out: the volume at the source's play position, or -1 once the fade is over.
+        private float TailFade(float v)
+        {
+            float result = v;
             if (FadeEnd > 0f)
             {
                 float t = Src.time;
                 if (t >= FadeEnd)
                 {
-                    Src.Stop();
-                    Destroy(gameObject);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("SfxVoice.Update:240", Number2,
-                                $"SfxVoice.Update: returns (line 595) - when t >= FadeEnd: t={t}, FadeEnd={FadeEnd}");
-                        }
-
-                        return;
-                    }
+                    result = -1f;
                 }
-
-                if (t > FadeStart)
+                else if (t > FadeStart)
                 {
-                    v *= 1f - (t - FadeStart) / (FadeEnd - FadeStart);
+                    result = v * (1f - (t - FadeStart) / (FadeEnd - FadeStart));
                 }
             }
 
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("SfxVoice.TailFade", Number2, $"SfxVoice.TailFade: returns {result} (v={v})");
+            }
+
+            return result;
+        }
+
+        /// The quick fade when a newer copy takes over: the faded volume, or -1 once it is over.
+        private float TakeOverFade(float v)
+        {
+            float result = v;
             if (_outAt >= 0f)
             {
                 float k = (Time.unscaledTime - _outAt) / _outLen;
-                if (k >= 1f)
-                {
-                    Src.Stop();
-                    Destroy(gameObject);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("SfxVoice.Update:246", Number2,
-                                $"SfxVoice.Update: returns (line 619) - when k >= 1f: k={k}");
-                        }
-
-                        return;
-                    }
-                }
-
-                v *= 1f - k;
+                result = k >= 1f ? -1f : v * (1f - k);
             }
 
-            Src.volume = v;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("SfxVoice.TakeOverFade", Number2, $"SfxVoice.TakeOverFade: returns {result} (v={v})");
+            }
+
+            return result;
         }
 
         internal void FadeOut(float seconds)

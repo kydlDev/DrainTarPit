@@ -75,6 +75,21 @@ internal static partial class PumpFxStream
     // hits is far more than a 12 m ray down through a base meets; if it is ever full the debug log says so.
     private static readonly RaycastHit[] GroundHits = new RaycastHit[64];
 
+    /// A hit counts as ground unless it is too close, our own piece or a character, or a wall / underside.
+    private static bool IsGround(RaycastHit h)
+    {
+        bool ground = h.collider != null && h.distance >= Number0p05 && h.normal.y >= Number0p3 &&
+                      h.collider.GetComponentInParent<DtpPiece>() == null &&
+                      h.collider.GetComponentInParent<Character>() == null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxStream.IsGround", Number2,
+                $"PumpFxStream.IsGround: returns {ground} (distance={h.distance}, normalY={h.normal.y})");
+        }
+
+        return ground;
+    }
+
     internal static float GroundBelow(Vector3 pos)
     {
         float best = float.MaxValue;
@@ -93,23 +108,7 @@ internal static partial class PumpFxStream
             for (int i = 0; i < n; i++)
             {
                 RaycastHit h = GroundHits[i];
-                if (h.collider == null || h.distance < Number0p05)
-                {
-                    continue;
-                }
-
-                if (h.collider.GetComponentInParent<DtpPiece>() != null ||
-                    h.collider.GetComponentInParent<Character>() != null)
-                {
-                    continue;
-                }
-
-                if (h.normal.y < Number0p3)
-                {
-                    continue; // walls / undersides are not ground
-                }
-
-                if (h.distance < best)
+                if (IsGround(h) && h.distance < best)
                 {
                     best = h.distance;
                     found = true;

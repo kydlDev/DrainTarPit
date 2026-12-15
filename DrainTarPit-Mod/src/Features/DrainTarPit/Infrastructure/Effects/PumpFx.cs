@@ -74,69 +74,76 @@ internal static class PumpFx
                     Number0p6); // off by default: it looked like oil dripping at the pump outlet / first hose joint
             }
 
-            AudioClip clip = Clip(PumpUp); // pump_up: the lever being pressed
-            if (clip == null && !Loading(PumpUp))
-            {
-                if (_stroke == null)
-                {
-                    _stroke = MakeStroke(); // fallback: synthesised
-                }
-
-                clip = _stroke;
-            }
-
+            AudioClip clip = StrokeClip();
             Vector3 pos = at.position;
             if (!ModSettings.ScratchSounds.Value)
             {
                 ModLog.Verbose(
                     $"Pump sound: single pump_up recording (ScratchSounds={ModSettings.ScratchSounds.Value})");
                 RunAfter(timing.StartIn, () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value));
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("StrokeTiming.Stroke:65", Number22,
-                            $"StrokeTiming.Stroke: returns (line 83) - inputs (at={at}, timing={timing})");
-                    }
-
-                    return;
-                }
             }
-
-            ModLog.Verbose("Pump sound: stroke " + timing);
-            Scratch(pos, ScratchUp, timing.StartIn, timing.Up);
-            Scratch(pos, ScratchDown, timing.StartIn + timing.Up, timing.Down);
-            float peak = clip != null ? PeakTime(clip) : -1f;
-            if (clip == null)
+            else
             {
-                ModLog.Verbose($"Pump sound: pump_up not loaded yet, no hit this stroke (clip={clip != null})");
-                return;
+                ModLog.Verbose("Pump sound: stroke " + timing);
+                Scratch(pos, ScratchUp, timing.StartIn, timing.Up);
+                Scratch(pos, ScratchDown, timing.StartIn + timing.Up, timing.Down);
+                ScheduleHit(pos, clip, timing);
             }
-
-            if (peak < 0f)
-            {
-                // loudest moment unknown (synthesised fallback / unreadable clip): start it at the bottom
-                RunAfter(timing.BottomAt, () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value));
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("StrokeTiming.Stroke:75", Number22,
-                            $"StrokeTiming.Stroke: returns (line 108) - inputs (at={at}, timing={timing})");
-                    }
-
-                    return;
-                }
-            }
-
-            float from = Mathf.Max(0f, peak - HitLead);
-            Span span = Span.Whole;
-            span.StartAt = from;
-            RunAfter(Mathf.Max(0f, timing.BottomAt - (peak - from)),
-                () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value, false, span));
         }
         catch (Exception e)
         {
             ModLog.Warn($"PumpFx: {e.GetType().FullName}: {e.Message} - effects are switched off");
             Fail(e);
+        }
+    }
+
+    /// pump_up: the lever being pressed; the synthesised stroke while it is not loaded (and not loading).
+    private static AudioClip StrokeClip()
+    {
+        AudioClip clip = Clip(PumpUp);
+        if (clip == null && !Loading(PumpUp))
+        {
+            if (_stroke == null)
+            {
+                _stroke = MakeStroke(); // fallback: synthesised
+            }
+
+            clip = _stroke;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpFx.StrokeClip: returns {clip}");
+        }
+
+        return clip;
+    }
+
+    /// The pump_up hit exactly when the piston reaches the bottom: its loudest moment is lined up with it.
+    private static void ScheduleHit(Vector3 pos, AudioClip clip, StrokeTiming timing)
+    {
+        float peak = clip != null ? PeakTime(clip) : -1f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpFx.ScheduleHit: peak={peak}, clip={clip}, bottomAt={timing.BottomAt}");
+        }
+
+        if (clip == null)
+        {
+            ModLog.Verbose($"Pump sound: pump_up not loaded yet, no hit this stroke (clip={clip != null})");
+        }
+        else if (peak < 0f)
+        {
+            // loudest moment unknown (synthesised fallback / unreadable clip): start it at the bottom
+            RunAfter(timing.BottomAt, () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value));
+        }
+        else
+        {
+            float from = Mathf.Max(0f, peak - HitLead);
+            Span span = Span.Whole;
+            span.StartAt = from;
+            RunAfter(Mathf.Max(0f, timing.BottomAt - (peak - from)),
+                () => Sound(pos, clip, 1f, ModSettings.SoundTailSeconds.Value, false, span));
         }
     }
 

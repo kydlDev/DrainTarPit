@@ -33,18 +33,47 @@ internal sealed class PumpLever
 
     internal void Set(string param, bool value)
     {
+        string outcome;
         if (_anim == null || _anim.runtimeAnimatorController == null)
         {
-            if (RuleLog.IsOn())
+            outcome = "no animator controller";
+        }
+        else
+        {
+            RefreshParams();
+            AnimatorControllerParameterType type;
+            if (_paramTypes.TryGetValue(param, out type))
             {
-                ModLog.Every("PumpLever.Set:22", Number2,
-                    $"PumpLever.Set: returns (line 33) - inputs (param={param}, value={value})");
+                Apply(param, type, value);
+                outcome = "set";
             }
-
-            return;
+            else
+            {
+                outcome = "no such parameter";
+                if (_paramWarned.Add(param))
+                {
+                    ModLog.Warn("Pump animator has no parameter '" + param + "'");
+                }
+            }
         }
 
-        if (_paramsFor != _anim.runtimeAnimatorController)
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpLever.Set:done", Number2,
+                $"PumpLever.Set: returns {outcome} - inputs (param={param}, value={value})");
+        }
+    }
+
+    /// The parameter names and types are read again only when the animator's controller changed.
+    private void RefreshParams()
+    {
+        bool changed = _paramsFor != _anim.runtimeAnimatorController;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpLever.RefreshParams", Number2, $"PumpLever.RefreshParams: changed={changed}");
+        }
+
+        if (changed)
         {
             _paramsFor = _anim.runtimeAnimatorController;
             _paramTypes.Clear();
@@ -53,40 +82,26 @@ internal sealed class PumpLever
                 _paramTypes[ap.name] = ap.type;
             }
         }
+    }
 
-        AnimatorControllerParameterType type;
-        if (_paramTypes.TryGetValue(param, out type))
+    private void Apply(string param, AnimatorControllerParameterType type, bool value)
+    {
+        if (RuleLog.IsOn())
         {
-            if (type == AnimatorControllerParameterType.Trigger)
-            {
-                if (value)
-                {
-                    _anim.SetTrigger(param);
-                }
-                else
-                {
-                    _anim.ResetTrigger(param);
-                }
-            }
-            else
-            {
-                _anim.SetBool(param, value);
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PumpLever.Set:37", Number2,
-                        $"PumpLever.Set: returns (line 72) - inputs (param={param}, value={value})");
-                }
-
-                return;
-            }
+            ModLog.Every("PumpLever.Apply", Number2, $"PumpLever.Apply(param={param}, type={type}, value={value})");
         }
 
-        if (_paramWarned.Add(param))
+        if (type != AnimatorControllerParameterType.Trigger)
         {
-            ModLog.Warn("Pump animator has no parameter '" + param + "'");
+            _anim.SetBool(param, value);
+        }
+        else if (value)
+        {
+            _anim.SetTrigger(param);
+        }
+        else
+        {
+            _anim.ResetTrigger(param);
         }
     }
 
