@@ -279,23 +279,46 @@ internal static partial class PumpFxSound
         return _dry;
     }
 
+    private static AudioMixerGroup PickEffects(AudioMixerGroup[] groups)
+    {
+        foreach (AudioMixerGroup g in groups)
+        {
+            if (g != null && g.name == "Effects")
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("PumpFxSound.PickEffects", Number22,
+                        $"PumpFxSound.PickEffects: returns {g} (of {groups.Length})");
+                }
+
+                return g;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFxSound.PickEffects:none", Number22,
+                $"PumpFxSound.PickEffects: returns null (of {groups.Length})");
+        }
+
+        return null;
+    }
+
     /// The mixer's "Effects" group (dry, no SFX reverb); null when it is not found or the lookup fails.
     private static AudioMixerGroup FindEffectsGroup(AudioMixerGroup sfx)
     {
         try
         {
-            foreach (AudioMixerGroup g in sfx.audioMixer.FindMatchingGroups("Effects"))
+            AudioMixerGroup g = PickEffects(sfx.audioMixer.FindMatchingGroups("Effects"));
+            if (g != null)
             {
-                if (g != null && g.name == "Effects")
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("PumpFxSound.FindEffectsGroup:found", Number22,
-                            $"PumpFxSound.FindEffectsGroup: returns {g}");
-                    }
-
-                    return g;
+                    ModLog.Every("PumpFxSound.FindEffectsGroup:found", Number22,
+                        $"PumpFxSound.FindEffectsGroup: returns {g}");
                 }
+
+                return g;
             }
         }
         catch (ArgumentException e)

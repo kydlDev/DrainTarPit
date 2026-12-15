@@ -212,6 +212,10 @@ internal static partial class PumpFxSound
         {
             ModLog.Every("PumpFxSound.LogSpan", Number22, $"PumpFxSound.LogSpan: unchanged span (clip={clip})");
         }
+        else
+        {
+            // unchanged span and the debug log is off: nothing to say
+        }
     }
 
     /// Starts the source at clip time `from`; returns the start used (0 when the position is refused).
