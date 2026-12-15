@@ -211,7 +211,24 @@ internal static class PumpHandIK
             return handResult;
         }
 
-        // 3) hand roll: the forearm takes part of it, the hand bone the rest
+        RollHand(a, B, C, isRight, want, w);
+        CurlFingers(a, C, isRight, w);
+
+        {
+            float handValue = short_;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("PumpHandIK.Hand:231", Number2, $"PumpHandIK.Hand: returns {handValue} (line 231)");
+            }
+
+            return handValue;
+        }
+    }
+
+    /// Hand roll: the forearm takes part of it, the hand bone the rest.
+    private static void RollHand(Animator a, Transform B, Transform C, bool isRight, Quaternion want, float w)
+    {
+        Vector3 f, n, palm;
         if (HandFrame(a, C, isRight, out f, out n, out palm))
         {
             Quaternion roll = want * Quaternion.Inverse(Quaternion.LookRotation(f, n));
@@ -231,6 +248,15 @@ internal static class PumpHandIK
             C.rotation = Quaternion.Slerp(Quaternion.identity, rest, w) * C.rotation;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.RollHand", Number2, $"PumpHandIK.RollHand: isRight={isRight}, w={w}");
+        }
+    }
+
+    private static void CurlFingers(Animator a, Transform C, bool isRight, float w)
+    {
+        Vector3 f, n, palm;
         // 4) fingers: curl around the bar, axis = across the knuckles (finger direction x palm normal)
         float curl = ModSettings.FingerCurl.Value * w;
         if (curl > Epsilon0p001 && HandFrame(a, C, isRight, out f, out n, out palm))
@@ -245,14 +271,9 @@ internal static class PumpHandIK
             PumpFingers.Thumb(a, isRight, f, n, tc, ts);
         }
 
+        if (RuleLog.IsOn())
         {
-            float handValue = short_;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PumpHandIK.Hand:231", Number2, $"PumpHandIK.Hand: returns {handValue} (line 231)");
-            }
-
-            return handValue;
+            ModLog.Every("PumpHandIK.CurlFingers", Number2, $"PumpHandIK.CurlFingers: isRight={isRight}, w={w}");
         }
     }
 

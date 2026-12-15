@@ -264,57 +264,73 @@ internal static partial class PlayerPumpAnimations
 
         try
         {
-            G g;
-            if (!Graphs.TryGetValue(p, out g) || !g.Graph.IsValid() || g.Anim != a)
-            {
-                if (g != null)
-                {
-                    Kill(g);
-                }
-
-                g = CreateGraph(a);
-                Graphs[p] = g;
-                EnsureRunner();
-            }
-
+            G g = GraphFor(p, a);
             if (!g.Has[idx])
             {
                 ModLog.Warn("Missing player clip: " + clipName);
                 return;
             }
 
-            bool hadCur = g.HasCur;
-            bool hold = ModSettings.FreezeIdle.Value && clipName.ToLowerInvariant() == "pumpidle";
-            AnimationClipPlayable cp = g.Clips[idx];
-            cp.SetTime(hold ? IdleHoldTime : 0.0); // the Idle loop twitches the left leg: hold one calm frame instead
-            cp.SetSpeed(hold ? 0.0 : 1.0);
-
-            Array.Copy(g.W, g.W0, g.W.Length); // the cross-fade starts from whatever is on screen right now
-            float dur = ModSettings.ClipBlendSeconds.Value;
-            if (hadCur && dur > Epsilon0p001)
-            {
-                g.Blend = 0f;
-                g.BlendDur = dur;
-            }
-            else
-            {
-                g.Blend = 1f;
-                g.BlendDur = 0f;
-            }
-
-            g.Cur = idx;
-            ApplyWeights(g);
-
-            g.Clip = clip;
-            g.Loop = clip.isLooping && !hold;
-            if (!g.Graph.IsPlaying())
-            {
-                g.Graph.Play();
-            }
+            StartClip(g, idx, clipName, clip);
         }
         catch (Exception e)
         {
             ModLog.Warn("Pump animation failed (" + clipName + "): " + e.Message);
+        }
+    }
+
+    /// The player's graph; a new one when there is none yet, it is broken, or the animator changed.
+    private static G GraphFor(Player p, Animator a)
+    {
+        G g;
+        if (!Graphs.TryGetValue(p, out g) || !g.Graph.IsValid() || g.Anim != a)
+        {
+            if (g != null)
+            {
+                Kill(g);
+            }
+
+            g = CreateGraph(a);
+            Graphs[p] = g;
+            EnsureRunner();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("G.GraphFor", Number22, $"G.GraphFor: returns {g} (player={p}, animator={a})");
+        }
+
+        return g;
+    }
+
+    /// Switches the graph to clip `idx`: it starts at 0 (or holds one calm frame of the idle loop) and fades in.
+    private static void StartClip(G g, int idx, string clipName, AnimationClip clip)
+    {
+        bool hadCur = g.HasCur;
+        bool hold = ModSettings.FreezeIdle.Value && clipName.ToLowerInvariant() == "pumpidle";
+        AnimationClipPlayable cp = g.Clips[idx];
+        cp.SetTime(hold ? IdleHoldTime : 0.0); // the Idle loop twitches the left leg: hold one calm frame instead
+        cp.SetSpeed(hold ? 0.0 : 1.0);
+
+        Array.Copy(g.W, g.W0, g.W.Length); // the cross-fade starts from whatever is on screen right now
+        float dur = ModSettings.ClipBlendSeconds.Value;
+        bool blend = hadCur && dur > Epsilon0p001;
+        g.Blend = blend ? 0f : 1f;
+        g.BlendDur = blend ? dur : 0f;
+        g.Cur = idx;
+        ApplyWeights(g);
+
+        g.Clip = clip;
+        g.Loop = clip.isLooping && !hold;
+        if (!g.Graph.IsPlaying())
+        {
+            g.Graph.Play();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("G.StartClip", Number22,
+                $"G.StartClip: clip={clipName}, hold={hold}, blend={blend}, loop={g.Loop}");
         }
     }
 
@@ -388,30 +404,46 @@ internal static partial class PlayerPumpAnimations
         List<Player> gone = null;
         foreach (KeyValuePair<Player, G> kv in Graphs)
         {
-            G g = kv.Value;
-            if (kv.Key == null || !g.Graph.IsValid())
+            if (kv.Key == null || !kv.Value.Graph.IsValid())
             {
                 (gone ?? (gone = new List<Player>())).Add(kv.Key);
-                continue;
             }
-
-            if (g.Blend < 1f && g.HasCur)
+            else
             {
-                g.Blend = g.BlendDur > Epsilon0p001 ? Mathf.Min(1f, g.Blend + Time.deltaTime / g.BlendDur) : 1f;
-                ApplyWeights(g);
-            }
-
-            if (g.HasCur && g.Loop && g.Clip != null && g.Clip.length > Number0p05)
-            {
-                AnimationClipPlayable cur = g.Clips[g.Cur];
-                double t = cur.GetTime();
-                if (t >= g.Clip.length)
-                {
-                    cur.SetTime(t % g.Clip.length);
-                }
+                StepGraph(kv.Value);
             }
         }
 
+        DropGone(gone);
+    }
+
+    /// Runs the cross-fade and wraps a looping clip's time.
+    private static void StepGraph(G g)
+    {
+        if (g.Blend < 1f && g.HasCur)
+        {
+            g.Blend = g.BlendDur > Epsilon0p001 ? Mathf.Min(1f, g.Blend + Time.deltaTime / g.BlendDur) : 1f;
+            ApplyWeights(g);
+        }
+
+        if (g.HasCur && g.Loop && g.Clip != null && g.Clip.length > Number0p05)
+        {
+            AnimationClipPlayable cur = g.Clips[g.Cur];
+            double t = cur.GetTime();
+            if (t >= g.Clip.length)
+            {
+                cur.SetTime(t % g.Clip.length);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("G.StepGraph", Number22, $"G.StepGraph: blend={g.Blend}, cur={g.Cur}, loop={g.Loop}");
+        }
+    }
+
+    private static void DropGone(List<Player> gone)
+    {
         if (gone != null)
         {
             foreach (Player p in gone)
@@ -424,6 +456,11 @@ internal static partial class PlayerPumpAnimations
 
                 Graphs.Remove(p);
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("G.DropGone", Number22, $"G.DropGone: dropped {(gone == null ? 0 : gone.Count)} graph(s)");
         }
     }
 
