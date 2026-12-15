@@ -380,37 +380,64 @@ internal static partial class TarPitTracking
 
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null)
-            {
-                continue;
-            }
-
-            Vector3 p = c.transform.position;
-            if (!NearGrid(v, p, 0f) || list.Contains(c))
-            {
-                continue;
-            }
-
-            if (v.GetSurface(p) <= p.y)
-            {
-                continue; // dry cell or above the surface
-            }
-
-            Collider col = (FCharCollider != null ? FCharCollider.GetValue(c) as Collider : null) ??
-                           c.GetComponent<Collider>();
-            if (col == null || !AllowEnter(ls, col))
-            {
-                continue;
-            }
-
-            ((IWaterInteractable)c).Increment(v.m_liquidType);
-            list.Add(c);
-            if (ModSettings.DebugLog.Value)
-            {
-                ModLog.Info("Pit " + v.name + ": " + c.name +
-                            " is under the surface (below the trigger sheet) - entered");
-            }
+            AdoptCharacter(ls, v, list, c);
         }
+    }
+
+    private static void AdoptCharacter(LiquidSurface ls, LiquidVolume v, List<IWaterInteractable> list, Character c)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.AdoptCharacter", Number2,
+                $"TarPitTracking.AdoptCharacter(c={c}, pool={v})");
+        }
+
+        if (c == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TarPitTracking.AdoptCharacter:null", Number2,
+                    $"TarPitTracking.AdoptCharacter: returns (no character) - inputs (pool={v})");
+            }
+
+            return;
+        }
+
+        Vector3 p = c.transform.position;
+        bool submerged = NearGrid(v, p, 0f) && !list.Contains(c) && v.GetSurface(p) > p.y;
+        Collider col = submerged ? CharacterCollider(c) : null;
+        if (col == null || !AllowEnter(ls, col))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TarPitTracking.AdoptCharacter:skip", Number2,
+                    $"TarPitTracking.AdoptCharacter: returns (not submerged or refused) - " +
+                    $"inputs (c={c}, submerged={submerged})");
+            }
+
+            return;
+        }
+
+        ((IWaterInteractable)c).Increment(v.m_liquidType);
+        list.Add(c);
+        if (ModSettings.DebugLog.Value)
+        {
+            ModLog.Info("Pit " + v.name + ": " + c.name +
+                        " is under the surface (below the trigger sheet) - entered");
+        }
+    }
+
+    private static Collider CharacterCollider(Character c)
+    {
+        Collider col = (FCharCollider != null ? FCharCollider.GetValue(c) as Collider : null) ??
+                       c.GetComponent<Collider>();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.CharacterCollider", Number2,
+                $"TarPitTracking.CharacterCollider: returns collider={col} (c={c})");
+        }
+
+        return col;
     }
 
     internal static void PurgeStale(LiquidSurface ls)
@@ -453,26 +480,35 @@ internal static partial class TarPitTracking
         int purged = 0;
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            IWaterInteractable w = list[i];
-            var c = w as Component;
-            if (c == null)
+            if (PurgeOne(ls, v, list, i))
             {
-                continue; // null / destroyed: the game's own loop drops it
+                purged++;
             }
-
-            if (NearGrid(v, c.transform.position, StaleMargin))
-            {
-                continue;
-            }
-
-            Release(ls, w, v.m_liquidType);
-            list.RemoveAt(i);
-            purged++;
         }
 
         if (purged > 0 && ModSettings.DebugLog.Value)
         {
             ModLog.Info("Pit " + v.name + ": dropped " + purged + " stale tracked object(s) outside its grid");
         }
+    }
+
+    private static bool PurgeOne(LiquidSurface ls, LiquidVolume v, List<IWaterInteractable> list, int i)
+    {
+        IWaterInteractable w = list[i];
+        var c = w as Component;
+        bool stale = c != null && !NearGrid(v, c.transform.position, StaleMargin); // null: the game's loop drops it
+        if (stale)
+        {
+            Release(ls, w, v.m_liquidType);
+            list.RemoveAt(i);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TarPitTracking.PurgeOne", Number2,
+                $"TarPitTracking.PurgeOne: returns stale={stale} (index={i}, object={c})");
+        }
+
+        return stale;
     }
 }
