@@ -21,20 +21,20 @@ namespace DrainTarPit;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     private const int Number3 = 3;
     private const double Number2 = 2d;
     private const float Number0p5 = 0.5f;
 
-    public const string ModGuid = "com.kydldev.DrainTarPit";
-    public const string ModName = "DrainTarPit";
+    internal const string ModGuid = "com.kydldev.DrainTarPit";
+    internal const string ModName = "DrainTarPit";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
-    public const string ModVersion = "2.0.3";
-    public const string BundleName = "draintarpit";
+    internal const string ModVersion = "2.0.3";
+    internal const string BundleName = "draintarpit";
 
-    internal static Plugin Instance;
-    internal static AssetBundle Bundle;
+    internal static Plugin Instance { get; private set; }
+    internal static AssetBundle Bundle { get; private set; }
     private volatile bool _cfgFileChanged;
     private float _cfgReloadAt;
     private int _cfgRetries;
@@ -139,8 +139,19 @@ public class Plugin : BaseUnityPlugin
     {
         if (RuleLog.IsOn())
         {
+            ModLog.Verbose($"Plugin.OnDestroy: disposing, installer present={_installer != null}");
+        }
+
+        Dispose();
+    }
+
+    /// Stops the config watcher and takes the KY hub tabs and the patches away again.
+    public void Dispose()
+    {
+        if (RuleLog.IsOn())
+        {
             ModLog.Verbose(
-                $"Plugin.OnDestroy: watcher={_cfgWatcher != null}, installer={_installer != null}, " +
+                $"Plugin.Dispose: watcher={_cfgWatcher != null}, installer={_installer != null}, " +
                 $"harmony={_harmony != null}");
         }
 
@@ -160,6 +171,7 @@ public class Plugin : BaseUnityPlugin
         if (_harmony != null)
         {
             _harmony.UnpatchSelf();
+            _harmony = null;
         }
     }
 

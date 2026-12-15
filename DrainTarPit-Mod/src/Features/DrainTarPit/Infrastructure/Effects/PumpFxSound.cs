@@ -365,7 +365,7 @@ internal static partial class PumpFxSound
 
     /// The pieces of one played sound beyond the basics: where in the clip to start, how fast, and where (clip time) it
     /// must be faded out by.
-    internal struct Span
+    internal record struct Span
     {
         private const float Number0p06 = 0.06f;
 
@@ -386,7 +386,7 @@ internal static partial class PumpFxSound
         internal float Volume, PeakT = -1f, FadeStart = -1f, FadeEnd = -1f;
         private float _outAt = -1f, _outLen = 0.08f;
 
-        private void Update()
+        internal void Update()
         {
             if (RuleLog.IsOn())
             {

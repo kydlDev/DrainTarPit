@@ -14,7 +14,7 @@ internal static class Patch_PlayerAttachStop
 {
     private const double Number23 = 2d;
 
-    private static bool Prefix(Player __instance)
+    internal static bool Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -35,7 +35,7 @@ internal static class Patch_PlayerAttachStop
         }
     }
 
-    private static void Postfix(Player __instance)
+    internal static void Postfix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -58,7 +58,7 @@ internal static class Patch_PumpUserDamaged
 {
     private const double Number22 = 2d;
 
-    private static void Postfix(Player __instance)
+    internal static void Postfix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -85,7 +85,7 @@ internal static class Patch_NoLookIkOnPump
 
     private static readonly FieldInfo FChar = AccessTools.Field(typeof(CharacterAnimEvent), "m_character");
 
-    private static bool Prepare()
+    internal static bool Prepare()
     {
         if (RuleLog.IsOn())
         {
@@ -95,7 +95,7 @@ internal static class Patch_NoLookIkOnPump
         return FChar != null && AccessTools.Method(typeof(CharacterAnimEvent), "OnAnimatorIK") != null;
     }
 
-    private static MethodBase TargetMethod()
+    internal static MethodBase TargetMethod()
     {
         if (RuleLog.IsOn())
         {
@@ -105,7 +105,7 @@ internal static class Patch_NoLookIkOnPump
         return AccessTools.Method(typeof(CharacterAnimEvent), "OnAnimatorIK");
     }
 
-    private static bool Prefix(CharacterAnimEvent __instance)
+    internal static bool Prefix(CharacterAnimEvent __instance)
     {
         if (RuleLog.IsOn())
         {

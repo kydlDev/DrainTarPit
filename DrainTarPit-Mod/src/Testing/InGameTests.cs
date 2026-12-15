@@ -17,7 +17,7 @@ namespace DrainTarPit.Testing;
 /// </summary>
 internal static class InGameTests
 {
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.EnableMod == null || ModSettings.DebugLog == null)
         {
@@ -31,7 +31,7 @@ internal static class InGameTests
         return r;
     }
 
-    private static string Startup_BundleLoaded()
+    internal static string Startup_BundleLoaded()
     {
         AssetBundle b = Plugin.Bundle;
         string r = b != null
@@ -43,7 +43,7 @@ internal static class InGameTests
 
     /// The 6 pieces (pump, strainer, nozzle, hose 1 m / 2 m, elbow) are registered, known to ZNetScene and in the
     /// Hammer's build table.
-    private static string World_PiecesRegistered()
+    internal static string World_PiecesRegistered()
     {
         List<string> names = PieceRegistrar.Registered;
         if (ZNetScene.instance == null)
@@ -81,7 +81,7 @@ internal static class InGameTests
     }
 
     /// Tar pits near the player are tracked (informational: SKIP far away from tar pits).
-    private static string World_TarPitsTracked()
+    internal static string World_TarPitsTracked()
     {
         int n = TarPits.All.Count(v => v != null);
         string r = n > 0

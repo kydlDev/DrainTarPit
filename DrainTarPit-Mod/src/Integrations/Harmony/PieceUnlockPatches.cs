@@ -15,7 +15,7 @@ internal static class Player_HaveRequirements_Unlock
 {
     private const double Number2 = 2d;
 
-    private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
+    internal static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
         if (RuleLog.IsOn())
         {

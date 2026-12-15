@@ -17,7 +17,7 @@ internal static partial class TarLevel
 
         // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game
         // versions, so they are read by position)
-        private static bool Prefix(Character __instance, object[] __args)
+        internal static bool Prefix(Character __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
@@ -135,7 +135,7 @@ internal static partial class TarLevel
     {
         private const double Number23 = 2d;
 
-        private static void Prefix(LiquidSurface __instance)
+        internal static void Prefix(LiquidSurface __instance)
         {
             if (RuleLog.IsOn())
             {
@@ -160,7 +160,7 @@ internal static partial class TarLevel
             _inUpdate = true;
         }
 
-        private static void Finalizer()
+        internal static void Finalizer()
         {
             if (RuleLog.IsOn())
             {
@@ -179,7 +179,7 @@ internal static partial class TarLevel
     {
         private const double Number22 = 2d;
 
-        private static bool Prefix(LiquidSurface __instance, object[] __args)
+        internal static bool Prefix(LiquidSurface __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
@@ -206,7 +206,7 @@ internal static partial class TarLevel
     {
         private const double Number2 = 2d;
 
-        private static bool Prefix(LiquidSurface __instance, object[] __args)
+        internal static bool Prefix(LiquidSurface __instance, object[] __args)
         {
             if (RuleLog.IsOn())
             {
@@ -233,7 +233,7 @@ internal static partial class TarLevel
     {
         // the game's OnDestroy decrements once per tracked object; ours does it per counted collider and empties the
         // list first
-        private static void Prefix(LiquidSurface __instance)
+        internal static void Prefix(LiquidSurface __instance)
         {
             if (RuleLog.IsOn())
             {

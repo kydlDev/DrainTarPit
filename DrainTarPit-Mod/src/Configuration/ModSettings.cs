@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using BepInEx.Configuration;
 using DrainTarPit.Core;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -29,55 +30,57 @@ internal static partial class ModSettings
     private const int Number2 = 2;
 
     // [General] / [DebugLog]
-    internal static ConfigEntry<bool> EnableMod;
-    internal static ConfigEntry<bool> DebugLog;
+    internal static ConfigEntry<bool> EnableMod { get; private set; }
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     // [World Hose Visuals] / [Build Time Hose Visuals] (ModSettingsHose)
-    internal static ConfigEntry<bool> WorldHoseEnable;
-    internal static ConfigEntry<bool> BuildHoseEnable;
-    internal static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle;
-    internal static ConfigEntry<float> WorldHoseOpacity;
-    internal static ConfigEntry<HoseStyleOption> BuildHoseStyle;
-    internal static ConfigEntry<float> BuildHoseOpacity;
+    internal static ConfigEntry<bool> WorldHoseEnable { get; set; }
+    internal static ConfigEntry<bool> BuildHoseEnable { get; set; }
+    internal static ConfigEntry<WorldHoseStyleOption> WorldHoseStyle { get; set; }
+    internal static ConfigEntry<float> WorldHoseOpacity { get; set; }
+    internal static ConfigEntry<HoseStyleOption> BuildHoseStyle { get; set; }
+    internal static ConfigEntry<float> BuildHoseOpacity { get; set; }
 
     // [Building]
-    internal static ConfigEntry<bool> BuildingEnable;
-    internal static ConfigEntry<KeyCode> TiltKey;
-    internal static ConfigEntry<KeyCode> RollKey;
-    internal static ConfigEntry<KeyCode> TiltResetKey;
+    internal static ConfigEntry<bool> BuildingEnable { get; private set; }
+    internal static ConfigEntry<KeyCode> TiltKey { get; private set; }
+    internal static ConfigEntry<KeyCode> RollKey { get; private set; }
+    internal static ConfigEntry<KeyCode> TiltResetKey { get; private set; }
 
     /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
-    internal static KyPadCombo TiltPad, RollPad, TiltResetPad;
+    internal static KyPadCombo TiltPad { get; private set; }
+    internal static KyPadCombo RollPad { get; private set; }
+    internal static KyPadCombo TiltResetPad { get; private set; }
 
-    internal static ConfigEntry<float> TiltStep;
+    internal static ConfigEntry<float> TiltStep { get; private set; }
 
     // [Effects]
-    internal static ConfigEntry<bool> EffectsEnable;
-    internal static ConfigEntry<bool> SoundEffects;
-    internal static ConfigEntry<float> EffectsVolume;
-    internal static ConfigEntry<bool> ScratchSounds;
-    internal static ConfigEntry<bool> TarSplashSound;
-    internal static ConfigEntry<bool> TarSlugFlow;
-    internal static ConfigEntry<float> LiquidFlowSpeed;
-    internal static ConfigEntry<float> NozzleFlowAmount;
-    internal static ConfigEntry<bool> NozzlePuddle;
-    internal static ConfigEntry<float> NozzlePressure;
-    internal static ConfigEntry<float> NozzleFlowSeconds;
-    internal static ConfigEntry<float> PourSoundOffset;
+    internal static ConfigEntry<bool> EffectsEnable { get; private set; }
+    internal static ConfigEntry<bool> SoundEffects { get; private set; }
+    internal static ConfigEntry<float> EffectsVolume { get; private set; }
+    internal static ConfigEntry<bool> ScratchSounds { get; private set; }
+    internal static ConfigEntry<bool> TarSplashSound { get; private set; }
+    internal static ConfigEntry<bool> TarSlugFlow { get; private set; }
+    internal static ConfigEntry<float> LiquidFlowSpeed { get; private set; }
+    internal static ConfigEntry<float> NozzleFlowAmount { get; private set; }
+    internal static ConfigEntry<bool> NozzlePuddle { get; private set; }
+    internal static ConfigEntry<float> NozzlePressure { get; private set; }
+    internal static ConfigEntry<float> NozzleFlowSeconds { get; private set; }
+    internal static ConfigEntry<float> PourSoundOffset { get; private set; }
 
     // [Drain] (ModSettingsDrain)
-    internal static ConfigEntry<bool> DrainEnable;
-    internal static ConfigEntry<float> VolumePerStroke;
-    internal static ConfigEntry<float> DrainRadius;
-    internal static ConfigEntry<float> StrainerSearchRadius;
-    internal static ConfigEntry<float> StrainerReach;
-    internal static ConfigEntry<float> MinTarDepth;
-    internal static ConfigEntry<int> MaxChainPieces;
-    internal static ConfigEntry<float> SnapTolerance;
-    internal static ConfigEntry<float> RefillMinutes;
+    internal static ConfigEntry<bool> DrainEnable { get; private set; }
+    internal static ConfigEntry<float> VolumePerStroke { get; private set; }
+    internal static ConfigEntry<float> DrainRadius { get; private set; }
+    internal static ConfigEntry<float> StrainerSearchRadius { get; private set; }
+    internal static ConfigEntry<float> StrainerReach { get; private set; }
+    internal static ConfigEntry<float> MinTarDepth { get; private set; }
+    internal static ConfigEntry<int> MaxChainPieces { get; private set; }
+    internal static ConfigEntry<float> SnapTolerance { get; private set; }
+    internal static ConfigEntry<float> RefillMinutes { get; private set; }
 
     // [Drain] AutoReach (ModSettingsPump; the other pump values are Tunables)
-    internal static ConfigEntry<bool> AutoReach;
+    internal static ConfigEntry<bool> AutoReach { get; private set; }
 
     // --- fixed values (Tunables): not in the config file, KydlTools can change them for testing
     // --------------------------------------------
@@ -181,8 +184,7 @@ internal static partial class ModSettings
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
         // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
         {
@@ -317,8 +319,7 @@ internal static partial class ModSettings
         try
         {
             // the property is not public in every BepInEx build
-            PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
             IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
             if (dict != null)
             {

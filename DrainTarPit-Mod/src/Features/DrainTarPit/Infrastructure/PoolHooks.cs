@@ -22,7 +22,7 @@ namespace DrainTarPit;
 ///     The colour of the water in see-through hoses and in the nozzle stream: Key = the water style it came from
 ///     ("Game" = the fixed blue).
 /// </summary>
-internal struct WaterColour
+internal record struct WaterColour
 {
     private const double Number22 = 2d;
 

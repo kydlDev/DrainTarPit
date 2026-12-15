@@ -470,7 +470,7 @@ internal static partial class PlayerPumpAnimations
     {
         private const double Number2 = 2d;
 
-        private void Update()
+        internal void Update()
         {
             if (RuleLog.IsOn())
             {
@@ -480,7 +480,7 @@ internal static partial class PlayerPumpAnimations
             Tick();
         }
 
-        private void OnDestroy()
+        internal void OnDestroy()
         {
             if (RuleLog.IsOn())
             {

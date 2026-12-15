@@ -16,7 +16,7 @@ internal static class Patch_UpdatePlacementGhost
 {
     private const double Number22 = 2d;
 
-    private static void Prefix(Player __instance)
+    internal static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -28,7 +28,7 @@ internal static class Patch_UpdatePlacementGhost
         PieceTilt.GhostIsDtp = PieceTilt.IsDtpGhost(__instance);
     }
 
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         MethodInfo euler = AccessTools.Method(typeof(Quaternion), "Euler",
             new[] { typeof(float), typeof(float), typeof(float) });
@@ -85,7 +85,7 @@ internal static class Patch_UpdatePlacement
 {
     private const double Number2 = 2d;
 
-    private static void Prefix(Player __instance, ref int __state)
+    internal static void Prefix(Player __instance, ref int __state)
     {
         if (RuleLog.IsOn())
         {
@@ -96,7 +96,7 @@ internal static class Patch_UpdatePlacement
         __state = PieceTilt.GetPlaceRotation(__instance);
     }
 
-    private static void Postfix(Player __instance, bool takeInput, int __state)
+    internal static void Postfix(Player __instance, bool takeInput, int __state)
     {
         if (RuleLog.IsOn())
         {

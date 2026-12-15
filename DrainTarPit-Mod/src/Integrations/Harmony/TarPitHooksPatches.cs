@@ -19,7 +19,7 @@ internal static partial class TarPitHooks
         private const float Number10000 = 10000f;
         private const double Number24 = 2d;
 
-        private static void Postfix(LiquidVolume __instance, Vector3 p, ref float __result)
+        internal static void Postfix(LiquidVolume __instance, Vector3 p, ref float __result)
         {
             if (RuleLog.IsOn())
             {
@@ -51,7 +51,7 @@ internal static partial class TarPitHooks
     {
         private const double Number23 = 2d;
 
-        private static void Postfix(LiquidVolume __instance)
+        internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
@@ -83,7 +83,7 @@ internal static partial class TarPitHooks
     {
         private const double Number22 = 2d;
 
-        private static void Prefix(LiquidVolume __instance)
+        internal static void Prefix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
@@ -104,7 +104,7 @@ internal static partial class TarPitHooks
     {
         private const double Number2 = 2d;
 
-        private static void Postfix(LiquidVolume __instance)
+        internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {

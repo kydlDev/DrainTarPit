@@ -390,7 +390,7 @@ internal static class PumpFx
     /// seconds, rises for Up seconds (lever pushed down: Push clip / first part of a Cycle loop), then falls for Down
     /// seconds (Pull / rest of the loop) and is at its lowest (lever at its highest) at StartIn + Up + Down. Measured
     /// from the pump's own clips (DTP_Pump_Push / Pull / Cycle, PistonRod y).
-    internal struct StrokeTiming
+    internal record struct StrokeTiming
     {
         private const double Number2 = 2d;
 
