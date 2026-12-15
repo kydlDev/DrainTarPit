@@ -176,7 +176,7 @@ internal static partial class TarFlow
         }
 
         EnsureHost();
-        Pending.Add(new Timed { At = Time.time + delay, Do = what });
+        Pending.Add(new Timed { DueAt = Time.time + delay, Run = what });
     }
 
     private static void RunDue()
@@ -185,9 +185,9 @@ internal static partial class TarFlow
         Due.Clear();
         for (int i = 0; i < Pending.Count;)
         {
-            if (Pending[i].At <= now)
+            if (Pending[i].DueAt <= now)
             {
-                Due.Add(Pending[i].Do);
+                Due.Add(Pending[i].Run);
                 Pending.RemoveAt(i);
             }
             else
@@ -473,8 +473,8 @@ internal static partial class TarFlow
 
     private sealed class Timed
     {
-        internal float At;
-        internal Action Do;
+        internal float DueAt;
+        internal Action Run;
     }
 }
 

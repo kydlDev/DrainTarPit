@@ -89,9 +89,13 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         _nview = GetComponent<ZNetView>();
         _piece = GetComponent<DtpPiece>();
-        StandPoint = PumpUtil.FindDeep(transform, "stand_point");
-        InteractPoint = PumpUtil.FindDeep(transform, "interact_point");
-        _fxPoint = PumpUtil.FindDeep(transform, "fx_outlet") ?? transform;
+        Transform stand, interact, fx;
+        PumpUtil.TryFindDeep(transform, "stand_point", out stand);
+        PumpUtil.TryFindDeep(transform, "interact_point", out interact);
+        PumpUtil.TryFindDeep(transform, "fx_outlet", out fx);
+        StandPoint = stand;
+        InteractPoint = interact;
+        _fxPoint = fx ?? transform;
         _lever = new PumpLever(GetComponentInChildren<Animator>(true));
         _stand = new PumpStand(StandPoint, InteractPoint);
         _net = new PumpMountNet(this, _nview);
@@ -297,6 +301,10 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         {
             Stroke();
         }
+        else
+        {
+            // the stroke was refused (TryStroke told the player why): nothing more to do
+        }
 
         if (RuleLog.IsOn())
         {
@@ -315,6 +323,10 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         else if (!alt && !_net.Pending)
         {
             _net.RequestMount(p);
+        }
+        else
+        {
+            // Shift+E or a mount already pending: nothing to do
         }
 
         if (RuleLog.IsOn())
@@ -363,6 +375,10 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             {
                 OnUsePressed();
             }
+        }
+        else
+        {
+            // the press that mounted must not also pump
         }
 
         if (RuleLog.IsOn())

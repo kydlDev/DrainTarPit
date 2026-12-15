@@ -19,6 +19,8 @@ namespace DrainTarPit.Debug;
 /// </summary>
 internal static class HoseCheck
 {
+    private const double Number2 = 2d;
+
     private const float Number50 = 50f;
 
     private const float Reach = 12f;
@@ -28,7 +30,7 @@ internal static class HoseCheck
         bool hose = d != null && (d.Kind == DtpKind.Hose || d.Kind == DtpKind.Elbow);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseCheck.IsHose", 2d, $"HoseCheck.IsHose: returns {hose} (piece={d})");
+            ModLog.Every("HoseCheck.IsHose", Number2, $"HoseCheck.IsHose: returns {hose} (piece={d})");
         }
 
         return hose;
@@ -102,6 +104,10 @@ internal static class HoseCheck
         {
             look = (HoseStyleOption)z.GetInt(DtpPiece.ZHoseStyle, -1) + " " +
                    z.GetFloat(DtpPiece.ZHoseOpacity, -1f).ToString("0.00");
+        }
+        else
+        {
+            // a negative stored style means no look was stamped: it stays "none"
         }
 
         if (RuleLog.IsOn())

@@ -45,7 +45,9 @@ public class DtpPiece : MonoBehaviour
 
     internal const string ZHoseOpacity = "DTP_hoseOpacity";
     public static readonly List<DtpPiece> All = new();
-    internal List<Transform> Snaps { get; } = new();
+    private readonly List<Transform> _snaps = new();
+
+    internal IReadOnlyList<Transform> Snaps => _snaps;
 
     public DtpKind Kind { get; private set; }
 
@@ -82,7 +84,7 @@ public class DtpPiece : MonoBehaviour
         {
             if (t.name.StartsWith("snappoint"))
             {
-                Snaps.Add(t);
+                _snaps.Add(t);
             }
         }
     }

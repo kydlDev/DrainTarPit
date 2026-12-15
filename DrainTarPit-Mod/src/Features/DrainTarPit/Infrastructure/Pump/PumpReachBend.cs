@@ -139,7 +139,8 @@ internal static partial class PumpReachBend
         BB[0] = a.GetBoneTransform(HumanBodyBones.Spine);
         BB[1] = a.GetBoneTransform(HumanBodyBones.Chest);
         BB[Number22] = a.GetBoneTransform(HumanBodyBones.UpperChest);
-        r.Legs = r.UL != null && r.KL != null && r.FL != null && r.UR != null && r.KR != null && r.FR != null;
+        r.Legs = r.UL != null && r.KL != null && r.FL != null;
+        r.Legs = r.Legs && r.UR != null && r.KR != null && r.FR != null;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpReachBend.ReadRig", Number2,

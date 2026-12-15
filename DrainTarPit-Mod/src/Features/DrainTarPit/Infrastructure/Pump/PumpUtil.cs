@@ -64,34 +64,28 @@ internal static class PumpUtil
         }
     }
 
-    internal static Transform FindDeep(Transform root, string n)
+    internal static bool TryFindDeep(Transform root, string n, out Transform found)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"PumpUtil.FindDeep(root={root}, n={n})");
+            ModLog.Verbose($"PumpUtil.TryFindDeep(root={root}, n={n})");
         }
 
+        found = null;
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == n)
             {
-                Transform findDeep = t;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"PumpUtil.FindDeep: returns {findDeep} (line 445)");
-                }
-
-                return findDeep;
+                found = t;
+                break;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"PumpUtil.FindDeep: returns null (line 446) - inputs (root={root}, n={n})");
-            }
-
-            return null;
+            ModLog.Verbose($"PumpUtil.TryFindDeep: returns {found != null} (found={found}, root={root}, n={n})");
         }
+
+        return found != null;
     }
 }

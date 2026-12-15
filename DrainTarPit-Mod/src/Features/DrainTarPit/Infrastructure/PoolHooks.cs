@@ -45,13 +45,15 @@ internal record struct WaterColour
 /// <summary>The liquid volume (and its network view, when there is one) a volume event is about.</summary>
 internal sealed class VolumeEventArgs : EventArgs
 {
+    private const double Number2 = 2d;
+
     internal VolumeEventArgs(LiquidVolume volume, ZNetView view)
     {
         Volume = volume;
         View = view;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("VolumeEventArgs.ctor", 2d, $"VolumeEventArgs: volume={volume}, view={view}");
+            ModLog.Every("VolumeEventArgs.ctor", Number2, $"VolumeEventArgs: volume={volume}, view={view}");
         }
     }
 

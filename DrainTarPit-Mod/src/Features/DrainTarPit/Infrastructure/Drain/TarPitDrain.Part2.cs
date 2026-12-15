@@ -41,6 +41,10 @@ internal static partial class TarPitDrain
             {
                 why = "never drained";
             }
+            else
+            {
+                // ours, due and drained: nothing blocks the refill
+            }
         }
 
         if (RuleLog.IsOn())
@@ -147,6 +151,8 @@ internal static partial class TarPitDrain
         return best;
     }
 
+    private const float MsPerSecond = 1000f;
+
     internal static void RefillTick(LiquidVolume v, float dt)
     {
         if (RuleLog.IsOn())
@@ -181,7 +187,7 @@ internal static partial class TarPitDrain
                 SyncRevision(v);
                 add = last <= 0L || now <= last
                     ? 0f
-                    : Mathf.Min(deficit, baseline / (ModSettings.RefillMinutes.Value * 60f) * ((now - last) / 1000f));
+                    : Mathf.Min(deficit, baseline / (ModSettings.RefillMinutes.Value * 60f) * ((now - last) / MsPerSecond));
             }
 
             if (add <= 0f)

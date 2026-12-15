@@ -207,12 +207,14 @@ internal static partial class PumpFxStream
     /// `landing`: where and how long after the start the first droplets come down (the water splash sound plays there,
     /// then). `style` (T-60): the water colour of this pump's pool (PoolHooks.ColourFor); null = the pool under the
     /// nozzle, else the fixed blue.
+    private const float MinNozzleSpeed = 0.5f, MinSpurtSeconds = 0.1f, SpurtBase = 0.75f, SpurtSpread = 0.5f;
+
     /// Everything one nozzle spurt is built from (set step by step by Stream).
     private sealed class Plan
     {
         internal Vector3 Pos, Dir, Land;
         internal float Frac, Amount, Speed, Dur, Fall, GroundY;
-        internal Color Dark, Light, Puddle;
+        internal Color DarkTint, LightTint, PuddleTint;
         internal Material Mat;
     }
 
@@ -227,9 +229,9 @@ internal static partial class PumpFxStream
             StyleColours(style ?? PoolHooks.ColourFor(null, null, plan.Pos), ref dark, ref light, ref puddle);
         }
 
-        plan.Dark = dark;
-        plan.Light = light;
-        plan.Puddle = puddle;
+        plan.DarkTint = dark;
+        plan.LightTint = light;
+        plan.PuddleTint = puddle;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpFxStream.SetColours", Number2,
@@ -288,7 +290,7 @@ internal static partial class PumpFxStream
     {
         Vector3 pos = plan.Pos, dir = plan.Dir;
         float frac = plan.Frac, amount = plan.Amount, speed = plan.Speed, dur = plan.Dur, fall = plan.Fall;
-        Color dark = plan.Dark, light = plan.Light;
+        Color dark = plan.DarkTint, light = plan.LightTint;
         Material mat = plan.Mat;
 
         // 1) the spurt: fast start, then fades out (not a constant flow)
@@ -336,7 +338,7 @@ internal static partial class PumpFxStream
     {
         Vector3 land = plan.Land;
         float frac = plan.Frac, amount = plan.Amount, dur = plan.Dur, fall = plan.Fall, groundY = plan.GroundY;
-        Color dark = plan.Dark, light = plan.Light;
+        Color dark = plan.DarkTint, light = plan.LightTint;
         Material mat = plan.Mat;
 
         AnimationCurve burst = BurstCurve();
@@ -383,7 +385,7 @@ internal static partial class PumpFxStream
     {
         Vector3 land = plan.Land;
         float frac = plan.Frac, dur = plan.Dur, fall = plan.Fall, groundY = plan.GroundY;
-        Color puddle = plan.Puddle;
+        Color puddle = plan.PuddleTint;
         Material mat = plan.Mat;
 
         // 3) puddle: a flat disc on the ground that grows quickly, stays a moment and fades out
@@ -437,7 +439,7 @@ internal static partial class PumpFxStream
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpFxStream.SpawnPuddle", Number2,
-                $"PumpFxStream.SpawnPuddle: land={plan.Land}, groundY={plan.GroundY}, puddle={plan.Puddle}");
+                $"PumpFxStream.SpawnPuddle: land={plan.Land}, groundY={plan.GroundY}, puddle={plan.PuddleTint}");
         }
     }
 
@@ -461,11 +463,11 @@ internal static partial class PumpFxStream
 
         dir.Normalize();
         plan.Dir = dir;
-        plan.Speed = Mathf.Max(0.5f, ModSettings.NozzlePressure.Value);
+        plan.Speed = Mathf.Max(MinNozzleSpeed, ModSettings.NozzlePressure.Value);
         FindLanding(plan);
         landing = new StreamLanding(new Vector3(plan.Land.x, plan.GroundY, plan.Land.z), plan.Fall);
-        plan.Dur = Mathf.Max(0.1f,
-            ModSettings.NozzleFlowSeconds.Value * (0.75f + 0.5f * frac)); // how long this press keeps spurting
+        plan.Dur = Mathf.Max(MinSpurtSeconds,
+            ModSettings.NozzleFlowSeconds.Value * (SpurtBase + SpurtSpread * frac)); // how long this press keeps spurting
         SpawnSpurt(plan);
         SpawnSplash(plan);
         if (!ModSettings.NozzlePuddle.Value)

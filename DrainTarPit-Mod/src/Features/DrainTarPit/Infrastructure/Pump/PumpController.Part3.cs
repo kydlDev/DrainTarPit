@@ -187,6 +187,10 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 SetPhase(PumpPhase.Push);
             }
         }
+        else
+        {
+            // nothing queued: stay Idle
+        }
 
         if (RuleLog.IsOn())
         {
