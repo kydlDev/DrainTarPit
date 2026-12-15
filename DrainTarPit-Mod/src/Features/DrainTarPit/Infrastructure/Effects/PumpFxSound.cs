@@ -459,6 +459,10 @@ internal static partial class PumpFxSound
                 {
                     result = v * (1f - (t - FadeStart) / (FadeEnd - FadeStart));
                 }
+                else
+                {
+                    // before the fade starts: full volume
+                }
             }
 
             if (RuleLog.IsOn())

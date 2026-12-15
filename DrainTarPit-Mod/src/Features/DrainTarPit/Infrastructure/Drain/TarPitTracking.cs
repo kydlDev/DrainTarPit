@@ -2,6 +2,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using DrainTarPit.Core;
 using HarmonyLib;
@@ -83,36 +84,29 @@ internal static partial class TarPitTracking
             return false;
         }
 
+        bool tracks = false;
         foreach (LiquidSurface ls in v.GetComponentsInChildren<LiquidSurface>(true))
         {
-            var list = FInWater.GetValue(ls) as IEnumerable;
-            if (list == null)
-            {
-                continue;
-            }
-
-            foreach (object o in list)
-            {
-                if (ReferenceEquals(o, who))
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"TarPitTracking.Tracks: returns true (line 95) - inputs (v={v}, who={who})");
-                    }
-
-                    return true;
-                }
-            }
+            tracks = tracks || ListHolds(FInWater.GetValue(ls) as IEnumerable, who);
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"TarPitTracking.Tracks: returns false (line 106) - inputs (v={v}, who={who})");
-            }
-
-            return false;
+            ModLog.Verbose($"TarPitTracking.Tracks: returns {tracks} (v={v}, who={who})");
         }
+
+        return tracks;
+    }
+
+    private static bool ListHolds(IEnumerable list, object who)
+    {
+        bool holds = list != null && list.Cast<object>().Any(o => ReferenceEquals(o, who));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TarPitTracking.ListHolds: returns {holds} (who={who})");
+        }
+
+        return holds;
     }
 
     private static bool NearGrid(LiquidVolume v, Vector3 p, float margin)

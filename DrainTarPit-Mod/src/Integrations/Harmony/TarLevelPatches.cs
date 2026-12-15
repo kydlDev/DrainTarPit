@@ -19,9 +19,8 @@ internal static partial class TarLevel
         /// m_waterLevel the same way, and compete with the ocean's WaterVolume).
         private static bool IsTracked(Character instance, object[] args)
         {
-            bool tracked = instance != null && args != null && args.Length >= 2 && args[0] is float &&
-                           args[1] is LiquidType && ((LiquidType)args[1] == LiquidType.Tar ||
-                                                     (LiquidType)args[1] == LiquidType.Water);
+            bool shaped = instance != null && args != null && args.Length >= 2 && args[0] is float;
+            bool tracked = shaped && args[1] is LiquidType type && (type == LiquidType.Tar || type == LiquidType.Water);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Patch_SetLiquidLevel.IsTracked", Number24,

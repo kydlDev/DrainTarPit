@@ -23,6 +23,7 @@ internal static partial class TarPitDrain
     private const float Number22 = 2f;
     private const double Number1000 = 1000.0;
     private const float Epsilon0p001 = 0.001f;
+    private const float SecondsPerMinute = 60f;
 
     private const string
         VarRefillTime = "DTP_refillT",
@@ -262,6 +263,10 @@ internal static partial class TarPitDrain
             else if ((peer.m_refPos - center).sqrMagnitude > reach * reach)
             {
                 why = "sender farther than " + reach.ToString("0") + " m";
+            }
+            else
+            {
+                // a known peer within reach: nothing to refuse
             }
         }
 

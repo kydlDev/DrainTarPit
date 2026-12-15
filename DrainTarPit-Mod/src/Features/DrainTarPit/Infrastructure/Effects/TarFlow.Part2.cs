@@ -10,6 +10,8 @@ namespace DrainTarPit.Effects;
 
 internal static partial class TarFlow
 {
+    private const float GlowThreshold = 0.001f;
+
     private static Material WaterMat(WaterColour look)
     {
         string style = look.Key;
@@ -66,7 +68,7 @@ internal static partial class TarFlow
         m.color = col;
         if (m.HasProperty("_EmissionColor"))
         {
-            if (glow.maxColorComponent > 0.001f)
+            if (glow.maxColorComponent > GlowThreshold)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", glow);

@@ -187,7 +187,8 @@ internal static partial class TarPitDrain
                 SyncRevision(v);
                 add = last <= 0L || now <= last
                     ? 0f
-                    : Mathf.Min(deficit, baseline / (ModSettings.RefillMinutes.Value * 60f) * ((now - last) / MsPerSecond));
+                    : Mathf.Min(deficit, baseline / (ModSettings.RefillMinutes.Value * SecondsPerMinute) *
+                                         ((now - last) / MsPerSecond));
             }
 
             if (add <= 0f)

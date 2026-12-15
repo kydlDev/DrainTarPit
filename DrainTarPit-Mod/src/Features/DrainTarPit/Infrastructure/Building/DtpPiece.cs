@@ -44,7 +44,8 @@ public class DtpPiece : MonoBehaviour
     internal const string ZHoseStyle = "DTP_hoseStyle";
 
     internal const string ZHoseOpacity = "DTP_hoseOpacity";
-    public static readonly List<DtpPiece> All = new();
+    private static readonly List<DtpPiece> Pieces = new();
+    public static IReadOnlyList<DtpPiece> All => Pieces;
     private readonly List<Transform> _snaps = new();
 
     internal IReadOnlyList<Transform> Snaps => _snaps;
@@ -97,9 +98,9 @@ public class DtpPiece : MonoBehaviour
         }
 
         ZNetView nv = GetComponent<ZNetView>();
-        if (nv != null && nv.IsValid() && !All.Contains(this))
+        if (nv != null && nv.IsValid() && !Pieces.Contains(this))
         {
-            All.Add(this);
+            Pieces.Add(this);
             if (Kind == DtpKind.Strainer)
             {
                 LockAtBuild(nv);
@@ -122,7 +123,7 @@ public class DtpPiece : MonoBehaviour
             ModLog.Verbose($"DtpPiece.OnDestroy(): tick={Environment.TickCount}");
         }
 
-        All.Remove(this);
+        Pieces.Remove(this);
     }
 
     // [Build Time Hose Visuals] Build Hose Style / Opacity decide the look of hoses built from now on. A hose is
@@ -223,7 +224,7 @@ public class DtpPiece : MonoBehaviour
     internal static int ShowAllHoseLooks()
     {
         int n = 0;
-        foreach (DtpPiece p in All.ToArray())
+        foreach (DtpPiece p in Pieces.ToArray())
         {
             if (p == null || (p.Kind != DtpKind.Hose && p.Kind != DtpKind.Elbow))
             {
@@ -378,6 +379,10 @@ public class DtpPiece : MonoBehaviour
         else if (n.Contains("Hose"))
         {
             kind = DtpKind.Hose;
+        }
+        else
+        {
+            // anything else stays DtpKind.Other
         }
 
         if (RuleLog.IsOn())

@@ -79,6 +79,10 @@ internal sealed class PumpObserver
             {
                 End();
             }
+            else
+            {
+                // nobody pumping and nothing mirrored: nothing to end
+            }
 
             if (RuleLog.IsOn())
             {

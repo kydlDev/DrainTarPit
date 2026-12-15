@@ -78,8 +78,8 @@ internal static partial class PumpFxStream
     /// A hit counts as ground unless it is too close, our own piece or a character, or a wall / underside.
     private static bool IsGround(RaycastHit h)
     {
-        bool ground = h.collider != null && h.distance >= Number0p05 && h.normal.y >= Number0p3 &&
-                      h.collider.GetComponentInParent<DtpPiece>() == null &&
+        bool shapeOk = h.collider != null && h.distance >= Number0p05 && h.normal.y >= Number0p3;
+        bool ground = shapeOk && h.collider.GetComponentInParent<DtpPiece>() == null &&
                       h.collider.GetComponentInParent<Character>() == null;
         if (RuleLog.IsOn())
         {
