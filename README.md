@@ -42,6 +42,9 @@ On a gamepad hold LT + LB and press **X** (in place of Alt, pitch), **Y** (in pl
 | Drain | `VolumePerStroke` (5 - 30 m³), `DrainRadius`, `StrainerSearchRadius`, `StrainerReach`, `MinTarDepth`, `MaxChainPieces`, `SnapTolerance`, `RefillMinutes` (10 - 120), `AutoReach` (step the player towards the lever so both hands reach the handle) |
 | Build Time Hose Visuals | `Build Hose Style` (Solid / Transparent) and `Build Hose Opacity`: the look a hose gets when you build it |
 | World Hose Visuals | `World Hose Style` (Default / Transparent / Solid) and `World Hose Opacity`: how every hose already in the world is shown |
+| Recipe - Hand pump, Recipe - Intake strainer hose, Recipe - Outlet nozzle hose, Recipe - Hose (1 m), Recipe - Hose (2 m), Recipe - Hose elbow | The cost of each piece: `Crafting station`, `Station level`, `Amount`, `Resources` |
+
+Each recipe section has `Crafting station`, `Station level`, `Amount` and `Resources` (a list like `Wood:10, Stone:5`; an item name or its prefab name). Changes apply while the game runs, to the open build menu too. The costs in the table above are the defaults.
 
 `Enable Mod` and the section `Enable` switches can be changed while playing; the mod is active while `Enable Mod` is on and at least one of Building, Drain or Effects is on.
 
