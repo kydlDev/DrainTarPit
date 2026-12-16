@@ -8,7 +8,7 @@
 - Code quality pass: no class is longer than 500 lines any more, magic numbers are named, every method writes a debug line, and every message the mod shows comes from the translation table.
 - The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
 - Every caught error is written to the log with its exact error.
-- The six pieces (hand pump, intake strainer hose, outlet nozzle hose, hose 1 m, hose 2 m, hose elbow) each have recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply to the open build menu without a restart. Default recipes are unchanged.
+- The six pieces (hand pump, intake strainer hose, outlet nozzle hose, hose 1 m, hose 2 m, hose elbow) each have recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply to the open build menu without a restart. Default recipes are unchanged. Only an admin can change them; other players get the admin's values.
 - Converting the HDRP textures of the pump and hoses to the game's shaders now runs in KydlCore (`KyMaterials.ConvertHdrp`) instead of the mod's own copy. The brightness and mask-map settings still work the same; the hose transparency styles stay in the mod.
 
 ### Testing
