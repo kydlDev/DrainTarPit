@@ -270,7 +270,8 @@ internal static partial class MaterialFixer
 
         // KydlCore 1.3.0 (KyMaterials.ConvertHdrp, user 2026-12-16): the shader swap, the colour, normal and mask maps
         // and the emission clean-up are Core's now; the brighter colour texture (a DrainTarPit setting) stays here
-        bool converted = KyMaterials.ConvertHdrp(m, shader, new KyHdrpOptions { UseMaskMap = ModSettings.UseMaskMap.Value });
+        bool converted =
+            KyMaterials.ConvertHdrp(m, shader, new KyHdrpOptions { UseMaskMap = ModSettings.UseMaskMap.Value });
         if (converted)
         {
             Texture albedo = GetTex(m, "_MainTex");

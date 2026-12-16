@@ -57,9 +57,11 @@ internal static class PieceRegistrar
                     Req("Wood", Number10), Req("Iron", Number5), Req("LeatherScraps", Number4), Req("Resin", Number5)
                 });
 
-            Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer", "Recipe - Intake strainer hose", false,
+            Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer",
+                "Recipe - Intake strainer hose", false,
                 new[] { Req("Iron", Number2), Req("LeatherScraps", Number22), Req("Tar", Number23) });
-            Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", "Recipe - Outlet nozzle hose", false,
+            Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", "Recipe - Outlet nozzle hose",
+                false,
                 new[] { Req("Iron", Number2), Req("LeatherScraps", 1), Req("Tar", Number22) });
             Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", "Recipe - Hose (1 m)", false,
                 new[] { Req("LeatherScraps", 1), Req("Tar", 1) });
