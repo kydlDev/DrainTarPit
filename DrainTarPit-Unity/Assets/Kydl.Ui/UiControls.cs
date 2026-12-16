@@ -1,372 +1,453 @@
+// UiControls.cs - T-023 / T-58: the controls of the mod's menus in the FollowPlayer look (UiKit): flat buttons (primary
+// = gold),
+
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace KydlCore.Ui;
 
 /// <summary>
-/// T-023 / T-58: the controls of the mod's menus in the FollowPlayer look (UiKit): flat buttons (primary = gold), upper-case section titles,
-/// pill switches, thin sliders with a round handle and a typed number box, drop-downs, text fields, a colour editor. Plain VisualElements
-/// with inline styles (no theme needed). Nothing shrinks (flexShrink 0): the window scrolls instead.
+///     T-023 / T-58: the controls of the mod's menus in the FollowPlayer look (UiKit): flat buttons (primary = gold),
+///     upper-case section titles, pill switches, thin sliders with a round handle and a typed number box, drop-downs,
+///     text fields, a colour editor. Plain VisualElements with inline styles (no theme needed). Nothing shrinks
+///     (flexShrink 0): the window scrolls instead.
 /// </summary>
-public static class UiControls
+public static partial class UiControls
 {
-    // --- button ---------------------------------------------------------------------------------------------------------
-    const float PressDim = 0.35f;          // share of black mixed in while the button is pressed (D-048)
-    const long PressFeedbackMs = 120;      // the dimmed look stays this long after the release, so a quick click is still seen
+    private const float PercentScale = 100f;
+    private const int PadSide10 = 10;
+    private const int PadTop5 = 5;
+    private const int RowSide8 = 8;
+    private const int KnobOn = 24;
+    private const int PadTop6 = 6;
+    private const int B4 = 4;
+    private const int B14 = 14;
+    private const int MarginLeft3 = 3;
+    private const int MarginRight3 = 3;
+    private const int MarginTop3 = 3;
+    private const int MarginBottom3 = 3;
+    private const int B5 = 5;
+    private const int MarginTop16 = 16;
+    private const int MarginBottom6 = 6;
+    private const float LetterSpacing1_5 = 1.5f;
+    private const int MarginTop4 = 4;
+    private const int MarginTop2 = 2;
+    private const int MarginBottom2 = 2;
+    private const int MarginBottom4 = 4;
+    private const int Width170 = 170;
+    private const int Input4 = 4;
+    private const int Input8 = 8;
+    private const int Row5 = 5;
+    private const int Row4 = 4;
+    private const int MarginRight6 = 6;
+    private const int Width44 = 44;
+    private const int Height22 = 22;
+    private const int MarginRight8 = 8;
+    private const int Sw11 = 11;
+    private const int Top2 = 2;
+    private const int Width16 = 16;
+    private const int Height16 = 16;
+    private const int Knob8 = 8;
+    private const int State2 = 2;
 
-    /// A gold (primary) or dark push button; logs every press. The KydlCore build also dims it while it is pressed and draws a thin red border while the pointer is over it (D-048).
-    public static Button Button(string text, Action onClick, bool primary = false)
+    // --- button
+    // ---------------------------------------------------------------------------------------------------------
+    private const float PressDim = 0.35f; // share of black mixed in while the button is pressed (D-048)
+
+    private const long
+        PressFeedbackMs = 120; // the dimmed look stays this long after the release, so a quick click is still seen
+
+    // --- drop-down
+    // --------------------------------------------------------------------------------------------------------
+    private const float ItemHeight = 40f, ListMax = 400f;
+
+    // --- colour
+    // -----------------------------------------------------------------------------------------------------------
+    private static readonly string[] Palette =
     {
-        var b = new Button(UiLog.Wrap(() => { UiLog.Verbose($"Ui: button '{text}' pressed"); onClick?.Invoke(); })) { text = text };
+        "#FFFFFF", "#000000", "#E8D5A9", "#FFB85C", "#C0392B", "#E67E22", "#F1C40F", "#2ECC71", "#1ABC9C", "#00FFFF",
+        "#3498DB", "#9B59B6", "#FF33FF", "#7F8C8D"
+    };
+
+    /// <summary>Same as the full overload; primary take their default values (false).</summary>
+    public static Button Button(string text, Action onClick)
+    {
+        UiLog.Verbose("UiControls.Button: overload without primary (defaults used)");
+        return Button(text, onClick, false);
+    }
+
+    /// A gold (primary) or dark push button; logs every press. The KydlCore build also dims it while it is pressed and
+    /// draws a thin red border while the pointer is over it (D-048).
+    public static Button Button(string text, Action onClick, bool primary)
+    {
+        Action click = UiLog.Wrap(() =>
+        {
+            UiLog.Verbose($"Ui: button '{text}' pressed");
+            onClick?.Invoke();
+        });
+        var b = new Button(click) { text = text };
+        UiPad.Mark(b, click, null, () => $"Button '{b.text}'"); // D-176: A on a gamepad presses it
         Color bg = primary ? UiKit.GoldDim : UiKit.PanelLight, hot = primary ? UiKit.Gold : UiKit.PanelHover;
         b.style.backgroundColor = bg;
         b.style.color = primary ? UiKit.OnDark : UiKit.Text;
         b.style.fontSize = UiKit.ButtonSize;
-        UiKit.Borders(b, 1, UiKit.Border); UiKit.Radius(b, 4); UiKit.Pad(b, 6, 14);
+        UiKit.Borders(b, 1, UiKit.Border);
+        UiKit.Radius(b, B4);
+        UiKit.Pad(b, PadTop6, B14);
         b.style.flexShrink = 0;
-        b.style.marginLeft = 3; b.style.marginRight = 3; b.style.marginTop = 3; b.style.marginBottom = 3;
+        b.style.marginLeft = MarginLeft3;
+        b.style.marginRight = MarginRight3;
+        b.style.marginTop = MarginTop3;
+        b.style.marginBottom = MarginBottom3;
         UiKit.Fade(b, "background-color");
         bool hovered = false, pressed = false;
         Action show = () =>
         {
-            b.style.backgroundColor = pressed ? Color.Lerp(hot, Color.black, PressDim) : hovered ? hot : bg;
+            Color idle = hovered ? hot : bg;
+            b.style.backgroundColor = pressed ? Color.Lerp(hot, Color.black, PressDim) : idle;
             UiKit.Borders(b, 1, hovered ? UiKit.TabColor : UiKit.Border);
         };
-        b.RegisterCallback<PointerEnterEvent>(e => { hovered = true; show(); });
-        b.RegisterCallback<PointerLeaveEvent>(e => { hovered = false; pressed = false; show(); });
-        b.RegisterCallback<PointerDownEvent>(e => { pressed = true; show(); UiLog.Verbose($"Ui: button '{text}' down, dimmed {(PressDim * 100f).ToString("0")}% for at least {PressFeedbackMs} ms"); });
-        b.RegisterCallback<PointerUpEvent>(e => b.schedule.Execute(() => { pressed = false; show(); }).StartingIn(PressFeedbackMs));
-        { var returnedAt43 = b; if (UiLog.On) UiLog.Verbose($"UiControls.Button: returns {UiLog.Shown(returnedAt43)} (line 43)"); return returnedAt43; }
+        b.RegisterCallback<PointerEnterEvent>(e =>
+        {
+            hovered = true;
+            show();
+        });
+        b.RegisterCallback<PointerLeaveEvent>(e =>
+        {
+            hovered = false;
+            pressed = false;
+            show();
+        });
+        b.RegisterCallback<PointerDownEvent>(e =>
+        {
+            pressed = true;
+            show();
+            UiLog.Verbose(
+                $"Ui: button '{text}' down, dimmed {(PressDim * PercentScale).ToString("0")}% for at " +
+                $"least {PressFeedbackMs} " +
+                $"ms");
+        });
+        b.RegisterCallback<PointerUpEvent>(e => b.schedule.Execute(() =>
+        {
+            pressed = false;
+            show();
+        }).StartingIn(PressFeedbackMs));
+        {
+            Button buttonResult = b;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Button: returns {UiLog.Shown(buttonResult)} (line 43)");
+            }
+
+            return buttonResult;
+        }
     }
 
     /// A button that looks like an input field (dark, text on the left): the closed drop-down.
     public static Button Field(string text, Action onClick)
     {
-        var b = new Button(UiLog.Wrap(() => { UiLog.Verbose($"Ui: field '{text}' opened"); onClick?.Invoke(); })) { text = text };
-        b.style.backgroundColor = UiKit.Track; b.style.color = UiKit.ValueColor; b.style.fontSize = UiKit.FontSize;
-        UiKit.Borders(b, 1, UiKit.Border); UiKit.Radius(b, 4); UiKit.Pad(b, 5, 10);
+        Action open = UiLog.Wrap(() =>
+        {
+            UiLog.Verbose($"Ui: field '{text}' opened");
+            onClick?.Invoke();
+        });
+        var b = new Button(open) { text = text };
+        UiPad.Mark(b, open, null, () => $"Field '{b.text}'"); // D-176: A on a gamepad opens it
+        b.style.backgroundColor = UiKit.Track;
+        b.style.color = UiKit.ValueColor;
+        b.style.fontSize = UiKit.FontSize;
+        UiKit.Borders(b, 1, UiKit.Border);
+        UiKit.Radius(b, B4);
+        UiKit.Pad(b, B5, PadSide10);
         b.style.unityTextAlign = TextAnchor.MiddleLeft;
-        b.style.flexShrink = 0; b.style.marginLeft = 0; b.style.marginRight = 0;
+        b.style.flexShrink = 0;
+        b.style.marginLeft = 0;
+        b.style.marginRight = 0;
         UiKit.Fade(b, "border-top-color", "border-bottom-color", "border-left-color", "border-right-color");
         b.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(b, 1, UiKit.Gold));
         b.RegisterCallback<PointerLeaveEvent>(e => UiKit.Borders(b, 1, UiKit.Border));
-        { var returnedAt57 = b; if (UiLog.On) UiLog.Verbose($"UiControls.Field: returns {UiLog.Shown(returnedAt57)} (line 57)"); return returnedAt57; }
+        {
+            Button fieldResult = b;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Field: returns {UiLog.Shown(fieldResult)} (line 57)");
+            }
+
+            return fieldResult;
+        }
     }
 
-    // --- text -------------------------------------------------------------------------------------------------------------
-    /// A section title with a line under it (FollowPlayer's Section). Other mods: upper-case, NameColor. KydlCore build: the text as written (PascalCase) in TabColor, because a section is a settings tab (D-049).
+    // --- text
+    // -------------------------------------------------------------------------------------------------------------
+    /// A section title with a line under it (FollowPlayer's Section). Other mods: upper-case, NameColor. KydlCore
+    /// build: the text as written (PascalCase) in TabColor, because a section is a settings tab (D-049).
     public static VisualElement Heading(string text)
     {
-        if (UiLog.On) UiLog.Verbose($"UiControls.Heading(text={UiLog.Shown(text)})");
-        var s = new VisualElement(); s.style.flexShrink = 0; s.style.marginTop = 16; s.style.marginBottom = 6;
-        var head = UiKit.Label(text, UiKit.SectionSize, UiKit.TabColor, true);
-        head.style.letterSpacing = 1.5f;
+        if (UiLog.On)
+        {
+            UiLog.Verbose($"UiControls.Heading(text={UiLog.Shown(text)})");
+        }
+
+        var s = new VisualElement();
+        s.style.flexShrink = 0;
+        s.style.marginTop = MarginTop16;
+        s.style.marginBottom = MarginBottom6;
+        Label head = UiKit.Label(text, UiKit.SectionSize, UiKit.TabColor, true);
+        head.style.letterSpacing = LetterSpacing1_5;
         s.Add(head);
-        var line = new VisualElement(); line.style.height = 1; line.style.backgroundColor = UiKit.Border; line.style.marginTop = 4;
+        var line = new VisualElement();
+        line.style.height = 1;
+        line.style.backgroundColor = UiKit.Border;
+        line.style.marginTop = MarginTop4;
         s.Add(line);
-        { var returnedAt71 = s; if (UiLog.On) UiLog.Verbose($"UiControls.Heading: returns {UiLog.Shown(returnedAt71)} (line 71)"); return returnedAt71; }
+        {
+            VisualElement heading = s;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Heading: returns {UiLog.Shown(heading)} (line 71)");
+            }
+
+            return heading;
+        }
     }
 
     /// A small dim wrapping text line (hints, explanations).
     public static Label Note(string text)
     {
-        if (UiLog.On) UiLog.Verbose($"UiControls.Note(text={UiLog.Shown(text)})");
-        var l = UiKit.Label(text, UiKit.SmallSize, UiKit.TextDim);
-        l.style.whiteSpace = WhiteSpace.Normal; l.style.flexShrink = 0; l.style.marginTop = 2; l.style.marginBottom = 2;
-        { var returnedAt80 = l; if (UiLog.On) UiLog.Verbose($"UiControls.Note: returns {UiLog.Shown(returnedAt80)} (line 80)"); return returnedAt80; }
+        if (UiLog.On)
+        {
+            UiLog.Verbose($"UiControls.Note(text={UiLog.Shown(text)})");
+        }
+
+        Label l = UiKit.Label(text, UiKit.SmallSize, UiKit.TextDim);
+        l.style.whiteSpace = WhiteSpace.Normal;
+        l.style.flexShrink = 0;
+        l.style.marginTop = MarginTop2;
+        l.style.marginBottom = MarginBottom2;
+        {
+            Label note = l;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Note: returns {UiLog.Shown(note)} (line 80)");
+            }
+
+            return note;
+        }
     }
 
     /// A row: label on the left (fixed width), control on the right.
     public static VisualElement Row(string label, VisualElement control)
     {
-        if (UiLog.On) UiLog.Verbose($"UiControls.Row(label={UiLog.Shown(label)}, control={UiLog.Shown(control)})");
+        if (UiLog.On)
+        {
+            UiLog.Verbose($"UiControls.Row(label={UiLog.Shown(label)}, control={UiLog.Shown(control)})");
+        }
+
         var r = new VisualElement();
-        r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.flexShrink = 0;
-        r.style.marginTop = 4; r.style.marginBottom = 4;
-        var l = UiKit.Label(label, UiKit.NameSize, UiKit.NameColor); l.style.width = 170; l.style.flexShrink = 0;
+        r.style.flexDirection = FlexDirection.Row;
+        r.style.alignItems = Align.Center;
+        r.style.flexShrink = 0;
+        r.style.marginTop = MarginTop4;
+        r.style.marginBottom = MarginBottom4;
+        Label l = UiKit.Label(label, UiKit.NameSize, UiKit.NameColor);
+        l.style.width = Width170;
+        l.style.flexShrink = 0;
         r.Add(l);
-        control.style.flexGrow = 1; control.style.flexShrink = 1;
+        control.style.flexGrow = 1;
+        control.style.flexShrink = 1;
         r.Add(control);
-        { var returnedAt94 = r; if (UiLog.On) UiLog.Verbose($"UiControls.Row: returns {UiLog.Shown(returnedAt94)} (line 94)"); return returnedAt94; }
+        {
+            VisualElement rowResult = r;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Row: returns {UiLog.Shown(rowResult)} (line 94)");
+            }
+
+            return rowResult;
+        }
     }
 
     /// Puts the items side by side in one wrapping line.
     public static VisualElement Line(params VisualElement[] items)
     {
-        if (UiLog.On) UiLog.Verbose($"UiControls.Line()");
+        if (UiLog.On)
+        {
+            UiLog.Verbose("UiControls.Line()");
+        }
+
         var r = new VisualElement();
-        r.style.flexDirection = FlexDirection.Row; r.style.flexWrap = Wrap.Wrap; r.style.alignItems = Align.Center; r.style.flexShrink = 0;
-        foreach (var i in items) r.Add(i);
-        { var returnedAt104 = r; if (UiLog.On) UiLog.Verbose($"UiControls.Line: returns {UiLog.Shown(returnedAt104)} (line 104)"); return returnedAt104; }
+        r.style.flexDirection = FlexDirection.Row;
+        r.style.flexWrap = Wrap.Wrap;
+        r.style.alignItems = Align.Center;
+        r.style.flexShrink = 0;
+        foreach (VisualElement i in items)
+        {
+            r.Add(i);
+        }
+
+        {
+            VisualElement lineResult = r;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Line: returns {UiLog.Shown(lineResult)} (line 104)");
+            }
+
+            return lineResult;
+        }
     }
 
-    // --- text field -----------------------------------------------------------------------------------------------------
+    // --- text field
+    // -----------------------------------------------------------------------------------------------------
     /// A dark single-line text input; `changed` gets the new text on every edit.
     public static TextField TextField(string value, int maxLength, Action<string> changed)
     {
-        changed = UiLog.Wrap(changed);       // log lines of the callback belong to the mod whose tab built this control (UiLog.Owner)
+        changed = UiLog
+            .Wrap(changed); // log lines of the callback belong to the mod whose tab built this control (UiLog.Owner)
         var f = new TextField { value = value ?? "", maxLength = maxLength };
-        f.style.marginLeft = 0; f.style.marginRight = 0; f.style.marginTop = 0; f.style.marginBottom = 0; f.style.flexShrink = 0;
+        f.style.marginLeft = 0;
+        f.style.marginRight = 0;
+        f.style.marginTop = 0;
+        f.style.marginBottom = 0;
+        f.style.flexShrink = 0;
         StyleInput(f, UiKit.FontSize);
         f.RegisterValueChangedCallback(e => changed?.Invoke(e.newValue));
-        { var returnedAt116 = f; if (UiLog.On) UiLog.Verbose($"UiControls.TextField: returns {UiLog.Shown(returnedAt116)} (line 116)"); return returnedAt116; }
+        UiPad.Mark(f, () => f.Focus(), null,
+            () => $"TextField '{f.value}'"); // D-176: A on a gamepad puts the typing focus in it
+        {
+            TextField textField = f;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.TextField: returns {UiLog.Shown(textField)} (line 116)");
+            }
+
+            return textField;
+        }
     }
 
-    static void StyleInput(TextField f, int size)
+    private static void StyleInput(TextField f, int size)
     {
-        if (UiLog.On) UiLog.Verbose($"UiControls.StyleInput(f={UiLog.Shown(f)}, size={UiLog.Shown(size)})");
-        var input = f.Q(className: UnityEngine.UIElements.TextField.inputUssClassName) ?? f;
-        input.style.backgroundColor = UiKit.Track; input.style.color = UiKit.ValueColor; input.style.fontSize = size;
-        UiKit.Borders(input, 1, UiKit.Border); UiKit.Radius(input, 4); UiKit.Pad(input, 5, 8);
+        if (UiLog.On)
+        {
+            UiLog.Verbose($"UiControls.StyleInput(f={UiLog.Shown(f)}, size={UiLog.Shown(size)})");
+        }
+
+        VisualElement input = f.Q(className: UnityEngine.UIElements.TextField.inputUssClassName) ?? f;
+        input.style.backgroundColor = UiKit.Track;
+        input.style.color = UiKit.ValueColor;
+        input.style.fontSize = size;
+        UiKit.Borders(input, 1, UiKit.Border);
+        UiKit.Radius(input, Input4);
+        UiKit.Pad(input, PadTop5, Input8);
         input.style.unityTextAlign = TextAnchor.MiddleLeft;
         f.RegisterCallback<FocusInEvent>(e => UiKit.Borders(input, 1, UiKit.Gold));
         f.RegisterCallback<FocusOutEvent>(e => UiKit.Borders(input, 1, UiKit.Border));
     }
 
-    /// A pointer / key / panel handler that runs as the mod whose tab or window built the control (UiLog.Owner, D-071 / KydlCore D-086): the "Ui: ..."
-    /// lines it writes carry that mod's tag and follow its debug switch, and controls it rebuilds (colour sliders) keep the owner.
-    static EventCallback<T> Owned<T>(EventCallback<T> handler) where T : EventBase<T>, new()
+    /// A pointer / key / panel handler that runs as the mod whose tab or window built the control (UiLog.Owner, D-071 /
+    /// KydlCore D-086): the "Ui: ..." lines it writes carry that mod's tag and follow its debug switch, and controls it
+    /// rebuilds (colour sliders) keep the owner.
+    private static EventCallback<T> Owned<T>(EventCallback<T> handler) where T : EventBase<T>, new()
     {
-        var owner = UiLog.Owner;
+        string owner = UiLog.Owner;
         // Stryker disable once Boolean : the bool is only the type argument of Within, nobody reads the result
-        return e => UiLog.Within<bool>(owner, () => { handler(e); return true; });
+        return e => UiLog.Within(owner, () =>
+        {
+            handler(e);
+            UiLog.Verbose("UiControls.Owned returns");
+            return true;
+        });
     }
 
-    // --- switch -----------------------------------------------------------------------------------------------------------
+    // --- switch
+    // -----------------------------------------------------------------------------------------------------------
     /// A pill switch with its label (FollowPlayer's toggle); click anywhere on it.
     public static VisualElement Toggle(string text, bool on, Action<bool> changed)
     {
         changed = UiLog.Wrap(changed);
         bool state = on;
         var row = new VisualElement();
-        row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center; row.style.flexShrink = 0;
-        UiKit.Pad(row, 5, 8); UiKit.Radius(row, 4); row.style.marginRight = 6;
+        row.style.flexDirection = FlexDirection.Row;
+        row.style.alignItems = Align.Center;
+        row.style.flexShrink = 0;
+        UiKit.Pad(row, Row5, RowSide8);
+        UiKit.Radius(row, Row4);
+        row.style.marginRight = MarginRight6;
         UiKit.Fade(row, "background-color");
 
-        var sw = new VisualElement(); sw.pickingMode = PickingMode.Ignore;
-        sw.style.width = 44; sw.style.height = 22; sw.style.flexShrink = 0; sw.style.marginRight = 8;
-        UiKit.Radius(sw, 11); UiKit.Borders(sw, 1, UiKit.Border); UiKit.Fade(sw, "background-color");
-        var knob = new VisualElement(); knob.pickingMode = PickingMode.Ignore;
-        knob.style.position = Position.Absolute; knob.style.top = 2; knob.style.width = 16; knob.style.height = 16;
-        UiKit.Radius(knob, 8); UiKit.Fade(knob, "left", "background-color");
+        var sw = new VisualElement();
+        sw.pickingMode = PickingMode.Ignore;
+        sw.style.width = Width44;
+        sw.style.height = Height22;
+        sw.style.flexShrink = 0;
+        sw.style.marginRight = MarginRight8;
+        UiKit.Radius(sw, Sw11);
+        UiKit.Borders(sw, 1, UiKit.Border);
+        UiKit.Fade(sw, "background-color");
+        var knob = new VisualElement();
+        knob.pickingMode = PickingMode.Ignore;
+        knob.style.position = Position.Absolute;
+        knob.style.top = Top2;
+        knob.style.width = Width16;
+        knob.style.height = Height16;
+        UiKit.Radius(knob, Knob8);
+        UiKit.Fade(knob, "left", "background-color");
         sw.Add(knob);
         row.Add(sw);
         row.Add(UiKit.Label(text, UiKit.NameSize, UiKit.NameColor));
 
         void Show()
         {
-            if (UiLog.On) UiLog.Verbose($"UiControls.Show()");
-            sw.style.backgroundColor = state ? UiKit.GoldDim : UiKit.Track;
-            knob.style.left = state ? 24 : 2;
-            knob.style.backgroundColor = state ? UiKit.Gold : UiKit.TextDim;
+            UiLog.Verbose("UiControls.Show");
+            ToggleLook(sw, knob, state);
         }
+
         row.RegisterCallback<PointerEnterEvent>(e => row.style.backgroundColor = UiKit.PanelLight);
         row.RegisterCallback<PointerLeaveEvent>(e => row.style.backgroundColor = Color.clear);
-        row.RegisterCallback(Owned<PointerDownEvent>(e =>
+
+        void Flip()
         {
-            if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Toggle: returns (line 171)"); return; }
-            state = !state; Show();
+            state = !state;
+            Show();
             UiLog.Verbose($"Ui: switch '{text}' {(state ? "on" : "off")}");
             changed?.Invoke(state);
-        }));
-        Show();
-        { var returnedAt177 = row; if (UiLog.On) UiLog.Verbose($"UiControls.Toggle: returns {UiLog.Shown(returnedAt177)} (line 177)"); return returnedAt177; }
-    }
-
-    // --- slider -----------------------------------------------------------------------------------------------------------
-    /// A thin slider with a round handle and a number box (type a value, Enter or click elsewhere applies it). `format` formats the value.
-    public static VisualElement Slider(float min, float max, float value, string format, Action<float> changed)
-    {
-        changed = UiLog.Wrap(changed);
-        var box = new VisualElement();
-        box.style.flexDirection = FlexDirection.Row; box.style.alignItems = Align.Center; box.style.flexShrink = 0; box.style.minHeight = 34;
-
-        var hit = new VisualElement(); hit.style.flexGrow = 1; hit.style.height = 24; hit.style.justifyContent = Justify.Center; hit.style.marginRight = 10;
-        var track = new VisualElement(); track.pickingMode = PickingMode.Ignore; track.style.height = 6;
-        UiKit.Radius(track, 3); track.style.backgroundColor = UiKit.Track; UiKit.Borders(track, 1, UiKit.Border);
-        hit.Add(track);
-        var fill = new VisualElement(); fill.pickingMode = PickingMode.Ignore;
-        fill.style.position = Position.Absolute; fill.style.left = 0; fill.style.top = 0; fill.style.bottom = 0;
-        fill.style.backgroundColor = UiKit.GoldDim; UiKit.Radius(fill, 3);
-        track.Add(fill);
-        var handle = new VisualElement(); handle.pickingMode = PickingMode.Ignore;
-        handle.style.position = Position.Absolute; handle.style.top = 4; handle.style.width = 16; handle.style.height = 16; handle.style.marginLeft = -8;
-        UiKit.Radius(handle, 8); handle.style.backgroundColor = UiKit.Gold; UiKit.Borders(handle, 1, UiKit.OnDark);
-        hit.Add(handle);
-        box.Add(hit);
-
-        var input = new TextField { maxLength = 8 };
-        input.style.width = 80; input.style.flexShrink = 0;
-        input.style.marginLeft = 0; input.style.marginRight = 0; input.style.marginTop = 0; input.style.marginBottom = 0;
-        StyleInput(input, UiKit.SmallSize + 1);
-        box.Add(input);
-
-        float v = Mathf.Clamp(value, min, max);
-        bool editing = false;
-        void Show()
-        {
-            if (UiLog.On) UiLog.Verbose($"UiControls.Show()");
-            float t = max > min ? Mathf.InverseLerp(min, max, v) : 0f;
-            fill.style.width = Length.Percent(t * 100f);
-            handle.style.left = Length.Percent(t * 100f);
-            if (!editing) input.SetValueWithoutNotify(v.ToString(format));
         }
-        void Set(float nv, string how) { v = Mathf.Clamp(nv, min, max); Show(); changed?.Invoke(v); }
-        void FromX(float x) { float w = hit.resolvedStyle.width; if (w > 1f) Set(Mathf.Lerp(min, max, Mathf.Clamp01(x / w)), "drag"); }
-        void Commit()
-        {
-            float typed;
-            string t = (input.value ?? "").Trim().Replace(',', '.');
-            if (float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out typed)) { Set(typed, "typed"); UiLog.Verbose($"Ui: slider typed {v.ToString(format)}"); }
-            else { UiLog.Verbose($"Ui: slider input '{input.value}' is not a number, kept {v.ToString(format)}"); Show(); }
-        }
-        hit.RegisterCallback<PointerDownEvent>(e => { hit.CapturePointer(e.pointerId); FromX(e.localPosition.x); e.StopPropagation(); });
-        hit.RegisterCallback<PointerMoveEvent>(e => { if (hit.HasPointerCapture(e.pointerId)) FromX(e.localPosition.x); });
-        hit.RegisterCallback(Owned<PointerUpEvent>(e => { if (!hit.HasPointerCapture(e.pointerId)) return; hit.ReleasePointer(e.pointerId); UiLog.Verbose($"Ui: slider set to {v.ToString(format)}"); }));
-        input.RegisterCallback<FocusInEvent>(e => editing = true);
-        input.RegisterCallback(Owned<FocusOutEvent>(e => { editing = false; Commit(); }));
-        input.RegisterCallback(Owned<KeyDownEvent>(e =>
-        {
-            if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter) { if (UiLog.On) UiLog.Verbose("UiControls.Slider: returns (line 234)"); return; }
-            e.StopPropagation(); editing = false; Commit(); input.Blur();
-        }));
-        Show();
-        { var returnedAt238 = box; if (UiLog.On) UiLog.Verbose($"UiControls.Slider: returns {UiLog.Shown(returnedAt238)} (line 238)"); return returnedAt238; }
-    }
 
-    // --- drop-down --------------------------------------------------------------------------------------------------------
-    const float ItemHeight = 40f, ListMax = 400f;
-
-    /// A field that opens a scrolling list of `options` under it. `label` turns an option into its shown text.
-    public static Button Dropdown(IList<string> options, string current, Func<string, string> label, Action<string> chosen)
-    {
-        chosen = UiLog.Wrap(chosen);
-        Button b = null;
-        string cur = current;
-        VisualElement openList = null;   // the list of this field while it is open
-        b = Field($"{label(current)}  ▾", () =>
+        row.RegisterCallback(Owned<PointerDownEvent>(e =>
         {
-            // the list goes into UiKit.Root (it carries the font); the panel's own visualTree has none (T-56R: empty lines in game)
-            var root = UiKit.Root;
-            if (root == null) { if (UiLog.On) UiLog.Verbose("UiControls.Dropdown: returns (line 255)"); return; }
-            var shade = new VisualElement { name = "kydl-dropdown" };
-            shade.style.position = Position.Absolute; shade.style.left = 0; shade.style.top = 0; shade.style.right = 0; shade.style.bottom = 0;
-            shade.style.backgroundColor = new Color(0, 0, 0, 0.35f);
-            var box = new VisualElement();
-            var wb = b.worldBound;
-            float h = Mathf.Min(ListMax, options.Count * ItemHeight + 12f);
-            float top = wb.yMax + h > root.layout.height ? Mathf.Max(0f, wb.yMin - h) : wb.yMax + 2f;     // opens upwards near the bottom of the screen
-            box.style.position = Position.Absolute; box.style.left = wb.xMin; box.style.top = top;
-            box.style.width = Mathf.Max(wb.width, 260f); box.style.height = h;
-            box.style.backgroundColor = new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 1f);   // solid: the menu showed through
-            UiKit.Borders(box, 1, UiKit.Gold); UiKit.Radius(box, 6); UiKit.Pad(box, 4, 4);
-            var scroll = new UiScroll("drop-down");
-            box.Add(scroll.Root);
-            foreach (var o in options)
+            if (e.button == 0)
             {
-                string opt = o;
-                var item = UiKit.Label(label(opt), UiKit.FontSize, opt == cur ? UiKit.ValueColor : UiKit.Text);
-                item.pickingMode = PickingMode.Position;
-                item.style.height = ItemHeight - 4f; item.style.unityTextAlign = TextAnchor.MiddleLeft; item.style.flexShrink = 0;
-                UiKit.Pad(item, 0, 10); UiKit.Radius(item, 4); UiKit.Fade(item, "background-color");
-                item.RegisterCallback<PointerEnterEvent>(e => item.style.backgroundColor = UiKit.PanelHover);
-                item.RegisterCallback<PointerLeaveEvent>(e => item.style.backgroundColor = Color.clear);
-                item.RegisterCallback(Owned<PointerDownEvent>(e =>
-                {
-                    if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Dropdown: returns (line 280)"); return; }
-                    cur = opt; b.text = $"{label(opt)}  ▾"; shade.RemoveFromHierarchy();
-                    UiLog.Verbose($"Ui: drop-down chose '{opt}'");
-                    chosen?.Invoke(opt);
-                }));
-                scroll.Content.Add(item);
+                Flip();
             }
-            shade.RegisterCallback(Owned<PointerDownEvent>(e => { if (e.target == shade) { shade.RemoveFromHierarchy(); UiLog.Verbose("Ui: drop-down closed without a choice"); } }));
-            shade.Add(box);
-            root.Add(shade);
-            openList = shade;
-            int at = options.IndexOf(cur);
-            if (at > 3) scroll.ScrollTo((at - 3) * ItemHeight);
-            UiLog.Verbose($"Ui: drop-down opened with {options.Count} option(s), current '{cur}'");
-        });
-        // A list is a sibling of the window in UiKit.Root, not a child of it: when the window that owns this field is removed (Escape, X, a game menu
-        // took over) the list must go with it, or it stays on screen over the world (user test 2026-10-24, WhipItUp D-077 F-4). Fixed here, for every mod.
-        b.RegisterCallback(Owned<DetachFromPanelEvent>(e =>
-        {
-            var left = openList;
-            openList = null;
-            if (left == null || left.parent == null) { if (UiLog.On) UiLog.Verbose("UiControls.Dropdown: returns (line 301)"); return; }
-            left.RemoveFromHierarchy();
-            UiLog.Verbose("Ui: drop-down closed because its field left the panel");
         }));
-        { var returnedAt305 = b; if (UiLog.On) UiLog.Verbose($"UiControls.Dropdown: returns {UiLog.Shown(returnedAt305)} (line 305)"); return returnedAt305; }
+        string owner = UiLog.Owner;
+        UiPad.Mark(row, () => UiLog.Within(owner, () =>
+        {
+            Flip();
+            UiLog.Verbose("UiControls.Toggle returns");
+            return state;
+        }), null, () => $"Toggle '{text}' {(state ? "on" : "off")}"); // D-176
+        Show();
+        {
+            VisualElement toggleResult = row;
+            if (UiLog.On)
+            {
+                UiLog.Verbose($"UiControls.Toggle: returns {UiLog.Shown(toggleResult)} (line 177)");
+            }
+
+            return toggleResult;
+        }
     }
 
-    // --- colour -----------------------------------------------------------------------------------------------------------
-    static readonly string[] Palette = { "#FFFFFF", "#000000", "#E8D5A9", "#FFB85C", "#C0392B", "#E67E22", "#F1C40F", "#2ECC71", "#1ABC9C", "#00FFFF", "#3498DB", "#9B59B6", "#FF33FF", "#7F8C8D" };
-
-    /// FollowPlayer's colour editor: preview bar, preset swatches, Red / Green / Blue sliders, hex box. `changed` gets "#RRGGBB".
-    public static VisualElement ColorPicker(string hex, Action<string> changed, out Action<string> set)
+    private static void ToggleLook(VisualElement sw, VisualElement knob, bool state)
     {
-        changed = UiLog.Wrap(changed);
-        var box = new VisualElement(); box.style.flexShrink = 0;
-        Color c;
-        if (!ColorUtility.TryParseHtmlString(hex ?? "#FFFFFF", out c)) c = Color.white;
-        var preview = new VisualElement(); preview.style.height = 26; UiKit.Radius(preview, 4); UiKit.Borders(preview, 1, UiKit.Border);
-        box.Add(preview);
+        if (UiLog.On)
+        {
+            UiLog.Verbose($"UiControls.ToggleLook(state={state})");
+        }
 
-        var pal = new VisualElement(); pal.style.flexDirection = FlexDirection.Row; pal.style.flexWrap = Wrap.Wrap; pal.style.flexShrink = 0;
-        pal.style.marginTop = 8; pal.style.marginBottom = 4;
-        box.Add(pal);
-        var sliders = new VisualElement(); sliders.style.flexShrink = 0;
-        box.Add(sliders);
-        TextField field = null;
-
-        void Apply(bool fromField)
-        {
-            if (UiLog.On) UiLog.Verbose($"UiControls.Apply(fromField={UiLog.Shown(fromField)})");
-            string h = $"#{ColorUtility.ToHtmlStringRGB(c)}";
-            preview.style.backgroundColor = c;
-            // T-65 (user: the Red / Green / Blue sliders did not slide like the spacing one): `field.value = h` inside a drag sends its change
-            // event LATER (UI Toolkit queues events sent while one is handled), so the hex box rebuilt the sliders
-            // and the slider being dragged was thrown away after the first step. SetValueWithoutNotify sends nothing.
-            if (!fromField && field != null) field.SetValueWithoutNotify(h);
-            changed?.Invoke(h);
-        }
-        void RebuildSliders()
-        {
-            if (UiLog.On) UiLog.Verbose($"UiControls.RebuildSliders()");
-            sliders.Clear();
-            sliders.Add(Row("Red", Slider(0, 255, c.r * 255f, "0", v => { c.r = v / 255f; Apply(false); })));
-            sliders.Add(Row("Green", Slider(0, 255, c.g * 255f, "0", v => { c.g = v / 255f; Apply(false); })));
-            sliders.Add(Row("Blue", Slider(0, 255, c.b * 255f, "0", v => { c.b = v / 255f; Apply(false); })));
-        }
-        foreach (var p in Palette)
-        {
-            Color pc; ColorUtility.TryParseHtmlString(p, out pc);
-            var s = new VisualElement(); s.style.width = 28; s.style.height = 28; s.style.marginRight = 6; s.style.marginTop = 4;
-            s.style.backgroundColor = pc; UiKit.Radius(s, 4); UiKit.Borders(s, 1, UiKit.Border);
-            s.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(s, 2, UiKit.Gold));
-            s.RegisterCallback<PointerLeaveEvent>(e => UiKit.Borders(s, 1, UiKit.Border));
-            s.RegisterCallback(Owned<PointerDownEvent>(e => { c = pc; RebuildSliders(); Apply(false); }));
-            pal.Add(s);
-        }
-        field = TextField($"#{ColorUtility.ToHtmlStringRGB(c)}", 7, v =>
-        {
-            Color p;
-            if (v.TrimStart('#').Length != 6 || !ColorUtility.TryParseHtmlString(v.StartsWith("#") ? v : $"#{v}", out p)) { if (UiLog.On) UiLog.Verbose("UiControls.ColorPicker: returns (line 360)"); return; }
-            if (ColorUtility.ToHtmlStringRGB(p) == ColorUtility.ToHtmlStringRGB(c)) { UiLog.Verbose($"Ui: colour hex {v} = current colour, sliders kept"); return; }
-            c = p; RebuildSliders(); Apply(true);
-            UiLog.Verbose($"Ui: colour typed {v}, sliders set");
-        });
-        field.style.width = 130; field.style.flexGrow = 0;
-        var hexRow = Row("Hex", field); field.style.flexGrow = 0;
-        box.Add(hexRow);
-        RebuildSliders();
-        preview.style.backgroundColor = c;
-        set = h => { Color p; if (ColorUtility.TryParseHtmlString(h, out p)) { c = p; RebuildSliders(); field.SetValueWithoutNotify(h); preview.style.backgroundColor = c; } };
-        { var returnedAt371 = box; if (UiLog.On) UiLog.Verbose($"UiControls.ColorPicker: returns {UiLog.Shown(returnedAt371)} (line 371)"); return returnedAt371; }
+        sw.style.backgroundColor = state ? UiKit.GoldDim : UiKit.Track;
+        knob.style.left = state ? KnobOn : State2;
+        knob.style.backgroundColor = state ? UiKit.Gold : UiKit.TextDim;
     }
 }
