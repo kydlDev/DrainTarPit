@@ -66,7 +66,17 @@ public class ConfigTests
 
     private static ConfigEntryBase Entry(string field)
     {
-        return (ConfigEntryBase)ModAssembly.GetStatic(Settings, field);
+        object found = ModAssembly.GetStatic(Settings, field);
+        // an action key is a KydlCore KyKey: its shortcut setting is the entry
+        System.Reflection.PropertyInfo setting = found.GetType().GetProperty("Setting");
+        return (ConfigEntryBase)(found is ConfigEntryBase || setting == null ? found : setting.GetValue(found, null));
+    }
+
+    // the main key of a shortcut setting, by name (the test project has no UnityEngine reference)
+    private static string MainKey(string field)
+    {
+        object shortcut = Value(field);
+        return shortcut.GetType().GetProperty("MainKey").GetValue(shortcut, null).ToString();
     }
 
     private static object Value(string field)
@@ -110,7 +120,7 @@ public class ConfigTests
             Assert.That((bool)Value("SoundEffects"), Is.EqualTo(true));
             Assert.That((bool)Value("TarSplashSound"), Is.EqualTo(true));
             Assert.That((bool)Value("AutoReach"), Is.EqualTo(true));
-            Assert.That(Value("TiltKey"), Is.EqualTo(KeyCode.LeftAlt));
+            Assert.That(MainKey("TiltKey"), Is.EqualTo("LeftAlt"));
             Assert.That(Value("BuildHoseStyle").ToString(), Is.EqualTo("Solid"));
         }
     }
@@ -278,11 +288,11 @@ public class ConfigTests
     }
 
     [Test]
-    public void Bind_UnknownKeyCode_FallsBackToTheDefault()
+    public void Bind_UnknownKeyCode_ReadsAsNoKey()
     {
         BindFile(Cfg("[Building]", "TiltKey = NotARealKey"));
 
-        Assert.That(Value("TiltKey"), Is.EqualTo(KeyCode.LeftAlt));
+        Assert.That(MainKey("TiltKey"), Is.EqualTo("None"));
     }
 
     [Test]

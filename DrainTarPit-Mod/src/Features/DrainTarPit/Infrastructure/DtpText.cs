@@ -88,14 +88,14 @@ internal static class DtpText
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"DtpText.WithKeys: tilt key={ModSettings.TiltKey.Value}, roll key={ModSettings.RollKey.Value}, " +
-                $"reset key={ModSettings.TiltResetKey.Value}");
+                $"DtpText.WithKeys: tilt key={ModSettings.TiltKey.Shown}, roll key={ModSettings.RollKey.Shown}, " +
+                $"reset key={ModSettings.TiltResetKey.Shown}");
         }
 
         var d = new Dictionary<string, string>(En);
-        d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Value.ToString())
-            .Replace("{1}", ModSettings.RollKey.Value.ToString())
-            .Replace("{2}", ModSettings.TiltResetKey.Value.ToString());
+        d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Shown.ToString())
+            .Replace("{1}", ModSettings.RollKey.Shown.ToString())
+            .Replace("{2}", ModSettings.TiltResetKey.Shown.ToString());
         {
             Dictionary<string, string> withKeys = d;
             if (RuleLog.IsOn())

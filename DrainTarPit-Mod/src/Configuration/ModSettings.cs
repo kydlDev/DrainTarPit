@@ -109,9 +109,9 @@ internal static partial class ModSettings
 
     // [Building]
     internal static ConfigEntry<bool> BuildingEnable { get; private set; }
-    internal static ConfigEntry<KeyCode> TiltKey { get; private set; }
-    internal static ConfigEntry<KeyCode> RollKey { get; private set; }
-    internal static ConfigEntry<KeyCode> TiltResetKey { get; private set; }
+    internal static KyKey TiltKey { get; private set; }
+    internal static KyKey RollKey { get; private set; }
+    internal static KyKey TiltResetKey { get; private set; }
 
     /// Gamepad combos (KydlCore D-177) for the three keys above. "None" = off.
     internal static KyPadCombo TiltPad { get; private set; }
@@ -258,13 +258,13 @@ internal static partial class ModSettings
         BuildingEnable = c.Bind("General", "Enable Building", Old(c, "Building", "Enable"),
             "Tilting and rolling the held piece while building (the keys below). Off = pieces are placed flat, the " +
             "keys do nothing.");
-        TiltKey = c.Bind("Building", "TiltKey", KeyCode.LeftAlt,
+        TiltKey = KyKey.Bind(c, "Building", "TiltKey", new KeyboardShortcut(KeyCode.LeftAlt),
             "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it (the gamepad has " +
-            "TiltPad).");
-        RollKey = c.Bind("Building", "RollKey", KeyCode.LeftControl,
-            "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it.");
-        TiltResetKey = c.Bind("Building", "TiltResetKey", KeyCode.Backspace,
-            "Resets pitch and roll of the held piece to flat.");
+            "TiltPad)");
+        RollKey = KyKey.Bind(c, "Building", "RollKey", new KeyboardShortcut(KeyCode.LeftControl),
+            "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it");
+        TiltResetKey = KyKey.Bind(c, "Building", "TiltResetKey", new KeyboardShortcut(KeyCode.Backspace),
+            "Resets pitch and roll of the held piece to flat");
         TiltPad = KyPadCombo.Bind(c, "Building", "TiltPad", "JoyLTrigger+JoyLBumper+JoyButtonX",
             "Gamepad: hold LT + LB + X while you rotate the held piece to tilt it (pitch) instead of turning it " +
             "(same as TiltKey).");
