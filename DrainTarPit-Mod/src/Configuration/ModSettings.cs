@@ -260,11 +260,12 @@ internal static partial class ModSettings
             "keys do nothing.");
         TiltKey = KyKey.Bind(c, "Building", "TiltKey", new KeyboardShortcut(KeyCode.LeftAlt),
             "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it (the gamepad has " +
-            "TiltPad)");
+            "TiltPad)").Context("placing");
         RollKey = KyKey.Bind(c, "Building", "RollKey", new KeyboardShortcut(KeyCode.LeftControl),
-            "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it");
+            "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it")
+            .Context("placing");
         TiltResetKey = KyKey.Bind(c, "Building", "TiltResetKey", new KeyboardShortcut(KeyCode.Backspace),
-            "Resets pitch and roll of the held piece to flat");
+            "Resets pitch and roll of the held piece to flat").Context("placing");
         TiltPad = KyPadCombo.Bind(c, "Building", "TiltPad", "JoyLTrigger+JoyLBumper+JoyButtonX",
             "Gamepad: hold LT + LB + X while you rotate the held piece to tilt it (pitch) instead of turning it " +
             "(same as TiltKey).");
