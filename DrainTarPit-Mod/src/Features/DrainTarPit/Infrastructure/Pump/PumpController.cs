@@ -26,8 +26,6 @@ namespace DrainTarPit.Pump;
 ///     links are derived from the placed pieces' positions (HoseNetwork), so nothing is stored for them.
 /// </summary>
 [DefaultExecutionOrder(1000)] // LateUpdate after the game's own scripts, so the hand IK has the last word on the bones
-// user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1200
 public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     private const double Number2 = 2d;
@@ -40,7 +38,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     private const float CycleLead = 0.1f; // the continue/stop decision is taken this long before a Cycle loop ends
 
     private static readonly Dictionary<Player, PumpController> Users = new();
-    private static readonly FieldInfo FAttachPoint = AccessTools.Field(typeof(Player), "m_attachPoint");
+
     private readonly PumpHover.Cache _hover = new();
 
     // continuous pumping
@@ -138,7 +136,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (_net.TimedOut())
         {
-            Tell(Player.m_localPlayer, Loc.T("dtp_msg_no_answer"));
+            PumpUtil.Tell(Player.m_localPlayer, Loc.T("dtp_msg_no_answer"));
         }
 
         _observer.Update();
@@ -271,7 +269,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         {
             if (p != null)
             {
-                p.Message(MessageHud.MessageType.Center, Loc.T("dtp_mod_off"));
+                PumpUtil.Tell(p, Loc.T("dtp_mod_off"));
             }
 
             ModLog.Verbose($"Pump: E ignored, [General] Enable Mod is off (mod on={ModSettings.On})");
@@ -303,7 +301,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
         else if (p != _user)
         {
-            Tell(user, Loc.T("dtp_msg_in_use"));
+            PumpUtil.Tell(user, Loc.T("dtp_msg_in_use"));
         }
         else if (Time.frameCount > _mountFrame + 1) // the press that mounted must not also pump
         {
@@ -375,7 +373,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             Time.deltaTime / Mathf.Max(Number0p05, ModSettings.HandIKBlendSeconds.Value));
         if (_ikWeight > Epsilon0p001)
         {
-            float need = PumpHandIK.Apply(who, InteractPoint, _ikWeight);
+            float need = PumpUtil.ApplyIk(who, InteractPoint, _ikWeight);
             _ikPlayer = who;
             if (_hasUser && who == _user)
             {
@@ -438,7 +436,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         string other = alt || _net.Pending ? null : _net.OccupiedByOther(p);
         if (other != null)
         {
-            Tell(p, Loc.T("dtp_msg_in_use_by", other));
+            PumpUtil.Tell(p, Loc.T("dtp_msg_in_use_by", other));
         }
         else if (!alt && !_net.Pending)
         {
@@ -498,4 +496,3 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         _net.WriteFlag(PumpZdo.Pumping, on, _hasUser);
     }
 }
-#pragma warning restore S1200

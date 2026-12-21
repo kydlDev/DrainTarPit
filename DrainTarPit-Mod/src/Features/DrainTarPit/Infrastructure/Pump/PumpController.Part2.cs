@@ -53,14 +53,14 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (p.IsAttached())
         {
-            Tell(p, Loc.T("dtp_msg_cant_use"));
+            PumpUtil.Tell(p, Loc.T("dtp_msg_cant_use"));
             ModLog.Info($"Pump: mount refused, player {p.GetPlayerName()} is already attached to something");
             return false;
         }
 
         if (p.IsEncumbered())
         {
-            Tell(p, Loc.T("dtp_msg_too_heavy"));
+            PumpUtil.Tell(p, Loc.T("dtp_msg_too_heavy"));
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PumpController.Mount:543", Number2,

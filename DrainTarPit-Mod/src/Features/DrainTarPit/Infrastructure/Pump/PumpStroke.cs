@@ -33,7 +33,7 @@ internal static class PumpStroke
         float cost = ModSettings.StaminaPerStroke.Value;
         if (TooTired(player, cost))
         {
-            PumpController.Tell(user, Loc.T("dtp_msg_tired"));
+            PumpUtil.Tell(user, Loc.T("dtp_msg_tired"));
             ModLog.Verbose($"Pump: stroke refused, not enough stamina (cost={cost})");
             return player.HaveStamina(cost);
         }
@@ -47,7 +47,7 @@ internal static class PumpStroke
         lastDry = false;
         if (!r.Valid)
         {
-            PumpController.Tell(user, r.Message);
+            PumpUtil.Tell(user, r.Message);
             ModLog.Verbose("Pump: stroke refused: " + r.Message);
             return r.Valid;
         }
@@ -112,7 +112,7 @@ internal static class PumpStroke
 
         if (r.Dry)
         {
-            PumpController.Tell(user, r.Message);
+            PumpUtil.Tell(user, r.Message);
         }
     }
 }

@@ -186,7 +186,7 @@ internal sealed class PumpMountNet
         Player p = Player.m_localPlayer;
         if (!ok)
         {
-            PumpController.Tell(p, Loc.T("dtp_msg_in_use"));
+            PumpUtil.Tell(p, Loc.T("dtp_msg_in_use"));
             {
                 if (RuleLog.IsOn())
                 {

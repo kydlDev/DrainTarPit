@@ -100,7 +100,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         bool left = true;
         if (_user == null || _user.IsDead() || !_user.IsAttached() ||
-            FAttachPoint.GetValue(_user) as Transform != StandPoint)
+            PumpUtil.AttachPointOf(_user) != StandPoint)
         {
             // left by some other route (teleport, another attach, destroyed, logout)
             ModLog.Info("Pump: player is no longer attached to the pump (dead=" + (_user != null && _user.IsDead()) +
@@ -275,7 +275,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     /// Detects the player animations, then moves the pump on: ends a finished phase, picks the next, starts it.
     private string AdvancePhase()
     {
-        string outcome = "running";
+        string outcome;
         if (!PlayerPumpAnimations.Ready)
         {
             PlayerPumpAnimations.TryDetect(_user);
@@ -355,7 +355,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             return;
         }
 
-        PumpHandIK.Release(_ikPlayer);
+        PumpUtil.ReleaseIk(_ikPlayer);
         _ikPlayer = null;
     }
 
@@ -389,19 +389,6 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
 
             return result;
-        }
-    }
-
-    internal static void Tell(Humanoid user, string msg)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("PumpController.Tell", Number2, $"PumpController.Tell(user={user}, msg={msg})");
-        }
-
-        if (user != null && !string.IsNullOrEmpty(msg))
-        {
-            user.Message(MessageHud.MessageType.Center, msg);
         }
     }
 }

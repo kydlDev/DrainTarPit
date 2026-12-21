@@ -32,7 +32,7 @@ internal static class PumpClips
             ModLog.Every("PumpClips.ClipOf", Number2, $"PumpClips.ClipOf(p={p})");
         }
 
-        string clip = null;
+        string clip;
         switch (p)
         {
             case PumpPhase.Enter:
@@ -52,6 +52,9 @@ internal static class PumpClips
                 break;
             case PumpPhase.Exit:
                 clip = "pumpexit";
+                break;
+            default:
+                clip = null; // PumpPhase.None has no clip
                 break;
         }
 
