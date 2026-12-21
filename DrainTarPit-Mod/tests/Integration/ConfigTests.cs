@@ -8,7 +8,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using BepInEx.Configuration;
-using UnityEngine;
 
 namespace DrainTarPit.Tests.Integration;
 
@@ -68,7 +67,7 @@ public class ConfigTests
     {
         object found = ModAssembly.GetStatic(Settings, field);
         // an action key is a KydlCore KyKey: its shortcut setting is the entry
-        System.Reflection.PropertyInfo setting = found.GetType().GetProperty("Setting");
+        PropertyInfo setting = found.GetType().GetProperty("Setting");
         return (ConfigEntryBase)(found is ConfigEntryBase || setting == null ? found : setting.GetValue(found, null));
     }
 

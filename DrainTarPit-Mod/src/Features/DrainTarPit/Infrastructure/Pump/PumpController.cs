@@ -2,10 +2,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using DrainTarPit.Building;
 using DrainTarPit.Core;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -261,6 +259,16 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         return handled;
     }
 
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.UseItem(user={user}, item={item})");
+        }
+
+        return false;
+    }
+
     /// One press of E (not held): false only while the mod is off, so the game's own use goes on (T-068: inert).
     private bool InteractPress(Player p, Humanoid user, bool alt)
     {
@@ -323,16 +331,6 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         {
             ModLog.Verbose($"PumpController.InteractMounted: p={p}, alt={alt}, inUse={InUse}, user={_user}");
         }
-    }
-
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"PumpController.UseItem(user={user}, item={item})");
-        }
-
-        return false;
     }
 
     /// Whose hand the IK follows: the local user, else the remote player seen pumping.

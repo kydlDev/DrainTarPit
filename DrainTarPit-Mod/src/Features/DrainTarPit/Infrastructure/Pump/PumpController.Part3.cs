@@ -54,8 +54,8 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    /// When the phase ends: never for the looping phases (Idle, Cycle), else the clip's length (at least 0.1 s); 0
-    /// when there is no clip.
+    /// When the phase ends: never for the looping phases (Idle, Cycle), else the clip's length (at least 0.1 s); 0 when
+    /// there is no clip.
     private float PhaseEndTime(string clip)
     {
         bool loops = _phase == PumpPhase.Idle || _phase == PumpPhase.Cycle;

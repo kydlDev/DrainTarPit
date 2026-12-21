@@ -262,7 +262,8 @@ internal static partial class ModSettings
             "Hold while scrolling to tilt the held piece up/down (pitch) instead of turning it (the gamepad has " +
             "TiltPad)").Context("placing");
         RollKey = KyKey.Bind(c, "Building", "RollKey", new KeyboardShortcut(KeyCode.LeftControl),
-            "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of pitching it")
+                "Hold together with TiltKey while scrolling to roll the piece around its own axis instead of " +
+                "pitching it")
             .Context("placing");
         TiltResetKey = KyKey.Bind(c, "Building", "TiltResetKey", new KeyboardShortcut(KeyCode.Backspace),
             "Resets pitch and roll of the held piece to flat").Context("placing");

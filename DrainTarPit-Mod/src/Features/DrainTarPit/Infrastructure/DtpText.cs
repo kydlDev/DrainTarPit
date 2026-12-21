@@ -93,9 +93,9 @@ internal static class DtpText
         }
 
         var d = new Dictionary<string, string>(En);
-        d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Shown.ToString())
-            .Replace("{1}", ModSettings.RollKey.Shown.ToString())
-            .Replace("{2}", ModSettings.TiltResetKey.Shown.ToString());
+        d["dtp_tilt_help"] = En["dtp_tilt_help"].Replace("{0}", ModSettings.TiltKey.Shown)
+            .Replace("{1}", ModSettings.RollKey.Shown)
+            .Replace("{2}", ModSettings.TiltResetKey.Shown);
         {
             Dictionary<string, string> withKeys = d;
             if (RuleLog.IsOn())

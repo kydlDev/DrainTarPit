@@ -83,7 +83,7 @@ internal static class PumpUtil
     /// The transform the player is attached to (the game's private m_attachPoint), null when there is none.
     internal static Transform AttachPointOf(Player p)
     {
-        Transform point = FAttachPoint.GetValue(p) as Transform;
+        var point = FAttachPoint.GetValue(p) as Transform;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpUtil.AttachPointOf", Number2, $"PumpUtil.AttachPointOf: p={p}, returns {point}");
