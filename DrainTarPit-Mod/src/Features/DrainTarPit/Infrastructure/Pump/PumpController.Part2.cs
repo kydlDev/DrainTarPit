@@ -324,9 +324,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         return outcome;
     }
 
-    // hold E = continuous pumping. Only the local player's button is read. user-approved suppression (2026-12-15),
-    // DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
+    // hold E = continuous pumping. Only the local player's button is read.
     private void ReadHold()
     {
         if (RuleLog.IsOn())
@@ -352,7 +350,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        bool down = ZInput.GetButton("Use") || ZInput.GetButton("JoyUse");
+        bool down = UseButtonDown();
         if (down && !_exitRequested)
         {
             if (_holdStart < 0f)
@@ -360,7 +358,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 _holdStart = Time.time;
             }
 
-            if (!_blockCycle && Time.time - _holdStart >= ModSettings.HoldToCycleSeconds.Value)
+            if (HoldReachedCycle())
             {
                 _wantCycle = true;
             }
@@ -372,7 +370,32 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             _blockCycle = false;
         }
     }
-#pragma warning restore S1541
+
+    /// The Use button of the keyboard / mouse or the controller is held.
+    private static bool UseButtonDown()
+    {
+        bool down = ZInput.GetButton("Use") || ZInput.GetButton("JoyUse");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.UseButtonDown", Number2, $"PumpController.UseButtonDown: returns {down}");
+        }
+
+        return down;
+    }
+
+    /// The hold has lasted long enough to start continuous pumping (and nothing blocks it).
+    private bool HoldReachedCycle()
+    {
+        bool reached = !_blockCycle && Time.time - _holdStart >= ModSettings.HoldToCycleSeconds.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.HoldReachedCycle", Number2,
+                $"PumpController.HoldReachedCycle: returns {reached} (blockCycle={_blockCycle}, " +
+                $"holdStart={_holdStart}, time={Time.time})");
+        }
+
+        return reached;
+    }
 
     // --- player clip state machine --------------------------------------------------------------------------------
     public void StartCycle()

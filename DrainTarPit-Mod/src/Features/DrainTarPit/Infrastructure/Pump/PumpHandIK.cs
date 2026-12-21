@@ -157,8 +157,6 @@ internal static class PumpHandIK
         PumpBones.Release(p);
     }
 
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
     private static float Hand(Animator a, bool isRight, Vector3 palmTarget, Transform handle, float w)
     {
         if (RuleLog.IsOn())
@@ -167,10 +165,8 @@ internal static class PumpHandIK
                 $"PumpHandIK.Hand(a={a}, isRight={isRight}, palmTarget={palmTarget}, handle={handle}, w={w})");
         }
 
-        Transform A = a.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
-        Transform B = a.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
-        Transform C = a.GetBoneTransform(isRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-        if (A == null || B == null || C == null)
+        Transform A, B, C;
+        if (!ArmBones(a, isRight, out A, out B, out C))
         {
             if (RuleLog.IsOn())
             {
@@ -189,16 +185,9 @@ internal static class PumpHandIK
         bool frame = ModSettings.HandRotate.Value && HandFrame(a, C, isRight, out f, out n, out palm);
 
         // 1) where must the wrist be so that the palm lands on the grip point once the hand is turned?
-        Vector3 wrist;
-        if (frame)
-        {
-            Quaternion turn = want * Quaternion.Inverse(Quaternion.LookRotation(f, n));
-            wrist = palmTarget - turn * (palm - C.position);
-        }
-        else
-        {
-            wrist = palmTarget - (C.position - B.position).normalized * WristToPalm;
-        }
+        Vector3 wrist = frame
+            ? WristFromFrame(palmTarget, want, C, f, n, palm)
+            : WristFromBones(palmTarget, B, C);
 
         // 2) arm
         float short_ = Arm(A, B, C, wrist, w, a.transform.right, isRight);
@@ -226,7 +215,64 @@ internal static class PumpHandIK
             return handValue;
         }
     }
-#pragma warning restore S1541
+
+    private static Transform Bone(Animator a, bool isRight, HumanBodyBones right, HumanBodyBones left)
+    {
+        Transform bone = a.GetBoneTransform(isRight ? right : left);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.Bone", Number2,
+                $"PumpHandIK.Bone: isRight={isRight}, right={right}, left={left}, bone={bone}");
+        }
+
+        return bone;
+    }
+
+    /// The upper arm, forearm and hand bones of one side; false when the rig lacks one of them.
+    private static bool ArmBones(Animator a, bool isRight, out Transform upper, out Transform lower, out Transform hand)
+    {
+        upper = Bone(a, isRight, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftUpperArm);
+        lower = Bone(a, isRight, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftLowerArm);
+        hand = Bone(a, isRight, HumanBodyBones.RightHand, HumanBodyBones.LeftHand);
+        bool complete = upper != null && lower != null && hand != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.ArmBones", Number2,
+                $"PumpHandIK.ArmBones: isRight={isRight}, upper={upper}, lower={lower}, hand={hand}, " +
+                $"complete={complete}");
+        }
+
+        return complete;
+    }
+
+    /// Wrist target when the hand frame is known: turn the palm onto the grip, then move the wrist by the same turn.
+    private static Vector3 WristFromFrame(Vector3 palmTarget, Quaternion want, Transform hand, Vector3 f, Vector3 n,
+        Vector3 palm)
+    {
+        Quaternion turn = want * Quaternion.Inverse(Quaternion.LookRotation(f, n));
+        Vector3 wristFrame = palmTarget - turn * (palm - hand.position);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.WristFromFrame", Number2,
+                $"PumpHandIK.WristFromFrame: palmTarget={palmTarget}, turn={turn}, returns {wristFrame}");
+        }
+
+        return wristFrame;
+    }
+
+    /// Wrist target for a rig without finger bones: a fixed palm length along the forearm.
+    private static Vector3 WristFromBones(Vector3 palmTarget, Transform lower, Transform hand)
+    {
+        Vector3 wristBones = palmTarget - (hand.position - lower.position).normalized * WristToPalm;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.WristFromBones", Number2,
+                $"PumpHandIK.WristFromBones: palmTarget={palmTarget}, WristToPalm={WristToPalm}, " +
+                $"returns {wristBones}");
+        }
+
+        return wristBones;
+    }
 
     /// Hand roll: the forearm takes part of it, the hand bone the rest.
     private static void RollHand(Animator a, Transform B, Transform C, bool isRight, Quaternion want, float w)
@@ -282,8 +328,6 @@ internal static class PumpHandIK
 
     /// Finger direction f (wrist -> middle knuckle), palm normal n (out of the palm) and palm centre, from the humanoid
     /// finger bones. false when the rig has no finger bones.
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
     private static bool HandFrame(Animator a, Transform hand, bool isRight, out Vector3 f, out Vector3 n,
         out Vector3 palm)
     {
@@ -295,12 +339,9 @@ internal static class PumpHandIK
 
         f = n = Vector3.zero;
         palm = hand.position;
-        Transform mid =
-            a.GetBoneTransform(isRight ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-        Transform idx =
-            a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
-        Transform lit =
-            a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+        Transform mid = Bone(a, isRight, HumanBodyBones.RightMiddleProximal, HumanBodyBones.LeftMiddleProximal);
+        Transform idx = Bone(a, isRight, HumanBodyBones.RightIndexProximal, HumanBodyBones.LeftIndexProximal);
+        Transform lit = Bone(a, isRight, HumanBodyBones.RightLittleProximal, HumanBodyBones.LeftLittleProximal);
         bool ok = mid != null && idx != null && lit != null;
         Vector3 toMid = ok ? mid.position - hand.position : Vector3.zero;
         ok = ok && toMid.sqrMagnitude >= Epsilon6;
@@ -314,12 +355,7 @@ internal static class PumpHandIK
 
         if (ok)
         {
-            n.Normalize();
-            if (!isRight)
-            {
-                n = -n;
-            }
-
+            n = FacingNormal(n, isRight);
             palm = hand.position + toMid * PalmCentre;
         }
 
@@ -331,7 +367,20 @@ internal static class PumpHandIK
 
         return ok;
     }
-#pragma warning restore S1541
+
+    /// Unit palm normal: the cross product points out of the right palm, the left hand is mirrored.
+    private static Vector3 FacingNormal(Vector3 n, bool isRight)
+    {
+        Vector3 unit = n.normalized;
+        Vector3 facing = isRight ? unit : -unit;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.FacingNormal", Number2,
+                $"PumpHandIK.FacingNormal: n={n}, isRight={isRight}, returns {facing}");
+        }
+
+        return facing;
+    }
 
     /// The part of rotation q that turns around `axis` (swing-twist split).
     private static Quaternion TwistAround(Quaternion q, Vector3 axis)
@@ -369,8 +418,6 @@ internal static class PumpHandIK
     }
 
     /// Two-bone IK: swings the upper arm and forearm so the wrist (hand bone) ends up on `wrist`.
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
     private static float Arm(Transform A, Transform B, Transform C, Vector3 wristTarget, float w, Vector3 side,
         bool isRight)
     {
@@ -404,38 +451,8 @@ internal static class PumpHandIK
         // The animated arm is moved around by the camera look-at / back bend every frame, which made the elbow jump.
         // Low-pass filtered on top.
         Vector3 outward = (isRight ? 1f : -1f) * side;
-        var hint = Vector3.ProjectOnPlane(Vector3.down + outward * 0.45f, dir);
-        if (hint.sqrMagnitude < Epsilon6)
-        {
-            hint = Vector3.ProjectOnPlane(outward, dir);
-        }
-
-        if (hint.sqrMagnitude < Epsilon6)
-        {
-            hint = Vector3.ProjectOnPlane(-A.up, dir);
-        }
-
-        hint.Normalize();
-        Vector3 want = hint;
-        Vector3 pole;
-        if (Poles.TryGetValue(A, out pole) && pole.sqrMagnitude > Epsilon6)
-        {
-            float k = 1f - Mathf.Exp(-PoleSmooth * Mathf.Max(Time.deltaTime, 0.001f));
-            pole = Vector3.Slerp(pole, want, k);
-        }
-        else
-        {
-            pole = want;
-        }
-
-        pole = Vector3.ProjectOnPlane(pole, dir);
-        if (pole.sqrMagnitude < Epsilon6)
-        {
-            pole = hint;
-        }
-
-        pole.Normalize();
-        Poles[A] = pole;
+        Vector3 hint = ElbowHint(A, dir, outward);
+        Vector3 pole = SmoothPole(A, hint, dir);
 
         float cosA = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f);
         float sinA = Mathf.Sqrt(1f - cosA * cosA);
@@ -460,5 +477,59 @@ internal static class PumpHandIK
             return armResult;
         }
     }
-#pragma warning restore S1541
+
+    /// Geometric elbow direction (down and a little outwards), perpendicular to the arm line `dir`.
+    private static Vector3 ElbowHint(Transform upper, Vector3 dir, Vector3 outward)
+    {
+        var hint = Vector3.ProjectOnPlane(Vector3.down + outward * 0.45f, dir);
+        if (hint.sqrMagnitude < Epsilon6)
+        {
+            hint = Vector3.ProjectOnPlane(outward, dir);
+        }
+
+        if (hint.sqrMagnitude < Epsilon6)
+        {
+            hint = Vector3.ProjectOnPlane(-upper.up, dir);
+        }
+
+        hint.Normalize();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.ElbowHint", Number2,
+                $"PumpHandIK.ElbowHint: dir={dir}, outward={outward}, returns {hint}");
+        }
+
+        return hint;
+    }
+
+    /// The elbow pole of this upper arm: the hint, low-pass filtered against the last frame's pole and stored.
+    private static Vector3 SmoothPole(Transform upper, Vector3 hint, Vector3 dir)
+    {
+        Vector3 pole;
+        if (Poles.TryGetValue(upper, out pole) && pole.sqrMagnitude > Epsilon6)
+        {
+            float k = 1f - Mathf.Exp(-PoleSmooth * Mathf.Max(Time.deltaTime, 0.001f));
+            pole = Vector3.Slerp(pole, hint, k);
+        }
+        else
+        {
+            pole = hint;
+        }
+
+        pole = Vector3.ProjectOnPlane(pole, dir);
+        if (pole.sqrMagnitude < Epsilon6)
+        {
+            pole = hint;
+        }
+
+        pole.Normalize();
+        Poles[upper] = pole;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpHandIK.SmoothPole", Number2,
+                $"PumpHandIK.SmoothPole: hint={hint}, dir={dir}, returns {pole}");
+        }
+
+        return pole;
+    }
 }

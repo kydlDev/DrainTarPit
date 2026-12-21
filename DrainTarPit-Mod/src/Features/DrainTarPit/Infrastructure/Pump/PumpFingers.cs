@@ -97,8 +97,6 @@ internal static class PumpFingers
 
     /// Thumb: the proximal bone is swung `spread` degrees away from the fist about the palm normal, then all three
     /// joints curl about the knuckle axis (same axis as the fingers) so the tip ends up under the bar.
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
     internal static void Thumb(Animator a, bool isRight, Vector3 f, Vector3 n, float curl, float spread)
     {
         if (RuleLog.IsOn())
@@ -121,10 +119,9 @@ internal static class PumpFingers
             return;
         }
 
-        Transform idx =
-            a.GetBoneTransform(isRight ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
-        Transform lit =
-            a.GetBoneTransform(isRight ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+        Transform idx = Proximal(a, isRight, HumanBodyBones.RightIndexProximal, HumanBodyBones.LeftIndexProximal);
+        Transform lit = Proximal(a, isRight, HumanBodyBones.RightLittleProximal, HumanBodyBones.LeftLittleProximal);
+        bool canSpread = CanSpread(spread, idx, lit);
         Vector3 axis = Vector3.Cross(f, n).normalized;
 
         for (int j = 0; j < chain.Length; j++)
@@ -136,7 +133,7 @@ internal static class PumpFingers
             }
 
             var delta = Quaternion.AngleAxis(ThumbAngles[j] * curl, axis);
-            if (j == 0 && spread > Epsilon0p001 && idx != null && lit != null)
+            if (j == 0 && canSpread)
             {
                 float sign = SpreadSign(a, chain, idx, lit, f, n);
 
@@ -146,7 +143,32 @@ internal static class PumpFingers
             PumpBones.ApplyDelta(bone, delta);
         }
     }
-#pragma warning restore S1541
+
+    /// The proximal finger bone of one side (index or little finger), null when the rig has none.
+    private static Transform Proximal(Animator a, bool isRight, HumanBodyBones right, HumanBodyBones left)
+    {
+        Transform bone = a.GetBoneTransform(isRight ? right : left);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFingers.Proximal", Number2,
+                $"PumpFingers.Proximal: isRight={isRight}, right={right}, left={left}, bone={bone}");
+        }
+
+        return bone;
+    }
+
+    /// The thumb is spread only when the spread is above the noise level and both reference fingers exist.
+    private static bool CanSpread(float spread, Transform idx, Transform lit)
+    {
+        bool can = spread > Epsilon0p001 && idx != null && lit != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpFingers.CanSpread", Number2,
+                $"PumpFingers.CanSpread: spread={spread}, idx={idx}, lit={lit}, returns {can}");
+        }
+
+        return can;
+    }
 
     /// Which way the thumb has to turn about the palm normal to move towards the thumb side of the hand: decided once
     /// per thumb (rotate a little, keep the direction that moves it that way).

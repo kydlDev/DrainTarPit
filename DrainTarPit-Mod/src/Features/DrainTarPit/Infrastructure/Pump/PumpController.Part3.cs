@@ -11,9 +11,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
     // Starts a phase: the player's clip and the lever's animator parameter change in this same call, so both begin
     // on the same frame. (Enter: lever "active" -> Enter; Push: lever "pump" trigger -> Push then Pull by itself;
-    // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.) user-approved suppression (2026-12-15),
-    // DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
+    // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.)
     private void StartPhase()
     {
         if (RuleLog.IsOn())
@@ -30,12 +28,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             PlayerPumpAnimations.Play(_user, clip);
         }
 
-        bool loops = _phase == PumpPhase.Idle || _phase == PumpPhase.Cycle;
-        _phaseEnd = 0f;
-        if (clip != null)
-        {
-            _phaseEnd = loops ? float.MaxValue : Time.time + Mathf.Max(Number0p1, PlayerPumpAnimations.Length(clip));
-        }
+        _phaseEnd = PhaseEndTime(clip);
 
         switch (_phase)
         {
@@ -49,15 +42,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 SetActive(false);
                 break;
             case PumpPhase.Cycle:
-                _cycleLen = PlayerPumpAnimations.Length("pumpcycle");
-                if (_cycleLen < Number0p2)
-                {
-                    _cycleLen = ModSettings.CycleStrokeSeconds.Value;
-                }
-
-                _cycleCheckAt = Time.time + _cycleLen - CycleLead;
-                _cycleStopping = false;
-                SetPumping(true);
+                StartCycleLoop();
                 break;
             default:
                 if (RuleLog.IsOn())
@@ -68,7 +53,46 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 break;
         }
     }
-#pragma warning restore S1541
+
+    /// When the phase ends: never for the looping phases (Idle, Cycle), else the clip's length (at least 0.1 s); 0
+    /// when there is no clip.
+    private float PhaseEndTime(string clip)
+    {
+        bool loops = _phase == PumpPhase.Idle || _phase == PumpPhase.Cycle;
+        float end = 0f;
+        if (clip != null)
+        {
+            end = loops ? float.MaxValue : Time.time + Mathf.Max(Number0p1, PlayerPumpAnimations.Length(clip));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.PhaseEndTime", Number2,
+                $"PumpController.PhaseEndTime: clip={clip}, phase={_phase}, loops={loops}, returns {end}");
+        }
+
+        return end;
+    }
+
+    /// The Cycle phase begins: one stroke lasts as long as the pumpcycle clip (or the setting when the clip is
+    /// unknown); the decision to go on is taken CycleLead before the loop ends.
+    private void StartCycleLoop()
+    {
+        _cycleLen = PlayerPumpAnimations.Length("pumpcycle");
+        if (_cycleLen < Number0p2)
+        {
+            _cycleLen = ModSettings.CycleStrokeSeconds.Value;
+        }
+
+        _cycleCheckAt = Time.time + _cycleLen - CycleLead;
+        _cycleStopping = false;
+        SetPumping(true);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.StartCycleLoop", Number2,
+                $"PumpController.StartCycleLoop: cycleLen={_cycleLen}, checkAt={_cycleCheckAt}");
+        }
+    }
 
     /// True when the player is no longer on the pump (left by some other route, or pushed too far away): the exit has
     /// been handled here.
@@ -105,20 +129,12 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     }
 
     // continuous pumping: one drain per loop; the decision to go on (or stop) is made just before the loop ends, so the
-    // lever's Cycle state (which only leaves at the end of a loop) and the player clip end together user-approved
-    // suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
+    // lever's Cycle state (which only leaves at the end of a loop) and the player clip end together
     private void ContinueCycle()
     {
-        if (_phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt)
+        if (CycleCheckDue())
         {
-            bool go = _wantCycle && !_exitRequested;
-            if (go && (!TryStroke(_user, PumpClips.CycleTiming(CycleLead)) || _lastDry))
-            {
-                go = false;
-                _wantCycle = false;
-                _blockCycle = true;
-            } // message was shown
+            bool go = CycleGoesOn();
 
             if (go)
             {
@@ -138,7 +154,42 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
         }
     }
-#pragma warning restore S1541
+
+    /// A Cycle loop is running and the moment to decide about the next one has come.
+    private bool CycleCheckDue()
+    {
+        bool due = _phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.CycleCheckDue", Number2,
+                $"PumpController.CycleCheckDue: returns {due} (started={_phaseStarted}, phase={_phase}, " +
+                $"stopping={_cycleStopping}, time={Time.time}, checkAt={_cycleCheckAt})");
+        }
+
+        return due;
+    }
+
+    /// Goes on with another loop while the button is held and the next stroke finds something to drain; a refused
+    /// stroke (TryStroke already told the player why) blocks cycling until the button is let go.
+    private bool CycleGoesOn()
+    {
+        bool go = _wantCycle && !_exitRequested;
+        if (go && (!TryStroke(_user, PumpClips.CycleTiming(CycleLead)) || _lastDry))
+        {
+            go = false;
+            _wantCycle = false;
+            _blockCycle = true;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.CycleGoesOn", Number2,
+                $"PumpController.CycleGoesOn: returns {go} (wantCycle={_wantCycle}, exitRequested={_exitRequested}, " +
+                $"lastDry={_lastDry}, blockCycle={_blockCycle})");
+        }
+
+        return go;
+    }
 
     /// The current phase has run its course: Exit finishes (true), Push goes on to Pull, the rest go back to Idle.
     private bool PhaseEnded()
@@ -222,8 +273,6 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     }
 
     /// Detects the player animations, then moves the pump on: ends a finished phase, picks the next, starts it.
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S3776
     private string AdvancePhase()
     {
         string outcome = "running";
@@ -243,23 +292,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
         else
         {
-            ContinueCycle();
-            if (_phaseStarted && Time.time >= _phaseEnd && PhaseEnded())
-            {
-                outcome = "phase ended";
-            }
-            else
-            {
-                if (_phase == PumpPhase.Idle)
-                {
-                    PickNext();
-                }
-
-                if (!_phaseStarted)
-                {
-                    StartPhase();
-                }
-            }
+            outcome = AdvanceRunning();
         }
 
         if (RuleLog.IsOn())
@@ -270,7 +303,37 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         return outcome;
     }
-#pragma warning restore S3776
+
+    /// The player animations are known: go on with the cycle, end a finished phase, or pick and start the next one.
+    private string AdvanceRunning()
+    {
+        string outcome = "running";
+        ContinueCycle();
+        if (_phaseStarted && Time.time >= _phaseEnd && PhaseEnded())
+        {
+            outcome = "phase ended";
+        }
+        else
+        {
+            if (_phase == PumpPhase.Idle)
+            {
+                PickNext();
+            }
+
+            if (!_phaseStarted)
+            {
+                StartPhase();
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PumpController.AdvanceRunning", Number2,
+                $"PumpController.AdvanceRunning: returns {outcome} (phase={_phase}, started={_phaseStarted})");
+        }
+
+        return outcome;
+    }
 
     // puts the fingers back once the hands are off the handle
     private void ReleaseIk()

@@ -245,17 +245,29 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    // user-approved suppression (2026-12-15), DrainTarPit pump code only: behaviour must not change
-#pragma warning disable S1541
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
         var p = user as Player;
         bool handled = !hold; // continuous pumping reads the button itself (Update), not Interact(hold)
-        if (hold)
+        if (!hold)
         {
-            // nothing: see above
+            handled = InteractPress(p, user, alt);
         }
-        else if (!ModSettings.On)
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"PumpController.Interact: returns {handled} - inputs (user={user}, hold={hold}, alt={alt})");
+        }
+
+        return handled;
+    }
+
+    /// One press of E (not held): false only while the mod is off, so the game's own use goes on (T-068: inert).
+    private bool InteractPress(Player p, Humanoid user, bool alt)
+    {
+        bool handled = true;
+        if (!ModSettings.On)
         {
             if (p != null)
             {
@@ -263,13 +275,29 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             }
 
             ModLog.Verbose($"Pump: E ignored, [General] Enable Mod is off (mod on={ModSettings.On})");
-            handled = false; // T-068: inert
+            handled = false;
         }
         else if (StandPoint == null || p == null) // no stand point in the prefab: old behaviour, no mounting
         {
             InteractUnmounted(user, alt);
         }
-        else if (!InUse)
+        else
+        {
+            InteractMounted(p, user, alt);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PumpController.InteractPress: returns {handled} - inputs (p={p}, alt={alt})");
+        }
+
+        return handled;
+    }
+
+    /// A player presses E on a pump that has a stand point: mount when free, report when taken, else pump or exit.
+    private void InteractMounted(Player p, Humanoid user, bool alt)
+    {
+        if (!InUse)
         {
             InteractFree(p, alt);
         }
@@ -295,13 +323,9 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose(
-                $"PumpController.Interact: returns {handled} - inputs (user={user}, hold={hold}, alt={alt})");
+            ModLog.Verbose($"PumpController.InteractMounted: p={p}, alt={alt}, inUse={InUse}, user={_user}");
         }
-
-        return handled;
     }
-#pragma warning restore S1541
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
