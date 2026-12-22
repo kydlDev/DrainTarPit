@@ -200,21 +200,19 @@ namespace DrainTarPit.Pump
                     if (times[k] < 1.62f || times[k] > 2.45f) continue;
                     Func<Vector3, string> f = v => v.x.ToString("F3") + "," + v.y.ToString("F3") + ","
                         + v.z.ToString("F3");
-                    tr.AppendLine(times[k].ToString("F3") + " | " + f(pre[k][0]) + " -> " + f(samples[k][0]) + " |" +
-                        " " + f(ipos[k]) + " | " + f(pre[k][2]) + " -> " + f(samples[k][2]) + " |" +
+                    tr.AppendLine(times[k].ToString("F3") + " | " + f(pre[k][0]) + " -> " + f(samples[k][0]) + " " +
+                        "| " + f(ipos[k]) + " | " + f(pre[k][2]) + " -> " + f(samples[k][2]) + " |" +
                             " " + f(pre[k][5]) + " -> " + f(samples[k][5]) + " | " + ikws[k].ToString("F2"));
                 }
                 Report.AppendLine(tr.ToString());
             }
             { var sb0 = new StringBuilder("V" + Variant + " PRE-IK anim " +
-                "travel" +
-                    ":"); for (int p = 0; p < names.Length; p++) { float mn = 1e9f,
+                "travel:"); for (int p = 0; p < names.Length; p++) { float mn = 1e9f,
                         mx = -1e9f; foreach (var s in pre) { mn = Mathf.Min(mn, s[p].y); mx = Mathf.Max(mx,
                             s[p].y); } sb0.Append("  " + names[p] + " yRange "
                                 + (mx - mn).ToString("F3")); } Report.AppendLine(sb0.ToString()); }
             { var gl = new StringBuilder("V" + Variant + " ONE-FRAME GLITCHES in animator output (hips jump >8cm and " +
-                "back)" +
-                    ":"); int n = 0; for (int k = 1; k < pre.Count - 1; k++) { float a = pre[k][5].y - pre[k - 1][5].y,
+                "back):"); int n = 0; for (int k = 1; k < pre.Count - 1; k++) { float a = pre[k][5].y - pre[k - 1][5].y,
                         b = pre[k + 1][5].y - pre[k][5].y; if (Mathf.Abs(a) > 0.08f && Mathf.Abs(b) > 0.08f
                             && a * b < 0f) { gl.Append(" t="
                                 + times[k].ToString("F2")); n++; } } Report.AppendLine(gl.ToString() + " count=" + n); }
@@ -234,8 +232,8 @@ namespace DrainTarPit.Pump
                         float a = (v1 - v0).magnitude / dt; if (a > maxA) { maxA = a; at = times[k]; }
                         if (v1.magnitude > 0.03f && v0.magnitude > 0.03f && Vector3.Dot(v1, v0) < 0f) rev++;
                     }
-                    sb.Append("  " + names[p] + " acc " + maxA.ToString("F0") + "@" + at.ToString("F2") + " rev" +
-                        " " + rev);
+                    sb.Append("  " + names[p] + " acc " + maxA.ToString("F0") + "@" + at.ToString("F2") + " " +
+                        "rev " + rev);
                 }
                 Report.AppendLine(sb.ToString());
             }

@@ -21,10 +21,9 @@ namespace DrainTarPit.Effects;
 ///     splash from WaterAndTarPools' bundle). Without pump_up a synthesised sound is used. Droplets are a code-built
 ///     ParticleSystem. Everything is skipped on a dedicated server / -nographics (nothing to show or hear there;
 ///     connected players get them on their own PCs) and while [General] Enable Mod is off; sounds also need [Effects]
-///     SoundEffects.
-///     Split by responsibility (T-016): this class = the public entry points (Stroke, Pour, PourWhenArrives, Preload);
-///     PumpFxSound = recordings, voices and the synthesised fallback; PumpFxStream = the spurt / splashes / puddle /
-///     droplets particle systems.
+///     SoundEffects. Split by responsibility (T-016): this class = the public entry points (Stroke, Pour,
+///     PourWhenArrives, Preload); PumpFxSound = recordings, voices and the synthesised fallback; PumpFxStream = the
+///     spurt / splashes / puddle / droplets particle systems.
 /// </summary>
 internal static class PumpFx
 {

@@ -94,9 +94,7 @@ internal static partial class PumpFxSound
     /// The recording `key`: from DrainTarPit's asset bundle, or one another mod handed in (PoolHooks.Clips:
     /// WaterAndTarPools' water splash). null when it does not exist anywhere (logged once). T-073: nothing is written
     /// to disk any more - the .ogg files used to be embedded in the DLL, written to the temp folder and read back with
-    /// UnityWebRequest, which looks like a "dropper" to virus
-    /// scanners;
-    /// they are in the bundles now.
+    /// UnityWebRequest, which looks like a "dropper" to virus scanners; they are in the bundles now.
     internal static AudioClip Clip(string key)
     {
         AudioClip c;
@@ -444,8 +442,8 @@ internal static partial class PumpFxSound
         catch (Exception ex)
         {
             ModLog.Verbose(
-                $"PumpFxSound.Analyze: {ex.GetType().FullName}: {ex.Message} while reading the samples " +
-                $"of {clip.name} - analysis left as it is");
+                $"PumpFxSound.Analyze: {ex.GetType().FullName}: {ex.Message} while reading the samples of " +
+                $"{clip.name} - analysis left as it is");
         }
 
         Analysis[clip] = r;

@@ -69,8 +69,8 @@ internal static class PumpHandBones
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpHandBones.WristFromBones", Number2,
-                $"PumpHandBones.WristFromBones: palmTarget={palmTarget}, WristToPalm={WristToPalm}, " +
-                $"returns {wristBones}");
+                $"PumpHandBones.WristFromBones: palmTarget={palmTarget}, WristToPalm={WristToPalm}, returns " +
+                $"{wristBones}");
         }
 
         return wristBones;

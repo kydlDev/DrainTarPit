@@ -33,8 +33,7 @@ internal static partial class ModSettings
         DrainRadius = c.Bind("Drain", "DrainRadius", Number4,
             new ConfigDescription(
                 "Meters around the strainer that tar is pulled from. The pull is strongest at the strainer and fades " +
-                "towards the edge, so the pit gets a funnel instead of a flat hole; tar outside the radius flows " +
-                "in.",
+                "towards the edge, so the pit gets a funnel instead of a flat hole; tar outside the radius flows in.",
                 new AcceptableValueRange<float>(0.25f, 8f)));
         StrainerSearchRadius = c.Bind("Drain", "StrainerSearchRadius", 1f,
             new ConfigDescription(

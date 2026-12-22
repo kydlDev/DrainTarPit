@@ -151,8 +151,7 @@ internal static partial class TarPitDrain
             {
                 ModLog.Every("TarPitDrain.RequestDrain:68", Number2,
                     $"TarPitDrain.RequestDrain: returns (line 140) - inputs (v={v}, center={center}, " +
-                    $"radius={radius}, " +
-                    $"volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})");
+                    $"radius={radius}, volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})");
             }
 
             return;

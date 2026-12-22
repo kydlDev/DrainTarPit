@@ -82,8 +82,8 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<bool> BendToReach = new("Pump", "BendToReach", true,
         "When the hands cannot reach the lever handle (typically at the bottom of the stroke), bend the player to " +
-        "get there: first forward from the back (spine), then down at the knees. The bend follows the lever, so " +
-        "it is deepest when the lever is down. Turn off for the plain clips.");
+        "get there: first forward from the back (spine), then down at the knees. The bend follows the lever, so it " +
+        "is deepest when the lever is down. Turn off for the plain clips.");
 
     internal static readonly Tunable<float> MaxBackBend = new("Pump", "MaxBackBend", 45f, 0f, 90f,
         "Most (degrees, spread over spine / chest / upper chest) the player may bend forward from the back to reach " +
@@ -94,8 +94,8 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> HipLock = new("Pump", "HipLock", 0.85f, 0f, 1f,
         "How much the hips are held still while pumping (0 = they follow the clips like before, 1 = fixed at their " +
-        "calm position; the feet stay planted by leg IK). The stroke then comes from the upper body: the back " +
-        "bends towards the lever and the arms push. Needs BendToReach.");
+        "calm position; the feet stay planted by leg IK). The stroke then comes from the upper body: the back bends " +
+        "towards the lever and the arms push. Needs BendToReach.");
 
     internal static readonly Tunable<float> BendSmooth = new("Pump", "BendSmooth", 8f, 0.5f, 30f,
         "How fast (1/s) the back bend follows the lever. Lower = softer, more rounded movement; higher = snappier.");
@@ -131,7 +131,7 @@ internal static partial class ModSettings
         // value is carried over
         AutoReach = c.Bind("Drain", "AutoReach", Old(c, "General", "AutoReach"),
             "While pumping, move the player just far enough towards the lever (and, only if that is not enough, up) " +
-            "for both hands to reach the handle at the top of the stroke. Turn off to use StandHeight / " +
-            "StandForward only.");
+            "for both hands to reach the handle at the top of the stroke. Turn off to use StandHeight / StandForward " +
+            "only.");
     }
 }

@@ -212,8 +212,8 @@ internal static partial class TarPitDrain
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("TarPitDrain.RefillTick:181", Number2,
-                        $"TarPitDrain.RefillTick: returns (line 410) - nothing to add (deficit={deficit}, " +
-                        $"add={add}, v={v}, dt={dt})");
+                        $"TarPitDrain.RefillTick: returns (line 410) - nothing to add (deficit={deficit}, add={add}, " +
+                        $"v={v}, dt={dt})");
                 }
 
                 return;

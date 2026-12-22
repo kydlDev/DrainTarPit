@@ -19,8 +19,7 @@ internal static class BundleLoader
         {
             ModLog.Verbose(
                 $"BundleLoader.Load: looking for the bundle '{Plugin.BundleName}' (embedded resource first, then the " +
-                $"file " +
-                $"next to the DLL)");
+                $"file next to the DLL)");
         }
 
         Assembly asm = typeof(BundleLoader).Assembly;

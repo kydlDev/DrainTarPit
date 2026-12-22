@@ -13,9 +13,8 @@ namespace DrainTarPit;
 ///     ALREADY IN THE WORLD are shown. Applies at once to every loaded hose (config manager or a saved .cfg) and on
 ///     every load. It never touches what a hose has stored, and it does not decide the look of a hose being built.
 ///     [Build Time Hose Visuals] the look a hose gets at the moment it is built. Stored on that hose (its ZDO) and
-///     never
-///     changed afterwards by anything;
-///     changing these settings only affects hoses built from then on, never already built ones.
+///     never changed afterwards by anything; changing these settings only affects hoses built from then on, never
+///     already built ones.
 /// </summary>
 internal static class ModSettingsHose
 {
@@ -35,11 +34,10 @@ internal static class ModSettingsHose
             "built with.");
         WorldHoseStyle = c.Bind(WorldSection, "World Hose Style", WorldHoseStyleOption.Default,
             "How all hoses (straight + elbow) already built in the world are shown. Default = each hose shows the " +
-            "style and opacity it was built with " +
-            "(its own Build Hose Style / Build Hose Opacity). Transparent = every hose see-through with World Hose " +
-            "Opacity. Solid = every hose opaque. " +
-            "Applies right away to all loaded hoses and on every world load; it never changes what a hose has " +
-            "stored, so going back to Default restores each hose's own look.");
+            "style and opacity it was built with (its own Build Hose Style / Build Hose Opacity). Transparent = " +
+            "every hose see-through with World Hose Opacity. Solid = every hose opaque. Applies right away to all " +
+            "loaded hoses and on every world load; it never changes what a hose has stored, so going back to Default " +
+            "restores each hose's own look.");
         WorldHoseOpacity = c.Bind(WorldSection, "World Hose Opacity", Number0p45,
             new ConfigDescription(
                 "Opacity of all hoses in the world while World Hose Style = Transparent (0 = invisible, 1 = solid). " +
@@ -49,13 +47,12 @@ internal static class ModSettingsHose
             "Use the settings below for the look of hoses you build. Off = new hoses are built solid.");
         BuildHoseStyle = c.Bind(BuildSection, "Build Hose Style", HoseStyleOption.Solid,
             "Style of a hose at the moment you build it: Transparent (the tar / water can be seen moving through it) " +
-            "or Solid. Stored on that hose for good. " +
-            "A change only affects hoses built from then on; hoses already built keep the style they were built with.");
+            "or Solid. Stored on that hose for good. A change only affects hoses built from then on; hoses already " +
+            "built keep the style they were built with.");
         BuildHoseOpacity = c.Bind(BuildSection, "Build Hose Opacity", Number0p45,
             new ConfigDescription(
                 "Opacity of a hose built with Build Hose Style = Transparent (0 = invisible, 1 = solid). Stored on " +
-                "that hose for good; " +
-                "a change only affects hoses built from then on.",
+                "that hose for good; a change only affects hoses built from then on.",
                 new AcceptableValueRange<float>(0f, 1f)));
     }
 

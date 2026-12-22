@@ -160,8 +160,7 @@ internal static partial class ModSettings
     internal static bool DrainOn => On && (DrainEnable == null || DrainEnable.Value);
 
     /// Hose looks: with the section switched off the defaults apply (World: every hose shows the look it was built
-    /// with;
-    /// Build: solid).
+    /// with; Build: solid).
     internal static WorldHoseStyleOption EffWorldStyle => WorldHoseEnable == null || WorldHoseEnable.Value
         ? WorldHoseStyle.Value
         : WorldHoseStyleOption.Default;
@@ -309,8 +308,8 @@ internal static partial class ModSettings
         NozzleFlowAmount = c.Bind("Effects", "NozzleFlowAmount", 1f,
             new ConfigDescription(
                 "How much liquid visibly pours out of the nozzle on every stroke (a falling stream, splashes where " +
-                "it lands and a puddle that fades). 0 = off, 1 = default, 4 = a lot. Shown to every player near " +
-                "the pump.",
+                "it lands and a puddle that fades). 0 = off, 1 = default, 4 = a lot. Shown to every player near the " +
+                "pump.",
                 new AcceptableValueRange<float>(0f, 4f)));
         NozzlePuddle = c.Bind("Effects", "NozzlePuddle", true,
             "Show a small puddle on the ground where the stream lands (it spreads and fades after a few seconds). " +
@@ -328,8 +327,7 @@ internal static partial class ModSettings
         PourSoundOffset = c.Bind("Effects", "PourSoundOffset", 0f,
             new ConfigDescription(
                 "Fine tuning (seconds) of the pour sound against the stream at the nozzle. Negative = the sound " +
-                "comes earlier, positive = later. Use it if your audio output has a delay (Bluetooth, large " +
-                "buffers).",
+                "comes earlier, positive = later. Use it if your audio output has a delay (Bluetooth, large buffers).",
                 new AcceptableValueRange<float>(-Number0p5, 0.5f)));
     }
 

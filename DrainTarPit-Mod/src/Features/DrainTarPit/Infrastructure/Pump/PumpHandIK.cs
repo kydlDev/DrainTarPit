@@ -86,8 +86,8 @@ internal static class PumpHandIK
             {
                 _warned = true;
                 ModLog.Warn(
-                    $"Pump hand IK: player animator is not humanoid - hands will not be pinned to the lever " +
-                    $"(player {p.GetPlayerName()}).");
+                    $"Pump hand IK: player animator is not humanoid - hands will not be pinned to the lever (player " +
+                    $"{p.GetPlayerName()}).");
             }
 
             return 0f;

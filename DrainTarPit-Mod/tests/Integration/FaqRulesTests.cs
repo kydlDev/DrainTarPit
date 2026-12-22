@@ -8,9 +8,9 @@ namespace DrainTarPit.Tests.Integration;
 /// <summary>
 ///     PROJECT_RULES 41 (user, 2026-11-26): every mod ships at least 10 FAQ files in faq\ (Hexium shows them next to
 ///     the mod page). The README may be trimmed so that how-to / troubleshooting / multiplayer answers move into the
-///     FAQ. Hexium's format: faq\*.md or faq\ <Section>
-///         \*.md, the first line is ONE short question (shown as the title), the answer below it, Windows-safe names,
-///         at most 100 files. The one exception: KydlTools (the user's development mod, never released).
+///     FAQ. Hexium's format: faq\*.md or faq\&lt;Section&gt;\*.md, the first line is ONE short question (shown as the
+///     title), the answer below it, Windows-safe names, at most 100 files. The one exception: KydlTools (the user's
+///     development mod, never released).
 /// </summary>
 [TestFixture]
 public class FaqRulesTests
@@ -28,7 +28,7 @@ public class FaqRulesTests
     [Test]
     public void Faq_HasAtLeastTenFiles()
     {
-        if ("DrainTarPit" == "KydlTools")
+        if (Path.GetFileName(TestPaths.ProjectRoot.TrimEnd('\\', '/')) == "KydlTools")
         {
             Assert.Ignore("KydlTools is never released: no FAQ minimum");
         }

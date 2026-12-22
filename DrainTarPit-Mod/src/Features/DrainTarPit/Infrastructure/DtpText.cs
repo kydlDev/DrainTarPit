@@ -7,8 +7,8 @@ using KydlCore.Common;
 namespace DrainTarPit;
 
 /// <summary>
-///     The player-facing English text of DrainTarPit (pieces, hover texts, messages). Keys start with dtp_;
-///     registered with KydlCore.Common.Loc in Plugin.Awake. (The pool menu and sign texts moved to WaterAndTarPools.)
+///     The player-facing English text of DrainTarPit (pieces, hover texts, messages). Keys start with dtp_; registered
+///     with KydlCore.Common.Loc in Plugin.Awake. (The pool menu and sign texts moved to WaterAndTarPools.)
 /// </summary>
 internal static class DtpText
 {

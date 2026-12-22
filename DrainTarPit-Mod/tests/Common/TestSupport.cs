@@ -51,16 +51,16 @@ internal static class TestPaths
     /// The TestLab suite folder of this mod.
     public static string SuiteDir => Path.Combine(TestsRoot, "TestLab", "suites", "DrainTarPit");
 
-    /// Game / BepInEx DLLs: the central <workspace>
-    ///     \Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed folder).
+    /// Game / BepInEx DLLs: the central &lt;workspace&gt;\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's
+    /// Managed folder).
     public static string RefDir =>
         Env("KYDL_REF_DIR") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref"));
 
     /// The built mod (the copy in assets\ is the real one, MIGRATION_DECISIONS A8). KYDL_MOD_DLL overrides.
     public static string ModDll => Env("KYDL_MOD_DLL") ?? Path.Combine(ModDir, "assets", "DrainTarPit.dll");
 
-    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project ( <workspace>
-    ///     \KydlCore). KYDL_CORE_DLL overrides.
+    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (&lt;workspace&gt;\KydlCore).
+    /// KYDL_CORE_DLL overrides.
     public static string CoreDll
     {
         get

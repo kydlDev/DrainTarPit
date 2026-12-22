@@ -108,8 +108,8 @@ internal static class ModSettingsCommaFix
             CultureInfo.InvariantCulture, out meant);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ModSettingsCommaFix.FixCommaLine: returns (fix={parsed}) - inputs " +
-                           $"(section={section}, line={line}, numeric={numeric}, meant={meant})");
+            ModLog.Verbose($"ModSettingsCommaFix.FixCommaLine: returns (fix={parsed}) - inputs (section={section}, " +
+                           $"line={line}, numeric={numeric}, meant={meant})");
         }
 
         if (parsed)

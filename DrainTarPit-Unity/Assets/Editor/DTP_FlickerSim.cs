@@ -17,8 +17,8 @@ public static string Diag()
         var go = UnityEngine.Object.Instantiate(fbx); go.hideFlags = HideFlags.HideAndDontSave;
         var animator = go.GetComponentInChildren<Animator>();
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("animator on " + animator.gameObject.name + " enabled=" + animator.enabled + " isHuman" +
-            "=" + animator.isHuman + " init=" + animator.isInitialized);
+        sb.AppendLine("animator on " + animator.gameObject.name + " enabled=" + animator.enabled + " " +
+            "isHuman=" + animator.isHuman + " init=" + animator.isInitialized);
         var b = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         sb.AppendLine("before: " + b.localRotation.eulerAngles);
         var graph = PlayableGraph.Create("t"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);

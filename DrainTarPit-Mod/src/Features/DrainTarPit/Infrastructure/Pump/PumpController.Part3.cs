@@ -9,9 +9,9 @@ namespace DrainTarPit.Pump;
 
 public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 {
-    // Starts a phase: the player's clip and the lever's animator parameter change in this same call, so both begin
-    // on the same frame. (Enter: lever "active" -> Enter; Push: lever "pump" trigger -> Push then Pull by itself;
-    // Cycle: lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.)
+    // Starts a phase: the player's clip and the lever's animator parameter change in this same call, so both begin on
+    // the same frame. (Enter: lever "active" -> Enter; Push: lever "pump" trigger -> Push then Pull by itself; Cycle:
+    // lever "pumping" -> Cycle loop; Exit: lever "active" off -> Exit.)
     private void StartPhase()
     {
         if (RuleLog.IsOn())

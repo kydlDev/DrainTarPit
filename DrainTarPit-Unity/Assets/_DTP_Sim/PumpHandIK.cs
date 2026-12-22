@@ -6,12 +6,12 @@ namespace DrainTarPit.Pump
     /// <summary>
     /// Keeps the mounted player's hands on the lever handle. The player clips are authored for an average body, so on
     /// other bodies (and with the lever moving) the hands drift through the handle. After the animators have run:
-    ///   1. each hand gets a grip point on the handle bar (overhand: palm on top of the bar),
-    ///   2. a two-bone IK (upper arm + forearm, humanoid bones) puts the wrist where the palm lands on that point,
-    ///   3. half of the wrist roll is moved onto the forearm (no candy-wrapper wrist), the hand is turned palm-down
-    ///   with the
-    ///      fingers pointing along the lever,
-    ///   4. the four fingers curl around the bar.
+    /// 1. each hand gets a grip point on the handle bar (overhand: palm on top of the bar),
+    /// 2. a two-bone IK (upper arm + forearm, humanoid bones) puts the wrist where the palm lands on that point,
+    /// 3. half of the wrist roll is moved onto the forearm (no candy-wrapper wrist), the hand is turned palm-down with
+    /// the fingers pointing along the lever,
+    /// 4. the four fingers curl around the bar.
+    ///
     /// Done by rotating the bones in LateUpdate, so it does not depend on the player controller having an IK pass.
     ///
     /// Grip points = the lever's interact_point +- GripSpread along the handle (left/right is decided by where the
@@ -337,9 +337,11 @@ namespace DrainTarPit.Pump
         // enough the hips sink (MaxKneeBend m) with the feet kept on the ground by a two-bone leg IK. The amounts are
         // found per frame (bisection on how far the hands are out of reach) and smoothed, so the player follows the
         // lever down and up.
-        // smoothed { back degrees, hip drop m }
+
+        // smoothed: back bend in degrees, hip drop in metres
         static readonly Dictionary<Animator, float[]> BendState = new();
-        // hips: { animator's local position, what we set }
+
+        // hips: the animator's local position, then what we set
         static readonly Dictionary<Transform, Vector3[]> HipPos = new();
         static readonly Transform[] BB = new Transform[3];
         static readonly float[] BW = { 0.4f, 0.35f, 0.25f };

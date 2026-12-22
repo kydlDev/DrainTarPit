@@ -13,7 +13,7 @@ public static class DrainTarPitBundleBuilder
         Directory.CreateDirectory(outDir);
         var m = BuildPipeline.BuildAssetBundles(outDir, BuildAssetBundleOptions.UncompressedAssetBundle,
             BuildTarget.StandaloneWindows64);
-        Debug.Log("[DrainTarPit] Bundles built to " + outDir + " :" +
-            " " + string.Join(", ", m == null ? new string[0] : m.GetAllAssetBundles()));
+        Debug.Log("[DrainTarPit] Bundles built to " + outDir + " " +
+            ": " + string.Join(", ", m == null ? new string[0] : m.GetAllAssetBundles()));
     }
 }

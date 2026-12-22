@@ -80,8 +80,8 @@ internal static partial class TarFlow
             }
         }
 
-        ModLog.Verbose("TarFlow: hose water colour set from the " + look.Key + " water style" +
-                       ": colour " + col + ", glow " + glow);
+        ModLog.Verbose("TarFlow: hose water colour set from the " + look.Key + " water style: " +
+                       "colour " + col + ", glow " + glow);
     }
 
     // --- path tracing

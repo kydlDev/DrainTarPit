@@ -354,8 +354,8 @@ internal static partial class TarPitTracking
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TarPitTracking.AdoptCharacter:skip", Number2,
-                    $"TarPitTracking.AdoptCharacter: returns (not submerged or refused) - " +
-                    $"inputs (c={c}, submerged={col != null})");
+                    $"TarPitTracking.AdoptCharacter: returns (not submerged or refused) - inputs (c={c}, " +
+                    $"submerged={col != null})");
             }
 
             return;

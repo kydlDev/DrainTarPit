@@ -296,8 +296,8 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"PumpController.OnUsePressed: returns {outcome} (phase={_phase}, " +
-                           $"exit requested={_exitRequested})");
+            ModLog.Verbose($"PumpController.OnUsePressed: returns {outcome} (phase={_phase}, exit " +
+                           $"requested={_exitRequested})");
         }
     }
 
@@ -317,8 +317,8 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"PumpController.StrokeWithoutClips: returns {outcome} " +
-                           $"(Time.time={Time.time}, readyAt={_noClipStrokeReadyAt})");
+            ModLog.Verbose($"PumpController.StrokeWithoutClips: returns {outcome} (Time.time={Time.time}, " +
+                           $"readyAt={_noClipStrokeReadyAt})");
         }
 
         return outcome;
@@ -342,8 +342,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
                 {
                     ModLog.Every("PumpController.ReadHold:254", Number2,
                         $"PumpController.ReadHold: returns (line 768) - when _user != Player.m_localPlayer || " +
-                        $"!PumpUtil.InputAllowed(_user): _user={_user}, " +
-                        $"Player.m_localPlayer={Player.m_localPlayer}");
+                        $"!PumpUtil.InputAllowed(_user): _user={_user}, Player.m_localPlayer={Player.m_localPlayer}");
                 }
 
                 return;

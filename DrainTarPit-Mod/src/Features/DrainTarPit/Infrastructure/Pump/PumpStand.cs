@@ -8,8 +8,8 @@ using UnityEngine;
 namespace DrainTarPit.Pump;
 
 /// Where the mounted player stands: stand_point at its prefab position + the configured offsets (StandHeight /
-/// StandForward / StandSide)
-/// + the AutoReach shift. The player is attached to stand_point, so moving it moves the player.
+/// StandForward / StandSide) + the AutoReach shift. The player is attached to stand_point, so moving it moves the
+/// player.
 internal sealed class PumpStand
 {
     private const double Number2 = 2d;

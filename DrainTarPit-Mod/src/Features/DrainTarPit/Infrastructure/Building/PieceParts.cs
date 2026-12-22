@@ -124,12 +124,11 @@ internal static class PieceParts
             {
                 mc.enabled = false;
                 ModLog.Verbose(
-                    $"PieceSetup: {ex.GetType().FullName}: {ex.Message} while destroying a MeshCollider " +
-                    $"on {prefab.name} - disabled it instead");
+                    $"PieceSetup: {ex.GetType().FullName}: {ex.Message} while destroying a MeshCollider on " +
+                    $"{prefab.name} - disabled it instead");
             }
 
-            ModLog.Verbose("Replaced MeshCollider on " + prefab.name + " with a " +
-                           "primitive collider.");
+            ModLog.Verbose("Replaced MeshCollider on " + prefab.name + " with a primitive collider.");
         }
     }
 }
