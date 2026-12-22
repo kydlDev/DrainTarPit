@@ -15,16 +15,15 @@ internal static partial class TarLevel
     {
         private const double Number24 = 2d;
 
-        /// True when the call is one this patch tracks: a float level and a Tar or Water LiquidType (water pools write
-        /// m_waterLevel the same way, and compete with the ocean's WaterVolume).
-        private static bool IsTracked(Character instance, object[] args)
+        /// True when the call is one this patch tracks: a Tar or Water level (water pools write m_waterLevel the same
+        /// way, and compete with the ocean's WaterVolume).
+        private static bool IsTracked(Character instance, LiquidType type)
         {
-            bool shaped = instance != null && args != null && args.Length >= 2 && args[0] is float;
-            bool tracked = shaped && args[1] is LiquidType type && (type == LiquidType.Tar || type == LiquidType.Water);
+            bool tracked = instance != null && (type == LiquidType.Tar || type == LiquidType.Water);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Patch_SetLiquidLevel.IsTracked", Number24,
-                    $"Patch_SetLiquidLevel.IsTracked: returns {tracked} (instance={instance}, args={args})");
+                    $"Patch_SetLiquidLevel.IsTracked: returns {tracked} (instance={instance}, type={type})");
             }
 
             return tracked;
@@ -50,21 +49,21 @@ internal static partial class TarLevel
             }
         }
 
-        // __args: { float level, LiquidType type, Component liquidSurface } (parameter names differ between game
-        // versions, so they are read by position)
-        internal static bool Prefix(Character __instance, object[] __args)
+        // __0 = level, __1 = type: read by position (the parameter names differ between game versions). Not __args: it
+        // makes an array and two boxes per call, about 30 times per frame.
+        internal static bool Prefix(Character __instance, float __0, LiquidType __1)
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Patch_SetLiquidLevel.Prefix", Number24,
-                    $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, __args={__args})");
+                    $"Patch_SetLiquidLevel.Prefix(__instance={__instance}, level={__0}, type={__1})");
             }
 
             bool pass = true;
-            if (IsTracked(__instance, __args))
+            if (IsTracked(__instance, __1))
             {
-                bool water = (LiquidType)__args[1] == LiquidType.Water;
-                float level = (float)__args[0];
+                bool water = __1 == LiquidType.Water;
+                float level = __0;
                 Stamp st = Stamps.GetOrCreateValue(__instance);
                 float now = Time.fixedTime;
                 float lastTime = water ? st.WaterTime : st.Time, lastLevel = water ? st.WaterLevel : st.Level;
@@ -86,7 +85,7 @@ internal static partial class TarLevel
             {
                 ModLog.Every("Patch_SetLiquidLevel.Prefix:34", Number24,
                     $"Patch_SetLiquidLevel.Prefix: returns {pass} (line 118) - inputs (__instance={__instance}, " +
-                    $"__args={__args})");
+                    $"level={__0}, type={__1})");
             }
 
             return pass;
