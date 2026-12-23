@@ -131,7 +131,6 @@ internal static partial class ModSettings
         // value is carried over
         AutoReach = c.Bind("Drain", "AutoReach", Old(c, "General", "AutoReach"),
             "While pumping, move the player just far enough towards the lever (and, only if that is not enough, up) " +
-            "for both hands to reach the handle at the top of the stroke. Turn off to use StandHeight / StandForward " +
-            "only.");
+            "for both hands to reach the handle at the top of the stroke. Off = the player stays at one fixed spot.");
     }
 }

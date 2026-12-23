@@ -267,13 +267,11 @@ internal static partial class ModSettings
         TiltResetKey = KyKey.Bind(c, "Building", "TiltResetKey", new KeyboardShortcut(KeyCode.Backspace),
             "Resets pitch and roll of the held piece to flat").Context("placing");
         TiltPad = KyPadCombo.Bind(c, "Building", "TiltPad", "JoyLTrigger+JoyLBumper+JoyButtonX",
-            "Gamepad: hold LT + LB + X while you rotate the held piece to tilt it (pitch) instead of turning it " +
-            "(same as TiltKey).");
+            "Tilts the held piece up/down while you rotate it (same as TiltKey)");
         RollPad = KyPadCombo.Bind(c, "Building", "RollPad", "JoyLTrigger+JoyLBumper+JoyButtonY",
-            "Gamepad: hold LT + LB + Y together with TiltPad to roll the piece instead of pitching it (same as " +
-            "RollKey).");
+            "Rolls the held piece while you rotate it, held together with TiltPad (same as RollKey)");
         TiltResetPad = KyPadCombo.Bind(c, "Building", "TiltResetPad", "JoyLTrigger+JoyLBumper+JoyButtonB",
-            "Gamepad: hold LT + LB and press B to reset pitch and roll to flat (same as TiltResetKey).");
+            "Resets pitch and roll of the held piece to flat (same as TiltResetKey)");
         TiltStep = c.Bind("Building", "TiltStep", DefaultTiltStep,
             new ConfigDescription("Degrees per scroll step for pitch/roll.", new AcceptableValueRange<float>(5f, 90f)));
     }
