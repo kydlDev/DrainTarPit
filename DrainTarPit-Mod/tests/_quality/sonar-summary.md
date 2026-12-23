@@ -1,6 +1,6 @@
 # SonarQube DrainTarPit - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 06:56:36, http://localhost:9000/dashboard?id=DrainTarPit
+Run 2026-12-23 07:50:39, http://localhost:9000/dashboard?id=DrainTarPit
 
 | Measure | Value |
 |---|---|
@@ -9,7 +9,7 @@ Run 2026-12-23 06:56:36, http://localhost:9000/dashboard?id=DrainTarPit
 | coverage | 0.0 |
 | duplicated_lines_density | 0.0 |
 | line_coverage | 0.0 |
-| ncloc | 14564 |
+| ncloc | 14561 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |
@@ -65,7 +65,7 @@ Run 2026-12-23 06:56:36, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitTracking.cs :122 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Bootstrap/BundleLoader.cs :57 - Remove this null-forgiving operator; nullable warnings are disabled here. (csharpsquid:S8970)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/DtpText.cs :99 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :336 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :334 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettingsDrain.cs :27 - Define a constant instead of using this literal 'Drain' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/DrainTarPitFeature.cs :38 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpHandIK.cs :110 - Extract this nested code block into a separate method. (csharpsquid:S1199)
