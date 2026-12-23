@@ -168,10 +168,8 @@ internal static partial class ModSettings
 
     internal static void Bind(ConfigFile c)
     {
-        string[]
-            savedLines =
-                ModSettingsCommaFix
-                    .Capture(c); // before the first Bind: each Bind saves the file with what BepInEx parsed
+        // before the first Bind: each Bind saves the file with what BepInEx parsed
+        string[] savedLines = ConfigTools.Capture(c);
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
                 "EnableAll"),
             ConfigOrder.First(
@@ -188,7 +186,7 @@ internal static partial class ModSettings
         BindDrain(c);
         BindPump(c);
 
-        ModSettingsCommaFix.Apply(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
+        ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
         ConfigTools.DropRemoved(c);
 
         // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
