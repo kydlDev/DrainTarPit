@@ -21,7 +21,9 @@ internal static partial class ModSettings
     private const float DefaultNozzlePressure = 4.5f;
     private const float DefaultFlowSpeed = 3.5f;
     private const float DefaultEffectsVolume = 0.6f;
+
     private const float DefaultTiltStep = 45f;
+
     // --- fixed values (Tunables): not in the config file, KydlTools can change them for testing
     // --------------------------------------------
     internal static readonly Tunable<string> TestOutDir = new("DebugLog", "TestOutDir", "",
