@@ -1,0 +1,68 @@
+{
+  "name": "drain-2000-same-pit",
+  "description": "One tar pit drained again and again, 2000 m3 in all: the last strokes cost no more than allowed and nothing stays behind",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "draintarpit.arena",
+      "label": "start on the arena spot",
+      "contains": "arena at"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.drainload.start",
+      "args": {
+        "volume": 2000
+      },
+      "contains": "started"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "draintarpit.drainload.done",
+        "expect": true
+      },
+      "timeout": 160
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.drainload.result",
+      "contains": "drained 2",
+      "label": "the numbers"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.drainload.lastMicroseconds",
+      "max": 3000,
+      "label": "one of the last strokes costs at most 3 ms"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.drainload.leftOver",
+      "max": 20,
+      "label": "no objects pile up"
+    },
+    {
+      "do": "hook",
+      "name": "draintarpit.drainload.clear",
+      "contains": "cleared the pit"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "DrainTarPit"
+    }
+  ]
+}
