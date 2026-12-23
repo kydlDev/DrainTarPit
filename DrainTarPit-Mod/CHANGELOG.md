@@ -3,6 +3,7 @@
 ## 2.0.3
 
 ### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
 - Needs KydlCore 1.3.0 or newer. KydlCore writes `config/DrainTarPit/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 - The tilt, roll and reset keys are KydlCore keys now: they only work while you place a piece (not in chat, menus or the console), and KydlCore tells you at world entry if one of them is also used by another mod in the same situation. The setting names stay; an old value such as `LeftAlt` still reads. A value that cannot be read now means no key (it used to fall back to the default).
 - Controller: the tilt, roll and reset keys already have gamepad buttons (since 2.0.2); no new keys were added, so nothing needed a new controller path.
