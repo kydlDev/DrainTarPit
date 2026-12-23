@@ -12,7 +12,7 @@ namespace DrainTarPit.Pump;
 /// player.
 internal sealed class PumpStand
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const float Epsilon0p001 = 0.001f;
     private const float Epsilon0p005 = 0.005f;
     private const float Epsilon0p0001 = 0.0001f;
@@ -48,7 +48,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.BaseWorld", Number2,
+            ModLog.Every("PumpStand.BaseWorld", LogSeconds,
                 $"PumpStand.BaseWorld: point={_point != null}, base known={_baseKnown}");
         }
 
@@ -57,7 +57,8 @@ internal sealed class PumpStand
             Vector3 baseWorld = Vector3.zero;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.BaseWorld:52", Number2, $"PumpStand.BaseWorld: returns {baseWorld} (line 52)");
+                ModLog.Every("PumpStand.BaseWorld:52", LogSeconds, $"PumpStand.BaseWorld: returns {baseWorld} (line " +
+                    $"52)");
             }
 
             return baseWorld;
@@ -69,7 +70,7 @@ internal sealed class PumpStand
                 : _point.position;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.BaseWorld:64", Number2,
+                ModLog.Every("PumpStand.BaseWorld:64", LogSeconds,
                     $"PumpStand.BaseWorld: returns {baseWorldResult} (line 64)");
             }
 
@@ -82,7 +83,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.Begin", Number2,
+            ModLog.Every("PumpStand.Begin", LogSeconds,
                 $"PumpStand.Begin: point={_point != null}, face pump={ModSettings.FacePump.Value}");
         }
 
@@ -116,7 +117,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.End", Number2, $"PumpStand.End(): tick={Environment.TickCount}");
+            ModLog.Every("PumpStand.End", LogSeconds, $"PumpStand.End(): tick={Environment.TickCount}");
         }
 
         ResetAuto();
@@ -127,7 +128,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.ResetAuto", Number2, $"PumpStand.ResetAuto(): tick={Environment.TickCount}");
+            ModLog.Every("PumpStand.ResetAuto", LogSeconds, $"PumpStand.ResetAuto(): tick={Environment.TickCount}");
         }
 
         _autoStep = 0f;
@@ -152,7 +153,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.Apply", Number2,
+            ModLog.Every("PumpStand.Apply", LogSeconds,
                 $"PumpStand.Apply: point={_point != null}, auto raise={_autoRaise}");
         }
 
@@ -160,7 +161,7 @@ internal sealed class PumpStand
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpStand.Apply:66", Number2,
+                ModLog.Every("PumpStand.Apply:66", LogSeconds,
                     $"PumpStand.Apply: returns (line 146) - when _point == null: _point={_point}");
             }
 
@@ -181,7 +182,7 @@ internal sealed class PumpStand
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.AutoReach", Number2, $"PumpStand.AutoReach(need={need}, phase={phase})");
+            ModLog.Every("PumpStand.AutoReach", LogSeconds, $"PumpStand.AutoReach(need={need}, phase={phase})");
         }
 
         string outcome;
@@ -205,7 +206,7 @@ internal sealed class PumpStand
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.AutoReach:78", Number2,
+            ModLog.Every("PumpStand.AutoReach:78", LogSeconds,
                 $"PumpStand.AutoReach: returns ({outcome}) - inputs (need={need}, phase={phase})");
         }
     }
@@ -245,7 +246,7 @@ internal sealed class PumpStand
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStand.StepTowardsLever", Number2,
+            ModLog.Every("PumpStand.StepTowardsLever", LogSeconds,
                 $"PumpStand.StepTowardsLever: returns {result} (need={need}, d={d})");
         }
 

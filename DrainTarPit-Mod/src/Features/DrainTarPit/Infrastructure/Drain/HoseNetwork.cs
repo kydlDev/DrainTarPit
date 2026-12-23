@@ -42,13 +42,13 @@ internal sealed class HoseWalk
 /// </summary>
 internal static class HoseNetwork
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static ChainResult Trace(DtpPiece pump, string snapKey, DtpKind wantedTerminal)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Trace", Number2,
+            ModLog.Every("HoseNetwork.Trace", LogSeconds,
                 $"HoseNetwork.Trace(pump={pump}, snapKey={snapKey}, wantedTerminal={wantedTerminal})");
         }
 
@@ -57,7 +57,7 @@ internal static class HoseNetwork
             var trace = new ChainResult { Ok = w.Ok, Reason = w.Reason, Terminal = w.Terminal, Pieces = w.Links.Count };
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HoseNetwork.Trace:40", Number2, $"HoseNetwork.Trace: returns {trace} (line 40)");
+                ModLog.Every("HoseNetwork.Trace:40", LogSeconds, $"HoseNetwork.Trace: returns {trace} (line 40)");
             }
 
             return trace;
@@ -79,7 +79,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.SnapNamed", Number2,
+            ModLog.Every("HoseNetwork.SnapNamed", LogSeconds,
                 $"HoseNetwork.SnapNamed: returns {found} (pump={pump}, snapKey={snapKey})");
         }
 
@@ -113,7 +113,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Closest", Number2,
+            ModLog.Every("HoseNetwork.Closest", LogSeconds,
                 $"HoseNetwork.Closest: returns {next} (entry={entry}, best distance={best}, visited={visited.Count})");
         }
 
@@ -135,7 +135,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.FarSnap", Number2,
+            ModLog.Every("HoseNetwork.FarSnap", LogSeconds,
                 $"HoseNetwork.FarSnap: returns {other} (piece={piece}, entry={entry})");
         }
 
@@ -152,7 +152,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.StopReason", Number2,
+            ModLog.Every("HoseNetwork.StopReason", LogSeconds,
                 $"HoseNetwork.StopReason: returns {reason ?? "none"} (next={next}, wantedTerminal={wantedTerminal})");
         }
 
@@ -197,7 +197,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Advance", Number2,
+            ModLog.Every("HoseNetwork.Advance", LogSeconds,
                 $"HoseNetwork.Advance: returns {done} (step={step}, next={next}, ok={res.Ok}, reason={res.Reason})");
         }
 
@@ -208,7 +208,7 @@ internal static class HoseNetwork
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Walk", Number2,
+            ModLog.Every("HoseNetwork.Walk", LogSeconds,
                 $"HoseNetwork.Walk(pump={pump}, snapKey={snapKey}, wantedTerminal={wantedTerminal})");
         }
 
@@ -219,7 +219,7 @@ internal static class HoseNetwork
             res.Reason = Loc.T("dtp_h_no_snap", Loc.T("dtp_side_" + snapKey));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HoseNetwork.Walk:50", Number2, $"HoseNetwork.Walk: returns {res} (line 50)");
+                ModLog.Every("HoseNetwork.Walk:50", LogSeconds, $"HoseNetwork.Walk: returns {res} (line 50)");
             }
 
             return res;
@@ -241,7 +241,7 @@ internal static class HoseNetwork
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseNetwork.Walk:91", Number2,
+            ModLog.Every("HoseNetwork.Walk:91", LogSeconds,
                 $"HoseNetwork.Walk: returns {res} (line 91) - ok={res.Ok}, reason={res.Reason}");
         }
 

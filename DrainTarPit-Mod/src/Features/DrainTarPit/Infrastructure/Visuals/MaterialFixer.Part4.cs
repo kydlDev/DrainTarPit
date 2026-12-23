@@ -12,12 +12,12 @@ internal static partial class MaterialFixer
     /// Gamma-lifted copy of a colour texture (c' = c^(1/b)); alpha is kept. Falls back to the original on any problem.
     private static Texture Brighten(Texture src, float b)
     {
-        if (src == null || b <= Number1p001)
+        if (src == null || b <= NoBrightening)
         {
             Texture brightenResult = src;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Brighten:153", Number2,
+                ModLog.Every("MaterialFixer.Brighten:153", LogSeconds,
                     $"MaterialFixer.Brighten: returns {brightenResult} (line 367)");
             }
 
@@ -30,7 +30,7 @@ internal static partial class MaterialFixer
             Texture brightenValue = done;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Brighten:155", Number2,
+                ModLog.Every("MaterialFixer.Brighten:155", LogSeconds,
                     $"MaterialFixer.Brighten: returns {brightenValue} (line 380)");
             }
 
@@ -58,7 +58,7 @@ internal static partial class MaterialFixer
                 Texture2D brighten2 = t;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("MaterialFixer.Brighten:172", Number2,
+                    ModLog.Every("MaterialFixer.Brighten:172", LogSeconds,
                         $"MaterialFixer.Brighten: returns {brighten2} (line 420)");
                 }
 
@@ -71,7 +71,7 @@ internal static partial class MaterialFixer
             BrightCache[src] = src;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Brighten:430", Number2,
+                ModLog.Every("MaterialFixer.Brighten:430", LogSeconds,
                     $"MaterialFixer.Brighten: returns {src} (line 430) - inputs (src={src}, b={b})");
             }
 

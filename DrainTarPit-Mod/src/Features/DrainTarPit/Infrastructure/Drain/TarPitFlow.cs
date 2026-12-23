@@ -15,8 +15,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitFlow
 {
-    private const double Number2 = 2d;
-    private const float Number1p001 = 1.001f;
+    private const double LogSeconds = 2d;
+    private const float NoSpeedUp = 1.001f;
 
     // --- flow boost
     // --------------------------------------------------------------------------------------------------- The pit
@@ -64,15 +64,15 @@ internal static class TarPitFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitFlow.BoostFlow", Number2, $"TarPitFlow.BoostFlow(v={v})");
+            ModLog.Every("TarPitFlow.BoostFlow", LogSeconds, $"TarPitFlow.BoostFlow(v={v})");
         }
 
         float k = ModSettings.PitFlowBoost.Value, secs = ModSettings.PitFlowBoostSeconds.Value;
-        if (FVisc == null || k <= Number1p001 || secs <= 0f)
+        if (FVisc == null || k <= NoSpeedUp || secs <= 0f)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitFlow.BoostFlow:37", Number2,
+                ModLog.Every("TarPitFlow.BoostFlow:37", LogSeconds,
                     $"TarPitFlow.BoostFlow: returns (line 37) - inputs (v={v})");
             }
 
@@ -87,7 +87,7 @@ internal static class TarPitFlow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitFlow.BoostFlow:42", Number2,
+                    ModLog.Every("TarPitFlow.BoostFlow:42", LogSeconds,
                         $"TarPitFlow.BoostFlow: returns (line 42) - inputs (v={v})");
                 }
 
@@ -105,7 +105,7 @@ internal static class TarPitFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitFlow.UnboostIfDone", Number2, $"TarPitFlow.UnboostIfDone(v={v}, force={force})");
+            ModLog.Every("TarPitFlow.UnboostIfDone", LogSeconds, $"TarPitFlow.UnboostIfDone(v={v}, force={force})");
         }
 
         float[] b;
@@ -113,7 +113,7 @@ internal static class TarPitFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitFlow.UnboostIfDone:53", Number2,
+                ModLog.Every("TarPitFlow.UnboostIfDone:53", LogSeconds,
                     $"TarPitFlow.UnboostIfDone: returns (line 53) - inputs (v={v}, force={force})");
             }
 

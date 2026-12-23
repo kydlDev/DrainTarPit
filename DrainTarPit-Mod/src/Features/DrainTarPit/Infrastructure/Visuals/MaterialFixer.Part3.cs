@@ -14,12 +14,12 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.Clear", Number2,
+            ModLog.Every("MaterialFixer.Clear", LogSeconds,
                 $"MaterialFixer.Clear(src={src}, std={std}, opacity={opacity})");
         }
 
         Material c;
-        opacity = Mathf.Clamp(Mathf.Round(opacity * Number100) / Number1002, Number0p01,
+        opacity = Mathf.Clamp(Mathf.Round(opacity * Percent) / Percent, MinOpacity,
             1f); // one material per whole percent
         string key = src.GetInstanceID() + "|" + Mathf.RoundToInt(opacity * 100f);
         if (ClearCache.TryGetValue(key, out c) && c != null)
@@ -27,7 +27,7 @@ internal static partial class MaterialFixer
             Material clearResult = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Clear:836", Number2,
+                ModLog.Every("MaterialFixer.Clear:836", LogSeconds,
                     $"MaterialFixer.Clear: returns {clearResult} (line 836)");
             }
 
@@ -57,7 +57,7 @@ internal static partial class MaterialFixer
             Material clearValue = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Clear:904", Number2,
+                ModLog.Every("MaterialFixer.Clear:904", LogSeconds,
                     $"MaterialFixer.Clear: returns {clearValue} (line 904)");
             }
 
@@ -71,34 +71,34 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ConfigureBlended", Number2, $"MaterialFixer.ConfigureBlended(c={c})");
+            ModLog.Every("MaterialFixer.ConfigureBlended", LogSeconds, $"MaterialFixer.ConfigureBlended(c={c})");
         }
 
         SetIntIfPresent(c, "_SrcBlend", (int)BlendMode.SrcAlpha);
         SetIntIfPresent(c, "_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
         SetIntIfPresent(c, "_ZWrite", 0);
         SetIntIfPresent(c, "_Cull", 0);
-        c.renderQueue = Number3000;
+        c.renderQueue = TransparentQueue;
     }
 
     private static void ConfigureStandardFade(Material c)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ConfigureStandardFade", Number2,
+            ModLog.Every("MaterialFixer.ConfigureStandardFade", LogSeconds,
                 $"MaterialFixer.ConfigureStandardFade(c={c})");
         }
 
         SetFloatIfPresent(c, "_Metallic", 0f);
-        SetFloatIfPresent(c, "_Glossiness", Number0p4);
-        c.SetFloat("_Mode", Number22); // Fade
+        SetFloatIfPresent(c, "_Glossiness", HoseGloss);
+        c.SetFloat("_Mode", FadeMode); // Fade
         c.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
         c.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
         c.SetInt("_ZWrite", 0);
         c.DisableKeyword("_ALPHATEST_ON");
         c.DisableKeyword("_ALPHAPREMULTIPLY_ON");
         c.EnableKeyword("_ALPHABLEND_ON");
-        c.renderQueue = Number3000;
+        c.renderQueue = TransparentQueue;
     }
 
     private static void SetIntIfPresent(Material c, string prop, int value)
@@ -106,7 +106,7 @@ internal static partial class MaterialFixer
         bool present = c.HasProperty(prop);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.SetIntIfPresent", Number2,
+            ModLog.Every("MaterialFixer.SetIntIfPresent", LogSeconds,
                 $"MaterialFixer.SetIntIfPresent(prop={prop}, value={value}, present={present})");
         }
 
@@ -120,7 +120,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.GetTex", Number2, $"MaterialFixer.GetTex(m={m}, prop={prop})");
+            ModLog.Every("MaterialFixer.GetTex", LogSeconds, $"MaterialFixer.GetTex(m={m}, prop={prop})");
         }
 
         return m.HasProperty(prop) ? m.GetTexture(prop) : null;
@@ -130,7 +130,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.Name", Number2, $"MaterialFixer.Name(o={o})");
+            ModLog.Every("MaterialFixer.Name", LogSeconds, $"MaterialFixer.Name(o={o})");
         }
 
         return o == null ? "none" : o.name;
@@ -140,7 +140,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.Set", Number2, $"MaterialFixer.Set(m={m}, prop={prop}, t={t})");
+            ModLog.Every("MaterialFixer.Set", LogSeconds, $"MaterialFixer.Set(m={m}, prop={prop}, t={t})");
         }
 
         if (t != null && m.HasProperty(prop))

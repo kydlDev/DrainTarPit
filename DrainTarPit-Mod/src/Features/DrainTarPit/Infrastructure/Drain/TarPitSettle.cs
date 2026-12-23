@@ -17,11 +17,11 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class TarPitSettle
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
-    private const float Number0p35 = 0.35f;
-    private const float Number0p3 = 0.3f;
-    private const float Number1p5 = 1.5f;
+    private const float GroundReach = 0.35f;
+    private const float WakeHeight = 0.3f;
+    private const float WakeMargin = 1.5f;
 
     // --- floating items --------------------------------------------------------------------------------------------
     // Tar items (and anything else with a Floating component) that lie on the pit are held up by
@@ -45,7 +45,7 @@ internal static class TarPitSettle
 
         try
         {
-            foreach (Collider col in Physics.OverlapSphere(center, radius + Number1p5, ~0,
+            foreach (Collider col in Physics.OverlapSphere(center, radius + WakeMargin, ~0,
                          QueryTriggerInteraction.Ignore))
             {
                 if (col == null)
@@ -79,7 +79,7 @@ internal static class TarPitSettle
         bool woke = rb != null && !rb.isKinematic && WakeIfStranded(v, f, rb, pos);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitSettle.SettleOne", Number2,
+            ModLog.Every("TarPitSettle.SettleOne", LogSeconds,
                 $"TarPitSettle.SettleOne: item={f}, volume={v}, in grid={rb != null}, woke={woke}");
         }
     }
@@ -89,14 +89,14 @@ internal static class TarPitSettle
     private static bool WakeIfStranded(LiquidVolume v, Floating f, Rigidbody rb, Vector3 pos)
     {
         float surf = v.GetSurface(pos);
-        bool wake = pos.y > surf + Number0p3;
+        bool wake = pos.y > surf + WakeHeight;
         if (wake)
         {
             // the level the item was last given by this kind of liquid
             FieldInfo lvl = v.m_liquidType == LiquidType.Water ? FFloatWater : FFloatTar;
             bool stale = lvl != null && (float)lvl.GetValue(f) > surf + 0.02f;
             wake = stale || (rb.IsSleeping() &&
-                             !Physics.Raycast(pos, Vector3.down, Number0p35, ~0, QueryTriggerInteraction.Ignore));
+                             !Physics.Raycast(pos, Vector3.down, GroundReach, ~0, QueryTriggerInteraction.Ignore));
             if (stale)
             {
                 lvl.SetValue(f, surf);
@@ -110,7 +110,7 @@ internal static class TarPitSettle
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitSettle.WakeIfStranded", Number2,
+            ModLog.Every("TarPitSettle.WakeIfStranded", LogSeconds,
                 $"TarPitSettle.WakeIfStranded: returns {wake} (item={f}, y={pos.y}, surface={surf})");
         }
 

@@ -18,14 +18,14 @@ internal static partial class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.MarkLiquid", Number2, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
+            ModLog.Every("Check.MarkLiquid", LogSeconds, $"Check.MarkLiquid(pumpView={pumpView}, liquid={liquid})");
         }
 
         if (pumpView == null || !pumpView.IsValid() || !pumpView.IsOwner())
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.MarkLiquid:171", Number2,
+                ModLog.Every("Check.MarkLiquid:171", LogSeconds,
                     $"Check.MarkLiquid: returns (line 171) - inputs (pumpView={pumpView}, liquid={liquid})");
             }
 
@@ -53,7 +53,7 @@ internal static partial class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:184", Number2,
+                ModLog.Every("Check.Poured:184", LogSeconds,
                     $"Check.Poured: returns (line 184) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }
@@ -71,7 +71,7 @@ internal static partial class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:199", Number2,
+                ModLog.Every("Check.Poured:199", LogSeconds,
                     $"Check.Poured: returns (line 199) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }
@@ -83,7 +83,7 @@ internal static partial class DrainService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Poured:200", Number2,
+                ModLog.Every("Check.Poured:200", LogSeconds,
                     $"Check.Poured: returns (line 200) - inputs (pumpView={pumpView}, nozzleTip={nozzleTip}, " +
                     $"volume={volume}, liquid={liquid})");
             }
@@ -114,7 +114,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.NozzleDirection", Number2, $"Check.NozzleDirection: returns {dir} (piece={piece})");
+            ModLog.Every("Check.NozzleDirection", LogSeconds, $"Check.NozzleDirection: returns {dir} (piece={piece})");
         }
 
         return dir;
@@ -137,7 +137,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.DepositAction", Number2,
+            ModLog.Every("Check.DepositAction", LogSeconds,
                 $"Check.DepositAction: returns {(deposit == null ? "none" : "deposit")} (volume={volume}, " +
                 $"liquid={liquid})");
         }

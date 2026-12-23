@@ -10,7 +10,7 @@ namespace DrainTarPit.Pump;
 /// strings.
 internal static class PumpZdo
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string Strokes = "DTP_strokes";
 
@@ -31,7 +31,7 @@ internal static class PumpZdo
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpZdo.IsAlive", Number2, $"PumpZdo.IsAlive(playerId={playerId})");
+            ModLog.Every("PumpZdo.IsAlive", LogSeconds, $"PumpZdo.IsAlive(playerId={playerId})");
         }
 
         var pl = Player.GetPlayer(playerId);
@@ -39,7 +39,7 @@ internal static class PumpZdo
             bool isAlive = pl != null && !pl.IsDead();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpZdo.IsAlive:20", Number2, $"PumpZdo.IsAlive: returns {isAlive} (line 20)");
+                ModLog.Every("PumpZdo.IsAlive:20", LogSeconds, $"PumpZdo.IsAlive: returns {isAlive} (line 20)");
             }
 
             return isAlive;

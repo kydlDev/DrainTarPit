@@ -57,14 +57,14 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.ReleaseSurface", Number2,
+            ModLog.Every("TarPitTracking.ReleaseSurface", LogSeconds,
                 $"TarPitTracking.ReleaseSurface(ls={ls}, lines={lines})");
         }
 
         bool ours = ls != null && FInWater != null && Ours(ls);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.ReleaseSurface:ours", Number2,
+            ModLog.Every("TarPitTracking.ReleaseSurface:ours", LogSeconds,
                 $"TarPitTracking.ReleaseSurface: ours={ours} (ls={ls}, lines={lines})");
         }
 
@@ -86,7 +86,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.ReleaseListed", Number2,
+            ModLog.Every("TarPitTracking.ReleaseListed", LogSeconds,
                 $"TarPitTracking.ReleaseListed: {list.Count} tracked object(s) (ls={ls}, pool={v})");
         }
 

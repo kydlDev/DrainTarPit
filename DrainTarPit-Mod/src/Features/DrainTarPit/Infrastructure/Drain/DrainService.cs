@@ -27,15 +27,15 @@ internal sealed class StrokeResult
 /// strainer: it is locked to tar or water when it is built (DtpPiece.Liquid) and the pipe system only ever moves that.
 internal static partial class DrainService
 {
-    private const double Number2 = 2d;
-    private const float Number0p01 = 0.01f;
-    private const float Number0p05 = 0.05f;
+    private const double LogSeconds = 2d;
+    private const float MinVolume = 0.01f;
+    private const float SurfaceSlack = 0.05f;
 
     private static Check Evaluate(DtpPiece pump)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.Evaluate", Number2, $"Check.Evaluate(pump={pump})");
+            ModLog.Every("Check.Evaluate", LogSeconds, $"Check.Evaluate(pump={pump})");
         }
 
         var c = new Check();
@@ -49,7 +49,7 @@ internal static partial class DrainService
                 Check evaluate = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Evaluate:42", Number2, $"Check.Evaluate: returns {evaluate} (line 42)");
+                    ModLog.Every("Check.Evaluate:42", LogSeconds, $"Check.Evaluate: returns {evaluate} (line 42)");
                 }
 
                 return evaluate;
@@ -68,7 +68,7 @@ internal static partial class DrainService
                 Check evaluateValue = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.Evaluate:55", Number2, $"Check.Evaluate: returns {evaluateValue} (line 55)");
+                    ModLog.Every("Check.Evaluate:55", LogSeconds, $"Check.Evaluate: returns {evaluateValue} (line 55)");
                 }
 
                 return evaluateValue;
@@ -79,7 +79,7 @@ internal static partial class DrainService
             Check evaluate2 = c.Liquid == PumpLiquid.Water ? CheckWater(c) : CheckTar(c);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.Evaluate:56", Number2, $"Check.Evaluate: returns {evaluate2} (line 56)");
+                ModLog.Every("Check.Evaluate:56", LogSeconds, $"Check.Evaluate: returns {evaluate2} (line 56)");
             }
 
             return evaluate2;
@@ -105,7 +105,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.TraceProblem", Number2, $"Check.TraceProblem: returns {problem ?? "none"}");
+            ModLog.Every("Check.TraceProblem", LogSeconds, $"Check.TraceProblem: returns {problem ?? "none"}");
         }
 
         return problem;
@@ -124,7 +124,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.DetectLiquid", Number2,
+            ModLog.Every("Check.DetectLiquid", LogSeconds,
                 $"Check.DetectLiquid: liquid={c.Liquid}, needsLock={c.NeedsLock}");
         }
     }
@@ -138,7 +138,7 @@ internal static partial class DrainService
         bool deepEnough = inTar && c.Depth >= ModSettings.MinTarDepth.Value;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.TipInTar", Number2, $"Check.TipInTar: returns {deepEnough} (depth={c.Depth})");
+            ModLog.Every("Check.TipInTar", LogSeconds, $"Check.TipInTar: returns {deepEnough} (depth={c.Depth})");
         }
 
         return deepEnough;
@@ -151,10 +151,10 @@ internal static partial class DrainService
         LiquidVolume np;
         float nd, ns;
         bool inTar = TarPits.TrySample(c.Nozzle, out np, out nd, out ns) && nd >= ModSettings.MinTarDepth.Value &&
-                     c.Nozzle.y <= ns + Number0p05;
+                     c.Nozzle.y <= ns + SurfaceSlack;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.NozzleInTar", Number2, $"Check.NozzleInTar: returns {inTar} (nozzle={c.Nozzle})");
+            ModLog.Every("Check.NozzleInTar", LogSeconds, $"Check.NozzleInTar: returns {inTar} (nozzle={c.Nozzle})");
         }
 
         return inTar;
@@ -164,7 +164,7 @@ internal static partial class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckTar", Number2, $"Check.CheckTar(c={c})");
+            ModLog.Every("Check.CheckTar", LogSeconds, $"Check.CheckTar(c={c})");
         }
 
         Vector3 at;
@@ -175,7 +175,7 @@ internal static partial class DrainService
                 Check checkTar = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:64", Number2, $"Check.CheckTar: returns {checkTar} (line 64)");
+                    ModLog.Every("Check.CheckTar:64", LogSeconds, $"Check.CheckTar: returns {checkTar} (line 64)");
                 }
 
                 return checkTar;
@@ -189,7 +189,8 @@ internal static partial class DrainService
                 Check checkTarResult = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:65", Number2, $"Check.CheckTar: returns {checkTarResult} (line 65)");
+                    ModLog.Every("Check.CheckTar:65", LogSeconds, $"Check.CheckTar: returns {checkTarResult} (line " +
+                        $"65)");
                 }
 
                 return checkTarResult;
@@ -207,7 +208,7 @@ internal static partial class DrainService
                 Check checkTarValue = c;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Check.CheckTar:72", Number2, $"Check.CheckTar: returns {checkTarValue} (line 72)");
+                    ModLog.Every("Check.CheckTar:72", LogSeconds, $"Check.CheckTar: returns {checkTarValue} (line 72)");
                 }
 
                 return checkTarValue;
@@ -218,7 +219,7 @@ internal static partial class DrainService
             Check checkTar2 = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.CheckTar:73", Number2, $"Check.CheckTar: returns {checkTar2} (line 73)");
+                ModLog.Every("Check.CheckTar:73", LogSeconds, $"Check.CheckTar: returns {checkTar2} (line 73)");
             }
 
             return checkTar2;
@@ -232,7 +233,7 @@ internal static partial class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckWater", Number2, $"Check.CheckWater(c={c})");
+            ModLog.Every("Check.CheckWater", LogSeconds, $"Check.CheckWater(c={c})");
         }
 
         if (!ModSettings.AllowWater.Value)
@@ -254,7 +255,7 @@ internal static partial class DrainService
         Check checkWater = c;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckWater:81", Number2,
+            ModLog.Every("Check.CheckWater:81", LogSeconds,
                 $"Check.CheckWater: returns {checkWater} (problem={c.Problem}, pool={c.Pit})");
         }
 
@@ -276,7 +277,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.TipInWaterPool", Number2,
+            ModLog.Every("Check.TipInWaterPool", LogSeconds,
                 $"Check.TipInWaterPool: returns {inPool} (tip={c.Tip}, depth={c.Depth}, surface={c.Surface})");
         }
 
@@ -288,10 +289,10 @@ internal static partial class DrainService
         LiquidVolume wp;
         float wd, ws;
         bool inWater = TarPits.TrySample(c.Nozzle, out wp, out wd, out ws, LiquidType.Water) &&
-                       wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + Number0p05;
+                       wd >= ModSettings.MinTarDepth.Value && c.Nozzle.y <= ws + SurfaceSlack;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.NozzleInPoolWater", Number2,
+            ModLog.Every("Check.NozzleInPoolWater", LogSeconds,
                 $"Check.NozzleInPoolWater: returns {inWater} (nozzle={c.Nozzle}, depth={wd}, surface={ws})");
         }
 
@@ -301,10 +302,10 @@ internal static partial class DrainService
     private static bool NozzleInWorldWater(Check c)
     {
         float gd, gs;
-        bool inWater = Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + Number0p05;
+        bool inWater = Liquids.WaterDepthAt(c.Nozzle, out gd, out gs) && c.Nozzle.y <= gs + SurfaceSlack;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.NozzleInWorldWater", Number2,
+            ModLog.Every("Check.NozzleInWorldWater", LogSeconds,
                 $"Check.NozzleInWorldWater: returns {inWater} (nozzle={c.Nozzle}, depth={gd}, surface={gs})");
         }
 
@@ -337,7 +338,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.CheckWorldWater", Number2,
+            ModLog.Every("Check.CheckWorldWater", LogSeconds,
                 $"Check.CheckWorldWater: problem={c.Problem}, tip={c.Tip}, depth={depth}, surface={surface}");
         }
     }
@@ -400,7 +401,7 @@ internal static partial class DrainService
         StrokeResult result = c != null && c.Problem == null ? StrokeChecked(pump, pumpView, c, r) : r;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.Stroke:result", Number2,
+            ModLog.Every("Check.Stroke:result", LogSeconds,
                 $"Check.Stroke: returns {result} (valid={result.Valid}, message={result.Message})");
         }
 
@@ -429,7 +430,7 @@ internal static partial class DrainService
         {
             float radius = ModSettings.DrainRadius.Value;
             float avail = TarPitDrain.Available(c.Pit, c.Center, radius);
-            if (avail < Number0p01)
+            if (avail < MinVolume)
             {
                 r.Dry = true;
                 r.Message = Loc.T("dtp_err_air");
@@ -450,7 +451,7 @@ internal static partial class DrainService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.StrokeChecked", Number2,
+            ModLog.Every("Check.StrokeChecked", LogSeconds,
                 $"Check.StrokeChecked: returns {result} (dry={r.Dry}, volume={r.Volume}, liquid={c.Liquid})");
         }
 
@@ -463,7 +464,7 @@ internal static partial class DrainService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Check.StrokeWater", Number2,
+            ModLog.Every("Check.StrokeWater", LogSeconds,
                 $"Check.StrokeWater(pump={pump}, pumpView={pumpView}, c={c}, r={r})");
         }
 
@@ -475,7 +476,8 @@ internal static partial class DrainService
             StrokeResult strokeWater = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Check.StrokeWater:164", Number2, $"Check.StrokeWater: returns {strokeWater} (line 164)");
+                ModLog.Every("Check.StrokeWater:164", LogSeconds, $"Check.StrokeWater: returns {strokeWater} (line " +
+                    $"164)");
             }
 
             return strokeWater;

@@ -12,7 +12,7 @@ namespace DrainTarPit.Pump;
 /// </summary>
 internal static class PumpHandBones
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private const float
         WristToPalm = 0.06f; // fallback (no finger bones): the grip point is the palm, the hand bone sits at the wrist
@@ -22,7 +22,7 @@ internal static class PumpHandBones
         Transform bone = a.GetBoneTransform(isRight ? right : left);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandBones.Bone", Number2,
+            ModLog.Every("PumpHandBones.Bone", LogSeconds,
                 $"PumpHandBones.Bone: isRight={isRight}, right={right}, left={left}, bone={bone}");
         }
 
@@ -39,7 +39,7 @@ internal static class PumpHandBones
         bool complete = upper != null && lower != null && hand != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandBones.ArmBones", Number2,
+            ModLog.Every("PumpHandBones.ArmBones", LogSeconds,
                 $"PumpHandBones.ArmBones: isRight={isRight}, upper={upper}, lower={lower}, hand={hand}, " +
                 $"complete={complete}");
         }
@@ -55,7 +55,7 @@ internal static class PumpHandBones
         Vector3 wristFrame = palmTarget - turn * (palm - hand.position);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandBones.WristFromFrame", Number2,
+            ModLog.Every("PumpHandBones.WristFromFrame", LogSeconds,
                 $"PumpHandBones.WristFromFrame: palmTarget={palmTarget}, turn={turn}, returns {wristFrame}");
         }
 
@@ -68,7 +68,7 @@ internal static class PumpHandBones
         Vector3 wristBones = palmTarget - (hand.position - lower.position).normalized * WristToPalm;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandBones.WristFromBones", Number2,
+            ModLog.Every("PumpHandBones.WristFromBones", LogSeconds,
                 $"PumpHandBones.WristFromBones: palmTarget={palmTarget}, WristToPalm={WristToPalm}, returns " +
                 $"{wristBones}");
         }
@@ -83,7 +83,7 @@ internal static class PumpHandBones
         Vector3 facing = isRight ? unit : -unit;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpHandBones.FacingNormal", Number2,
+            ModLog.Every("PumpHandBones.FacingNormal", LogSeconds,
                 $"PumpHandBones.FacingNormal: n={n}, isRight={isRight}, returns {facing}");
         }
 

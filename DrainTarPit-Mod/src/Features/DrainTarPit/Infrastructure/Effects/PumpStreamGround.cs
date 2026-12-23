@@ -12,15 +12,15 @@ namespace DrainTarPit.Effects;
 /// Height of the ground and of the liquid surface under the nozzle of the pump.
 internal static class PumpStreamGround
 {
-    private const float Number0p01 = 0.01f;
-    private const float Number0p02 = 0.02f;
-    private const float Number0p05 = 0.05f;
-    private const float Number0p12 = 0.1f;
-    private const float Number0p3 = 0.3f;
-    private const float Number0p5 = 0.5f;
-    private const float Number0p6 = 0.6f;
-    private const float Number12 = 12f;
-    private const double Number2 = 2d;
+    private const float HeightTolerance = 0.01f;
+    private const float MinLiquidDepth = 0.02f;
+    private const float MinHitDistance = 0.05f;
+    private const float RayLift = 0.1f;
+    private const float MinGroundNormalY = 0.3f;
+    private const float MaxSurfaceAbove = 0.5f;
+    private const float NoGroundDrop = 0.6f;
+    private const float GroundReach = 12f;
+    private const double LogSeconds = 2d;
 
     // Height of the ground under the nozzle. The ray skips our own hoses / pump (the nozzle sits right above its own
     // collider, which made the puddle float at pipe height) and the player; terrain is the fallback. Bug #7:
@@ -32,12 +32,12 @@ internal static class PumpStreamGround
     /// A hit counts as ground unless it is too close, our own piece or a character, or a wall / underside.
     private static bool IsGround(RaycastHit h)
     {
-        bool shapeOk = h.collider != null && h.distance >= Number0p05 && h.normal.y >= Number0p3;
+        bool shapeOk = h.collider != null && h.distance >= MinHitDistance && h.normal.y >= MinGroundNormalY;
         bool ground = shapeOk && h.collider.GetComponentInParent<DtpPiece>() == null &&
                       h.collider.GetComponentInParent<Character>() == null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.IsGround", Number2,
+            ModLog.Every("PumpFxStream.IsGround", LogSeconds,
                 $"PumpFxStream.IsGround: returns {ground} (distance={h.distance}, normalY={h.normal.y})");
         }
 
@@ -51,7 +51,7 @@ internal static class PumpStreamGround
         int n = 0;
         try
         {
-            n = Physics.RaycastNonAlloc(pos + Vector3.up * Number0p12, Vector3.down, GroundHits, Number12, ~0,
+            n = Physics.RaycastNonAlloc(pos + Vector3.up * RayLift, Vector3.down, GroundHits, GroundReach, ~0,
                 QueryTriggerInteraction.Ignore);
             if (n >= GroundHits.Length && RuleLog.IsOn())
             {
@@ -97,7 +97,7 @@ internal static class PumpStreamGround
         }
 
         ModLog.Verbose("GroundBelow: no ground and no ZoneSystem at " + pos.ToString("0.0") + ", 0.6 m below used");
-        return pos.y - Number0p6;
+        return pos.y - NoGroundDrop;
     }
 
     // T-40 (user: "water splash is too late, by like 0.3 sec"): the stream was followed down to the GROUND under the
@@ -145,8 +145,8 @@ internal static class PumpStreamGround
         LiquidVolume vol;
         float depth, surface;
         float result = hit;
-        if (TarPits.TrySample(p, out vol, out depth, out surface, LiquidType.All) && depth > Number0p02 &&
-            surface > hit && surface < p.y + Number0p5)
+        if (TarPits.TrySample(p, out vol, out depth, out surface, LiquidType.All) && depth > MinLiquidDepth &&
+            surface > hit && surface < p.y + MaxSurfaceAbove)
         {
             result = surface;
             what = "surface of " + vol.name + " (" + depth.ToString("0.00") + " m deep)";
@@ -154,7 +154,7 @@ internal static class PumpStreamGround
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStreamGround.PoolSurface", Number2,
+            ModLog.Every("PumpStreamGround.PoolSurface", LogSeconds,
                 $"PumpStreamGround.PoolSurface: returns {result} (hit={hit}, surface={surface}, depth={depth})");
         }
 
@@ -166,7 +166,7 @@ internal static class PumpStreamGround
     {
         float depth, sea;
         float result = hit;
-        if (Liquids.WaterDepthAt(p, out depth, out sea) && sea > hit && sea < p.y + Number0p5)
+        if (Liquids.WaterDepthAt(p, out depth, out sea) && sea > hit && sea < p.y + MaxSurfaceAbove)
         {
             result = sea;
             what = "sea / lake surface";
@@ -174,7 +174,7 @@ internal static class PumpStreamGround
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStreamGround.SeaSurface", Number2,
+            ModLog.Every("PumpStreamGround.SeaSurface", LogSeconds,
                 $"PumpStreamGround.SeaSurface: returns {result} (hit={hit}, sea={sea}, depth={depth})");
         }
 
@@ -183,12 +183,12 @@ internal static class PumpStreamGround
 
     private static string AboveGround(float hit, float groundY)
     {
-        string text = hit > groundY + Number0p01
+        string text = hit > groundY + HeightTolerance
             ? " (" + (hit - groundY).ToString("0.00") + " m above the ground)"
             : "";
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpStreamGround.AboveGround", Number2,
+            ModLog.Every("PumpStreamGround.AboveGround", LogSeconds,
                 $"PumpStreamGround.AboveGround: returns '{text}' (hit={hit}, groundY={groundY})");
         }
 

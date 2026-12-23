@@ -50,7 +50,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.SoundSuppressed", Number22,
+            ModLog.Every("PumpFxSound.SoundSuppressed", LogSeconds,
                 $"PumpFxSound.SoundSuppressed: returns {suppressed} (clip={clip})");
         }
 
@@ -65,7 +65,7 @@ internal static partial class PumpFxSound
         {
             if (old != null && old.Src != null && (old.PeakT < 0f || old.Src.time >= old.PeakT))
             {
-                old.FadeOut(Number0p08);
+                old.FadeOut(CutFade);
             }
 
             Voices.Remove(clip);
@@ -73,7 +73,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.FadeOldCopy", Number22, $"PumpFxSound.FadeOldCopy: clip={clip}, old={old}");
+            ModLog.Every("PumpFxSound.FadeOldCopy", LogSeconds, $"PumpFxSound.FadeOldCopy: clip={clip}, old={old}");
         }
     }
 
@@ -98,7 +98,7 @@ internal static partial class PumpFxSound
         string group = ", group " + (g != null ? g.name : "none") + (dry != null ? " (dry)" : "");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.RouteOutput", Number22,
+            ModLog.Every("PumpFxSound.RouteOutput", LogSeconds,
                 $"PumpFxSound.RouteOutput: returns volume {vol}{group}");
         }
 
@@ -111,8 +111,8 @@ internal static partial class PumpFxSound
         float vol = Mathf.Clamp01((_volumeOverride >= 0f ? _volumeOverride : ModSettings.EffectsVolume.Value) * gain);
         a.clip = clip;
         a.spatialBlend = 1f;
-        a.minDistance = Number23;
-        a.maxDistance = Number30;
+        a.minDistance = SoundNear;
+        a.maxDistance = SoundFar;
         a.rolloffMode = AudioRolloffMode.Linear;
         a.dopplerLevel = 0f;
         a.playOnAwake = false;
@@ -121,21 +121,21 @@ internal static partial class PumpFxSound
         a.volume = vol;
         ModLog.Verbose("Sound '" + clip.name + "' at " + pos.ToString("0.0") + ": volume " + vol.ToString("0.00") +
                        routed.Group +
-                       (tailSeconds > Number0p012 ? ", tail fade " + tailSeconds.ToString("0.00") + " s" : ""));
+                       (tailSeconds > MinFade ? ", tail fade " + tailSeconds.ToString("0.00") + " s" : ""));
         SfxVoice voice = go.AddComponent<SfxVoice>();
         voice.Src = a;
         voice.Volume = vol;
         float peak = PeakTime(clip);
         voice.PeakT = peak;
-        if (tailSeconds > Number0p012 && peak >= 0f)
+        if (tailSeconds > MinFade && peak >= 0f)
         {
             voice.FadeEnd = peak + tailSeconds;
-            voice.FadeStart = peak + tailSeconds * Number0p35;
+            voice.FadeStart = peak + tailSeconds * TailHold;
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.BuildVoice", Number22,
+            ModLog.Every("PumpFxSound.BuildVoice", LogSeconds,
                 $"PumpFxSound.BuildVoice: returns voice (clip={clip}, volume={vol}, peak={peak})");
         }
 
@@ -158,7 +158,7 @@ internal static partial class PumpFxSound
         LogSpan(voice, clip, span, from, pitch);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.ApplySpan", Number22,
+            ModLog.Every("PumpFxSound.ApplySpan", LogSeconds,
                 $"PumpFxSound.ApplySpan: returns pitch={pitch}, from={from} (clip={clip})");
         }
 
@@ -172,12 +172,12 @@ internal static partial class PumpFxSound
         if (limited)
         {
             voice.FadeEnd = span.EndAt;
-            voice.FadeStart = Mathf.Max(0f, span.EndAt - Mathf.Max(Number0p012, span.Fade) * pitch);
+            voice.FadeStart = Mathf.Max(0f, span.EndAt - Mathf.Max(MinFade, span.Fade) * pitch);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.LimitFade", Number22,
+            ModLog.Every("PumpFxSound.LimitFade", LogSeconds,
                 $"PumpFxSound.LimitFade: limited={limited}, fadeEnd={voice.FadeEnd}, fadeStart={voice.FadeStart}");
         }
     }
@@ -192,7 +192,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.StartTime", Number22,
+            ModLog.Every("PumpFxSound.StartTime", LogSeconds,
                 $"PumpFxSound.StartTime: returns {from} (startAt={span.StartAt}, skipLead={skipLead})");
         }
 
@@ -210,7 +210,7 @@ internal static partial class PumpFxSound
         }
         else if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.LogSpan", Number22, $"PumpFxSound.LogSpan: unchanged span (clip={clip})");
+            ModLog.Every("PumpFxSound.LogSpan", LogSeconds, $"PumpFxSound.LogSpan: unchanged span (clip={clip})");
         }
         else
         {
@@ -235,7 +235,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.SeekTo", Number22, $"PumpFxSound.SeekTo: returns {used} (from={from})");
+            ModLog.Every("PumpFxSound.SeekTo", LogSeconds, $"PumpFxSound.SeekTo: returns {used} (from={from})");
         }
 
         return used;
@@ -247,7 +247,7 @@ internal static partial class PumpFxSound
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Sound:skip", Number22,
+                ModLog.Every("PumpFxSound.Sound:skip", LogSeconds,
                     $"PumpFxSound.Sound: returns (suppressed) - inputs (clip={clip}, pos={pos})");
             }
 
@@ -261,10 +261,10 @@ internal static partial class PumpFxSound
         (float Pitch, float From) played = ApplySpan(voice, clip, span, skipLead);
         Voices[clip] = voice;
         voice.Src.Play();
-        Object.Destroy(go, (clip.length - played.From) / played.Pitch + Number0p2);
+        Object.Destroy(go, (clip.length - played.From) / played.Pitch + DestroyMargin);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.Sound", Number22,
+            ModLog.Every("PumpFxSound.Sound", LogSeconds,
                 $"PumpFxSound.Sound: clip={clip}, pos={pos}, pitch={played.Pitch}, from={played.From}");
         }
     }
@@ -274,7 +274,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SfxVoice.NextNoise", Number22, $"SfxVoice.NextNoise(seed={seed})");
+            ModLog.Every("SfxVoice.NextNoise", LogSeconds, $"SfxVoice.NextNoise(seed={seed})");
         }
 
         seed = seed * LcgMultiplier + LcgIncrement;
@@ -282,7 +282,8 @@ internal static partial class PumpFxSound
             float nextNoise = (seed >> 8) / 8388608f - 1f;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("SfxVoice.NextNoise:475", Number22, $"SfxVoice.NextNoise: returns {nextNoise} (line 475)");
+                ModLog.Every("SfxVoice.NextNoise:475", LogSeconds, $"SfxVoice.NextNoise: returns {nextNoise} (line " +
+                    $"475)");
             }
 
             return nextNoise;
@@ -293,7 +294,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SfxVoice.MakeStroke", Number22,
+            ModLog.Every("SfxVoice.MakeStroke", LogSeconds,
                 $"SfxVoice.MakeStroke: building the stroke noise at {Rate} Hz");
         }
 
@@ -311,14 +312,14 @@ internal static partial class PumpFxSound
             float thump = Mathf.Sin(2f * Mathf.PI * (70f - 30f * t) * t) * Mathf.Exp(-t * 16f);
             float gurgle = Mathf.Sin(2f * Mathf.PI * (160f + 60f * Mathf.Sin(2f * Mathf.PI * 14f * t)) * t) *
                            Mathf.Exp(-t * 7f) * 0.25f;
-            d[i] = lp * env * Number2p2 + thump * Number0p7 + gurgle;
+            d[i] = lp * env * NoiseGain + thump * ThumpGain + gurgle;
         }
 
         {
             AudioClip make = Make("DTP_Stroke", d);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("SfxVoice.MakeStroke:510", Number22, $"SfxVoice.MakeStroke: returns {make} (line 510)");
+                ModLog.Every("SfxVoice.MakeStroke:510", LogSeconds, $"SfxVoice.MakeStroke: returns {make} (line 510)");
             }
 
             return make;
@@ -329,7 +330,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SfxVoice.Make", Number22, $"SfxVoice.Make(name={name}, d={d})");
+            ModLog.Every("SfxVoice.Make", LogSeconds, $"SfxVoice.Make(name={name}, d={d})");
         }
 
         float peak = 0.0001f;

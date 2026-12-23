@@ -22,14 +22,16 @@ namespace DrainTarPit.Effects;
 /// </summary>
 internal static partial class TarFlow
 {
-    private const double Number23 = 2d;
-    private const float Number0p9 = 0.9f;
-    private const float Number0p95 = 0.95f;
-    private const float Number0p5 = 0.5f;
-    private const float Number0p02 = 0.02f;
-    private const float Number8 = 8f;
-    private const int Number82 = 8;
-    private const float Number0p1 = 0.1f;
+    private const double LogSeconds = 2d;
+    private const float CapRound = 0.9f;
+    private const float TarGloss = 0.9f;
+    private const float NearlyVertical = 0.95f;
+    private const float WaterGloss = 0.95f;
+    private const float MinTangentSquare = 0.5f;
+    private const float MinSlugLength = 0.02f;
+    private const float BendSteps = 8f;
+    private const int BendPoints = 8;
+    private const float TarMetallic = 0.1f;
 
     private const float BendRadius = 0.45f; // elbow centre line radius (Blender build_elbow, R)
     private const float PumpGap = 0.6f; // virtual length through the pump body (not drawn)
@@ -77,14 +79,14 @@ internal static partial class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slug.EnsureHost", Number23, $"Slug.EnsureHost: host exists={_host != null}");
+            ModLog.Every("Slug.EnsureHost", LogSeconds, $"Slug.EnsureHost: host exists={_host != null}");
         }
 
         if (_host != null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slug.EnsureHost:65", Number23,
+                ModLog.Every("Slug.EnsureHost:65", LogSeconds,
                     $"Slug.EnsureHost: returns (line 77) - when _host != null: _host={_host}");
             }
 
@@ -109,7 +111,7 @@ internal static partial class TarFlow
         bool claimable = s.Pump == pump && !s.Claimed && !s.NoPour && s.B != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slug.Claimable", Number23, $"Slug.Claimable: returns {claimable} (pump={pump})");
+            ModLog.Every("Slug.Claimable", LogSeconds, $"Slug.Claimable: returns {claimable} (pump={pump})");
         }
 
         return claimable;
@@ -155,7 +157,7 @@ internal static partial class TarFlow
                 float claimArrival = wait;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Slug.ClaimArrival:134", Number23,
+                    ModLog.Every("Slug.ClaimArrival:134", LogSeconds,
                         $"Slug.ClaimArrival: returns {claimArrival} (line 134)");
                 }
 
@@ -174,14 +176,14 @@ internal static partial class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Schedule", Number23, $"Timed.Schedule(delay={delay}, what={what})");
+            ModLog.Every("Timed.Schedule", LogSeconds, $"Timed.Schedule(delay={delay}, what={what})");
         }
 
         if (what == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Schedule:107", Number23,
+                ModLog.Every("Timed.Schedule:107", LogSeconds,
                     $"Timed.Schedule: returns (line 160) - inputs (delay={delay}, what={what})");
             }
 
@@ -252,7 +254,7 @@ internal static partial class TarFlow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarFlow.SlugBlocked", Number23,
+            ModLog.Every("TarFlow.SlugBlocked", LogSeconds,
                 $"TarFlow.SlugBlocked: returns {blocked} (pump={pump}, liquid={liquid})");
         }
 
@@ -267,7 +269,7 @@ internal static partial class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarFlow.Stroke:blocked", Number23,
+                ModLog.Every("TarFlow.Stroke:blocked", LogSeconds,
                     $"TarFlow.Stroke: returns (blocked) - inputs (pump={pump}, liquid={liquid})");
             }
 
@@ -349,7 +351,7 @@ internal static partial class TarFlow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarFlow.DropOldestSlugs", Number23,
+            ModLog.Every("TarFlow.DropOldestSlugs", LogSeconds,
                 $"TarFlow.DropOldestSlugs: returns {dropped} (max={MaxSlugs})");
         }
 
@@ -373,7 +375,7 @@ internal static partial class TarFlow
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarFlow.NewSlugObject", Number23,
+            ModLog.Every("TarFlow.NewSlugObject", LogSeconds,
                 $"TarFlow.NewSlugObject: pump={pump}, liquid={liquid}, from={from}, to={to}");
         }
     }
@@ -382,7 +384,7 @@ internal static partial class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.DropHalfMade", Number23, $"Timed.DropHalfMade(go={go}, mesh={mesh})");
+            ModLog.Every("Timed.DropHalfMade", LogSeconds, $"Timed.DropHalfMade(go={go}, mesh={mesh})");
         }
 
         bool tracked = false;
@@ -398,7 +400,7 @@ internal static partial class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.DropHalfMade:186", Number23,
+                ModLog.Every("Timed.DropHalfMade:186", LogSeconds,
                     $"Timed.DropHalfMade: returns (line 321) - inputs (go={go}, mesh={mesh})");
             }
 
@@ -420,7 +422,7 @@ internal static partial class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Remove", Number23, $"Timed.Remove(i={i})");
+            ModLog.Every("Timed.Remove", LogSeconds, $"Timed.Remove(i={i})");
         }
 
         Slug s = Slugs[i];
@@ -445,17 +447,17 @@ internal static partial class TarFlow
         mat.color = new Color(0.035f, 0.028f, 0.02f, 1f);
         if (mat.HasProperty("_Glossiness"))
         {
-            mat.SetFloat("_Glossiness", Number0p9);
+            mat.SetFloat("_Glossiness", TarGloss);
         }
 
         if (mat.HasProperty("_Metallic"))
         {
-            mat.SetFloat("_Metallic", Number0p1);
+            mat.SetFloat("_Metallic", TarMetallic);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.BuildTarMaterial", Number23, $"Timed.BuildTarMaterial: returns {mat} (shader={sh})");
+            ModLog.Every("Timed.BuildTarMaterial", LogSeconds, $"Timed.BuildTarMaterial: returns {mat} (shader={sh})");
         }
 
         return mat;

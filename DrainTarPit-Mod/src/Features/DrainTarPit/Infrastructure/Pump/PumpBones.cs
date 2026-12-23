@@ -12,8 +12,8 @@ namespace DrainTarPit.Pump;
 /// remembered and put back first whenever the bone still holds exactly what we set last time.
 internal static class PumpBones
 {
-    private const float Number0p01 = 0.01f;
-    private const double Number2 = 2d;
+    private const float SameAngle = 0.01f;
+    private const double LogSeconds = 2d;
 
     private static readonly Dictionary<Transform, Saved> Memo = new();
 
@@ -23,13 +23,13 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.Begin", Number2, $"Saved.Begin(t={t})");
+            ModLog.Every("Saved.Begin", LogSeconds, $"Saved.Begin(t={t})");
         }
 
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
-            if (Quaternion.Angle(t.localRotation, s.Applied) < Number0p01)
+            if (Quaternion.Angle(t.localRotation, s.Applied) < SameAngle)
             {
                 t.localRotation = s.Base;
             }
@@ -48,7 +48,7 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpBones.End", Number2, $"PumpBones.End(t={t})");
+            ModLog.Every("PumpBones.End", LogSeconds, $"PumpBones.End(t={t})");
         }
 
         Saved s;
@@ -63,13 +63,13 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.ApplyDelta", Number2, $"Saved.ApplyDelta(t={t}, worldDelta={worldDelta})");
+            ModLog.Every("Saved.ApplyDelta", LogSeconds, $"Saved.ApplyDelta(t={t}, worldDelta={worldDelta})");
         }
 
         Saved s;
         if (Memo.TryGetValue(t, out s))
         {
-            if (Quaternion.Angle(t.localRotation, s.Applied) < Number0p01)
+            if (Quaternion.Angle(t.localRotation, s.Applied) < SameAngle)
             {
                 t.localRotation = s.Base; // the animator did not rewrite it: start from the original pose
             }
@@ -93,14 +93,14 @@ internal static class PumpBones
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Saved.Release", Number2, $"Saved.Release(p={p})");
+            ModLog.Every("Saved.Release", LogSeconds, $"Saved.Release(p={p})");
         }
 
         if (Memo.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Saved.Release:94", Number2, $"Saved.Release: returns (line 94) - inputs (p={p})");
+                ModLog.Every("Saved.Release:94", LogSeconds, $"Saved.Release: returns (line 94) - inputs (p={p})");
             }
 
             return;
@@ -121,7 +121,7 @@ internal static class PumpBones
                 continue;
             }
 
-            if (Quaternion.Angle(t.localRotation, kv.Value.Applied) < Number0p01)
+            if (Quaternion.Angle(t.localRotation, kv.Value.Applied) < SameAngle)
             {
                 t.localRotation = kv.Value.Base;
             }

@@ -11,7 +11,7 @@ namespace DrainTarPit.Pump;
 /// about a missing one.
 internal sealed class PumpLever
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private readonly Animator _anim;
 
@@ -59,7 +59,7 @@ internal sealed class PumpLever
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpLever.Set:done", Number2,
+            ModLog.Every("PumpLever.Set:done", LogSeconds,
                 $"PumpLever.Set: returns {outcome} - inputs (param={param}, value={value})");
         }
     }
@@ -70,7 +70,7 @@ internal sealed class PumpLever
         bool changed = _paramsFor != _anim.runtimeAnimatorController;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpLever.RefreshParams", Number2, $"PumpLever.RefreshParams: changed={changed}");
+            ModLog.Every("PumpLever.RefreshParams", LogSeconds, $"PumpLever.RefreshParams: changed={changed}");
         }
 
         if (changed)
@@ -88,7 +88,7 @@ internal sealed class PumpLever
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpLever.Apply", Number2, $"PumpLever.Apply(param={param}, type={type}, value={value})");
+            ModLog.Every("PumpLever.Apply", LogSeconds, $"PumpLever.Apply(param={param}, type={type}, value={value})");
         }
 
         if (type != AnimatorControllerParameterType.Trigger)

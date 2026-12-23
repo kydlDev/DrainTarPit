@@ -11,44 +11,45 @@ namespace DrainTarPit.Effects;
 /// droplets at the pump.
 internal static partial class PumpFxStream
 {
-    private const float Number0p853 = 0.85f;
-    private const float Number23 = 2f;
+    private const float DarkShade = 0.85f;
+    private const float FallFactor = 2f;
 
-    private const float Number0p8 = 0.8f;
-    private const float Number0p852 = 0.85f;
-    private const float Number70 = 70f;
-    private const float Number330 = 330f;
-    private const float Number1p06 = 1.06f;
-    private const float Number33 = 3f;
+    private const float DropletSlowest = 0.8f;
+    private const float SplashBase = 70f;
+    private const float PourPerFlow = 330f;
+    private const float PourFastest = 1.06f;
+    private const float MaxFall = 3f;
 
-    private const float Number0p04 = 0.04f;
-    private const float Number28 = 28f;
-    private const int Number64 = 64;
-    private const float Number1p4 = 1.4f;
-    private const float Number2p4 = 2.4f;
-    private const float Number0p5 = 0.5f;
-    private const double Number2 = 2d;
-    private const float Number0p45 = 0.45f;
-    private const float Number0p85 = 0.85f;
-    private const float Number0p1 = 0.1f;
-    private const int Number8 = 8;
-    private const float Number22 = 2f;
-    private const float Number1p6 = 1.6f;
-    private const float Number0p025 = 0.025f;
-    private const float Number0p08 = 0.08f;
-    private const float Number40 = 40f;
-    private const float Number160 = 160f;
-    private const int Number300 = 300;
-    private const float Number0p03 = 0.03f;
-    private const float Number1p3 = 1.3f;
-    private const float Number0p02 = 0.02f;
-    private const float Number3p5 = 3.5f;
-    private const float Number190 = 190f;
-    private const int Number600 = 600;
-    private const float Number0p94 = 0.94f;
-    private const float Number0p05 = 0.05f;
-    private const int Number32 = 3;
-    private const float Number0p01 = 0.01f;
+    private const float DropletRadius = 0.04f;
+    private const float DropletAngle = 28f;
+    private const int MaxDroplets = 64;
+    private const float DropletGravity = 1.4f;
+    private const float DropletFastest = 2.4f;
+    private const float DropletSeconds = 0.5f;
+    private const double LogSeconds = 2d;
+    private const float LightShade = 0.45f;
+    private const float MinFall = 0.1f;
+    private const float PuddleRadius = 0.1f;
+    private const int MaxPuddles = 8;
+    private const float FullTurnPis = 2f;
+    private const float PuddleLargest = 1.6f;
+    private const float SplashGravity = 1.6f;
+    private const float PuddleLift = 0.025f;
+    private const float SplashRadius = 0.08f;
+    private const float SplashAngle = 40f;
+    private const float SplashPerFlow = 160f;
+    private const int MaxSplashDrops = 300;
+    private const float SplashLift = 0.03f;
+    private const float PourRadius = 0.03f;
+    private const float PourLength = 1.3f;
+    private const float PourStretch = 0.02f;
+    private const float PourAngle = 3.5f;
+    private const float PourBase = 190f;
+    private const int MaxPourDrops = 600;
+    private const float PourSlowest = 0.94f;
+    private const float FallMargin = 0.05f;
+    private const int FallRounds = 3;
+    private const float MinDirectionSquare = 0.01f;
 
 
     // A pressurised spurt (stretched droplets shot out of the nozzle along its axis, then falling in an arc), the
@@ -85,7 +86,7 @@ internal static partial class PumpFxStream
         plan.PuddleTint = puddle;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.SetColours", Number2,
+            ModLog.Every("PumpFxStream.SetColours", LogSeconds,
                 $"PumpFxStream.SetColours: water={water}, dark={dark}, light={light}, puddle={puddle}");
         }
     }
@@ -96,7 +97,8 @@ internal static partial class PumpFxStream
             new Keyframe(1f, 0f));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.BurstCurve", Number2, $"PumpFxStream.BurstCurve: returns {burst.length} keys");
+            ModLog.Every("PumpFxStream.BurstCurve", LogSeconds, $"PumpFxStream.BurstCurve: returns {burst.length} " +
+                $"keys");
         }
 
         return burst;
@@ -113,10 +115,10 @@ internal static partial class PumpFxStream
         float groundY = PumpStreamGround.HitHeight(pos, PumpStreamGround.GroundBelow(pos)), fall = 0.15f;
         var land = new Vector3(pos.x, groundY, pos.z);
         bool sideways = v.x * v.x + v.z * v.z > 0.04f;
-        for (int i = 0; i < Number32; i++)
+        for (int i = 0; i < FallRounds; i++)
         {
             float h = Mathf.Max(0.15f, pos.y - groundY);
-            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + Number23 * g * h)) / g, Number0p1, Number33);
+            fall = Mathf.Clamp((v.y + Mathf.Sqrt(v.y * v.y + FallFactor * g * h)) / g, MinFall, MaxFall);
             land = new Vector3(pos.x + v.x * fall, groundY, pos.z + v.z * fall);
             if (!sideways)
             {
@@ -132,7 +134,7 @@ internal static partial class PumpFxStream
         plan.Land = land;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.FindLanding", Number2,
+            ModLog.Every("PumpFxStream.FindLanding", LogSeconds,
                 $"PumpFxStream.FindLanding: land={land}, groundY={groundY}, fall={fall}, speed={plan.Speed}");
         }
     }
@@ -154,33 +156,33 @@ internal static partial class PumpFxStream
         main.duration = dur;
         main.loop = false;
         main.playOnAwake = false;
-        main.startLifetime = fall + Number0p05;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * Number0p94, speed * Number1p06);
+        main.startLifetime = fall + FallMargin;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * PourSlowest, speed * PourFastest);
         main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.14f);
         main.startColor = new ParticleSystem.MinMaxGradient(dark, light);
         main.gravityModifier = 1f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = Number600;
+        main.maxParticles = MaxPourDrops;
         main.stopAction = ParticleSystemStopAction.Destroy;
         ParticleSystem.EmissionModule em = ps.emission;
         em.enabled = true;
         AnimationCurve burst = BurstCurve();
-        em.rateOverTime = new ParticleSystem.MinMaxCurve((Number190 + Number330 * frac) * amount, burst);
+        em.rateOverTime = new ParticleSystem.MinMaxCurve((PourBase + PourPerFlow * frac) * amount, burst);
         ParticleSystem.ShapeModule shape = ps.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = Number3p5;
-        shape.radius = Number0p03;
+        shape.angle = PourAngle;
+        shape.radius = PourRadius;
         ParticleSystemRenderer r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = mat;
         r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = Number0p02;
-        r.lengthScale = Number1p3;
+        r.velocityScale = PourStretch;
+        r.lengthScale = PourLength;
         ps.Play();
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.SpawnSpurt", Number2,
+            ModLog.Every("PumpFxStream.SpawnSpurt", LogSeconds,
                 $"PumpFxStream.SpawnSpurt: pos={pos}, dir={dir}, dur={plan.Dur}, fall={plan.Fall}");
         }
     }
@@ -195,7 +197,7 @@ internal static partial class PumpFxStream
         AnimationCurve burst = BurstCurve();
         // 2) splashes where it lands, starting when the first droplets arrive
         var go2 = new GameObject("DTP_pourSplash");
-        go2.transform.position = new Vector3(land.x, groundY + Number0p03, land.z);
+        go2.transform.position = new Vector3(land.x, groundY + SplashLift, land.z);
         go2.transform.rotation = Quaternion.LookRotation(Vector3.up);
         ParticleSystem ps2 = go2.AddComponent<ParticleSystem>();
         ps2.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -208,18 +210,18 @@ internal static partial class PumpFxStream
         m2.startSpeed = new ParticleSystem.MinMaxCurve(0.7f, 1.9f);
         m2.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
         m2.startColor = new ParticleSystem.MinMaxGradient(dark, light);
-        m2.gravityModifier = Number1p6;
+        m2.gravityModifier = SplashGravity;
         m2.simulationSpace = ParticleSystemSimulationSpace.World;
-        m2.maxParticles = Number300;
+        m2.maxParticles = MaxSplashDrops;
         m2.stopAction = ParticleSystemStopAction.Destroy;
         ParticleSystem.EmissionModule e2 = ps2.emission;
         e2.enabled = true;
-        e2.rateOverTime = new ParticleSystem.MinMaxCurve((Number70 + Number160 * frac) * amount, burst);
+        e2.rateOverTime = new ParticleSystem.MinMaxCurve((SplashBase + SplashPerFlow * frac) * amount, burst);
         ParticleSystem.ShapeModule s2 = ps2.shape;
         s2.enabled = true;
         s2.shapeType = ParticleSystemShapeType.Cone;
-        s2.angle = Number40;
-        s2.radius = Number0p08;
+        s2.angle = SplashAngle;
+        s2.radius = SplashRadius;
         ParticleSystemRenderer r2 = go2.GetComponent<ParticleSystemRenderer>();
         r2.sharedMaterial = mat;
         r2.renderMode = ParticleSystemRenderMode.Billboard;
@@ -227,7 +229,7 @@ internal static partial class PumpFxStream
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.SpawnSplash", Number2,
+            ModLog.Every("PumpFxStream.SpawnSplash", LogSeconds,
                 $"PumpFxStream.SpawnSplash: land={plan.Land}, groundY={plan.GroundY}, dur={plan.Dur}");
         }
     }
@@ -241,7 +243,7 @@ internal static partial class PumpFxStream
 
         // 3) puddle: a flat disc on the ground that grows quickly, stays a moment and fades out
         var go3 = new GameObject("DTP_puddle");
-        go3.transform.position = new Vector3(land.x, groundY + Number0p025, land.z);
+        go3.transform.position = new Vector3(land.x, groundY + PuddleLift, land.z);
         go3.transform.rotation = Quaternion.LookRotation(Vector3.up);
         ParticleSystem ps3 = go3.AddComponent<ParticleSystem>();
         ps3.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -253,12 +255,12 @@ internal static partial class PumpFxStream
         m3.playOnAwake = false;
         m3.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3f);
         m3.startSpeed = 0f;
-        m3.startSize = new ParticleSystem.MinMaxCurve(size, size * Number1p6);
-        m3.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * Number22);
+        m3.startSize = new ParticleSystem.MinMaxCurve(size, size * PuddleLargest);
+        m3.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * FullTurnPis);
         m3.startColor = puddle;
         m3.gravityModifier = 0f;
         m3.simulationSpace = ParticleSystemSimulationSpace.World;
-        m3.maxParticles = Number8;
+        m3.maxParticles = MaxPuddles;
         m3.stopAction = ParticleSystemStopAction.Destroy;
         ParticleSystem.EmissionModule e3 = ps3.emission;
         e3.enabled = true;
@@ -267,7 +269,7 @@ internal static partial class PumpFxStream
         ParticleSystem.ShapeModule s3 = ps3.shape;
         s3.enabled = true;
         s3.shapeType = ParticleSystemShapeType.Circle;
-        s3.radius = Number0p1;
+        s3.radius = PuddleRadius;
         ParticleSystem.SizeOverLifetimeModule sz = ps3.sizeOverLifetime;
         sz.enabled = true;
         sz.size = new ParticleSystem.MinMaxCurve(1f,
@@ -289,7 +291,7 @@ internal static partial class PumpFxStream
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.SpawnPuddle", Number2,
+            ModLog.Every("PumpFxStream.SpawnPuddle", LogSeconds,
                 $"PumpFxStream.SpawnPuddle: land={plan.Land}, groundY={plan.GroundY}, puddle={plan.PuddleTint}");
         }
     }
@@ -307,7 +309,7 @@ internal static partial class PumpFxStream
             return;
         }
 
-        if (dir.sqrMagnitude < Number0p01)
+        if (dir.sqrMagnitude < MinDirectionSquare)
         {
             dir = Vector3.down;
         }
@@ -326,7 +328,7 @@ internal static partial class PumpFxStream
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxStream.Stream:154", Number2,
+                ModLog.Every("PumpFxStream.Stream:154", LogSeconds,
                     $"PumpFxStream.Stream: returns (line 154) - inputs (pos={pos}, dir={dir}, frac={frac}, " +
                     $"amount={amount}, liquid={liquid}, style={style})");
             }
@@ -353,8 +355,8 @@ internal static partial class PumpFxStream
         }
 
         Color lit = body + glow; // unlit particles: the glow is added to the colour itself
-        dark = new Color(lit.r * Number0p85, lit.g * Number0p852, lit.b * Number0p853, WaterDark.a);
-        light = Color.Lerp(lit, Color.white, Number0p45);
+        dark = new Color(lit.r * DarkShade, lit.g * DarkShade, lit.b * DarkShade, WaterDark.a);
+        light = Color.Lerp(lit, Color.white, LightShade);
         light.a = WaterLight.a;
         puddle = new Color(lit.r, lit.g, lit.b, WaterPuddle.a);
         ModLog.Verbose("Pour stream: " + from + " water style colours: droplets " + dark + " - " + light + ", puddle " +

@@ -12,7 +12,7 @@ internal static partial class PumpFxStream
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxStream.Droplets", Number2,
+            ModLog.Every("PumpFxStream.Droplets", LogSeconds,
                 $"PumpFxStream.Droplets(pos={pos}, up={up}, count={count}, power={power})");
         }
 
@@ -21,7 +21,7 @@ internal static partial class PumpFxStream
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxStream.Droplets:222", Number2,
+                ModLog.Every("PumpFxStream.Droplets:222", LogSeconds,
                     $"PumpFxStream.Droplets: returns (line 222) - inputs (pos={pos}, up={up}, count={count}, " +
                     $"power={power})");
             }
@@ -36,17 +36,17 @@ internal static partial class PumpFxStream
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         ParticleSystem.MainModule main = ps.main;
-        main.duration = Number0p5;
+        main.duration = DropletSeconds;
         main.loop = false;
         main.playOnAwake = false;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(Number0p8 * power, Number2p4 * power);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(DropletSlowest * power, DropletFastest * power);
         main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
         main.startColor =
             new ParticleSystem.MinMaxGradient(new Color(0.05f, 0.04f, 0.03f, 1f), new Color(0.2f, 0.14f, 0.07f, 1f));
-        main.gravityModifier = Number1p4;
+        main.gravityModifier = DropletGravity;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = Number64;
+        main.maxParticles = MaxDroplets;
         main.stopAction = ParticleSystemStopAction.Destroy;
 
         ParticleSystem.EmissionModule em = ps.emission;
@@ -56,8 +56,8 @@ internal static partial class PumpFxStream
         ParticleSystem.ShapeModule shape = ps.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = Number28;
-        shape.radius = Number0p04;
+        shape.angle = DropletAngle;
+        shape.radius = DropletRadius;
 
         ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
         col.enabled = true;

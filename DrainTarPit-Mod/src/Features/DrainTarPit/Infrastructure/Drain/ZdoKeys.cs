@@ -13,13 +13,13 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static class ZdoKeys
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static bool Bool(ZDO z, string key, string oldKey)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZdoKeys.Bool", Number2, $"ZdoKeys.Bool(z={z}, key={key}, oldKey={oldKey})");
+            ModLog.Every("ZdoKeys.Bool", LogSeconds, $"ZdoKeys.Bool(z={z}, key={key}, oldKey={oldKey})");
         }
 
         return z != null && (z.GetBool(key) || z.GetBool(oldKey));
@@ -29,14 +29,14 @@ internal static class ZdoKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZdoKeys.Int", Number2, $"ZdoKeys.Int(z={z}, key={key}, oldKey={oldKey})");
+            ModLog.Every("ZdoKeys.Int", LogSeconds, $"ZdoKeys.Int(z={z}, key={key}, oldKey={oldKey})");
         }
 
         if (z == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Int:17", Number2,
+                ModLog.Every("ZdoKeys.Int:17", LogSeconds,
                     $"ZdoKeys.Int: returns 0 (line 32) - inputs (z={z}, key={key}, oldKey={oldKey})");
             }
 
@@ -48,7 +48,7 @@ internal static class ZdoKeys
             int result = v != 0 ? v : z.GetInt(oldKey);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Int:43", Number2, $"ZdoKeys.Int: returns {result} (line 43)");
+                ModLog.Every("ZdoKeys.Int:43", LogSeconds, $"ZdoKeys.Int: returns {result} (line 43)");
             }
 
             return result;
@@ -59,14 +59,14 @@ internal static class ZdoKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZdoKeys.Float", Number2, $"ZdoKeys.Float(z={z}, key={key}, oldKey={oldKey})");
+            ModLog.Every("ZdoKeys.Float", LogSeconds, $"ZdoKeys.Float(z={z}, key={key}, oldKey={oldKey})");
         }
 
         if (z == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Float:25", Number2,
+                ModLog.Every("ZdoKeys.Float:25", LogSeconds,
                     $"ZdoKeys.Float: returns 0f (line 62) - inputs (z={z}, key={key}, oldKey={oldKey})");
             }
 
@@ -78,7 +78,7 @@ internal static class ZdoKeys
             float result = v > 0f ? v : z.GetFloat(oldKey);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Float:73", Number2, $"ZdoKeys.Float: returns {result} (line 73)");
+                ModLog.Every("ZdoKeys.Float:73", LogSeconds, $"ZdoKeys.Float: returns {result} (line 73)");
             }
 
             return result;
@@ -89,7 +89,7 @@ internal static class ZdoKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZdoKeys.Long", Number2, $"ZdoKeys.Long(z={z}, key={key}, oldKey={oldKey})");
+            ModLog.Every("ZdoKeys.Long", LogSeconds, $"ZdoKeys.Long(z={z}, key={key}, oldKey={oldKey})");
         }
 
         if (z == null)
@@ -97,7 +97,7 @@ internal static class ZdoKeys
             const long result = 0L;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Long:92", Number2, $"ZdoKeys.Long: returns {result} (line 92)");
+                ModLog.Every("ZdoKeys.Long:92", LogSeconds, $"ZdoKeys.Long: returns {result} (line 92)");
             }
 
             return result;
@@ -108,7 +108,7 @@ internal static class ZdoKeys
             long longResult = v > 0L ? v : z.GetLong(oldKey);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZdoKeys.Long:103", Number2, $"ZdoKeys.Long: returns {longResult} (line 103)");
+                ModLog.Every("ZdoKeys.Long:103", LogSeconds, $"ZdoKeys.Long: returns {longResult} (line 103)");
             }
 
             return longResult;

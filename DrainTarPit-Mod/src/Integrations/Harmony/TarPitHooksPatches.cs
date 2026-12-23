@@ -16,14 +16,14 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "GetSurface", typeof(Vector3))]
     internal static class Patch_GetSurface
     {
-        private const float Number10000 = 10000f;
-        private const double Number24 = 2d;
+        private const float DryLevel = 10000f;
+        private const double LogSeconds = 2d;
 
         internal static void Postfix(LiquidVolume __instance, Vector3 p, ref float __result)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_GetSurface.Postfix", Number24,
+                ModLog.Every("Patch_GetSurface.Postfix", LogSeconds,
                     $"Patch_GetSurface.Postfix(__instance={__instance}, p={p}, __result={__result})");
             }
 
@@ -31,7 +31,7 @@ internal static partial class TarPitHooks
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_GetSurface.Postfix:21", Number24,
+                    ModLog.Every("Patch_GetSurface.Postfix:21", LogSeconds,
                         $"Patch_GetSurface.Postfix: returns (line 30) - inputs (__instance={__instance}, p={p}, " +
                         $"__result={__result})");
                 }
@@ -41,7 +41,7 @@ internal static partial class TarPitHooks
 
             if (!InGrid(__instance, ToGrid(__instance, p)))
             {
-                __result = -Number10000;
+                __result = -DryLevel;
             }
         }
     }
@@ -49,20 +49,19 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "Awake")]
     internal static class Patch_Awake
     {
-        private const double Number23 = 2d;
 
         internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_Awake.Postfix", Number23, $"Patch_Awake.Postfix(__instance={__instance})");
+                ModLog.Every("Patch_Awake.Postfix", LogSeconds, $"Patch_Awake.Postfix(__instance={__instance})");
             }
 
             if (!IsLiquid(__instance))
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_Awake.Postfix:32", Number23,
+                    ModLog.Every("Patch_Awake.Postfix:32", LogSeconds,
                         $"Patch_Awake.Postfix: returns (line 59) - inputs (__instance={__instance})");
                 }
 
@@ -81,13 +80,12 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "OnDestroy")]
     internal static class Patch_OnDestroy
     {
-        private const double Number22 = 2d;
 
         internal static void Prefix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_OnDestroy.Prefix", Number22, $"Patch_OnDestroy.Prefix(__instance={__instance})");
+                ModLog.Every("Patch_OnDestroy.Prefix", LogSeconds, $"Patch_OnDestroy.Prefix(__instance={__instance})");
             }
 
             All.Remove(__instance);
@@ -102,20 +100,19 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "Update")]
     internal static class Patch_Update
     {
-        private const double Number2Local = 2d;
 
         internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Patch_Update.Postfix", Number2Local, $"Patch_Update.Postfix(__instance={__instance})");
+                ModLog.Every("Patch_Update.Postfix", LogSeconds, $"Patch_Update.Postfix(__instance={__instance})");
             }
 
             if (!IsLiquid(__instance))
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Patch_Update.Postfix:50", Number2Local,
+                    ModLog.Every("Patch_Update.Postfix:50", LogSeconds,
                         $"Patch_Update.Postfix: returns (line 104) - inputs (__instance={__instance})");
                 }
 

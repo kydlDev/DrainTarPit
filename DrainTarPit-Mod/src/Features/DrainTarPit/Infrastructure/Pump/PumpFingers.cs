@@ -11,8 +11,8 @@ namespace DrainTarPit.Pump;
 /// the fist and curls under it.
 internal static class PumpFingers
 {
-    private const double Number2 = 2d;
-    private const float Number10 = 10f;
+    private const double LogSeconds = 2d;
+    private const float ProbeAngle = 10f;
     private const float Epsilon0p001 = 0.001f;
 
     // finger bone chains that curl (index .. little); the thumb keeps its animation pose
@@ -74,7 +74,7 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Curl", Number2,
+            ModLog.Every("PumpFingers.Curl", LogSeconds,
                 $"PumpFingers.Curl(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl})");
         }
 
@@ -101,7 +101,7 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Thumb", Number2,
+            ModLog.Every("PumpFingers.Thumb", LogSeconds,
                 $"PumpFingers.Thumb(a={a}, isRight={isRight}, f={f}, n={n}, curl={curl}, spread={spread})");
         }
 
@@ -111,7 +111,7 @@ internal static class PumpFingers
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFingers.Thumb:54", Number2,
+                ModLog.Every("PumpFingers.Thumb:54", LogSeconds,
                     $"PumpFingers.Thumb: returns (line 54) - inputs (a={a}, isRight={isRight}, f={f}, n={n}, " +
                     $"curl={curl}, spread={spread})");
             }
@@ -150,7 +150,7 @@ internal static class PumpFingers
         Transform bone = a.GetBoneTransform(isRight ? right : left);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Proximal", Number2,
+            ModLog.Every("PumpFingers.Proximal", LogSeconds,
                 $"PumpFingers.Proximal: isRight={isRight}, right={right}, left={left}, bone={bone}");
         }
 
@@ -163,7 +163,7 @@ internal static class PumpFingers
         bool can = spread > Epsilon0p001 && idx != null && lit != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.CanSpread", Number2,
+            ModLog.Every("PumpFingers.CanSpread", LogSeconds,
                 $"PumpFingers.CanSpread: spread={spread}, idx={idx}, lit={lit}, returns {can}");
         }
 
@@ -182,13 +182,13 @@ internal static class PumpFingers
             Transform tip = a.GetBoneTransform(chain[2]) ?? a.GetBoneTransform(chain[1]);
             Vector3 side = (idx.position - lit.position).normalized;
             Vector3 d = (tip != null ? tip.position : b0.position + f * 0.05f) - b0.position;
-            sign = Vector3.Dot(Quaternion.AngleAxis(Number10, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
+            sign = Vector3.Dot(Quaternion.AngleAxis(ProbeAngle, n) * d, side) >= Vector3.Dot(d, side) ? 1f : -1f;
             ThumbSign[b0] = sign;
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.SpreadSign", Number2, $"PumpFingers.SpreadSign: returns {sign} (thumb={b0})");
+            ModLog.Every("PumpFingers.SpreadSign", LogSeconds, $"PumpFingers.SpreadSign: returns {sign} (thumb={b0})");
         }
 
         return sign;
@@ -199,14 +199,14 @@ internal static class PumpFingers
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFingers.Release", Number2, $"PumpFingers.Release(p={p})");
+            ModLog.Every("PumpFingers.Release", LogSeconds, $"PumpFingers.Release(p={p})");
         }
 
         if (ThumbSign.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFingers.Release:85", Number2,
+                ModLog.Every("PumpFingers.Release:85", LogSeconds,
                     $"PumpFingers.Release: returns (line 85) - inputs (p={p})");
             }
 

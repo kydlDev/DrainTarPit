@@ -14,13 +14,13 @@ namespace DrainTarPit.Building;
 [HarmonyPatch(typeof(Player), "UpdatePlacementGhost")]
 internal static class Patch_UpdatePlacementGhost
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacementGhost.Prefix", Number22,
+            ModLog.Every("Patch_UpdatePlacementGhost.Prefix", LogSeconds,
                 $"Patch_UpdatePlacementGhost.Prefix(__instance={__instance})");
         }
 
@@ -83,13 +83,14 @@ internal static class Patch_UpdatePlacementGhost
 [HarmonyPatch(typeof(Player), "UpdatePlacement")]
 internal static class Patch_UpdatePlacement
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
+
 
     internal static void Prefix(Player __instance, ref int __state)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacement.Prefix", Number2,
+            ModLog.Every("Patch_UpdatePlacement.Prefix", LogSeconds,
                 $"Patch_UpdatePlacement.Prefix(__instance={__instance}, __state={__state})");
         }
 
@@ -100,7 +101,7 @@ internal static class Patch_UpdatePlacement
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_UpdatePlacement.Postfix", Number2,
+            ModLog.Every("Patch_UpdatePlacement.Postfix", LogSeconds,
                 $"Patch_UpdatePlacement.Postfix(__instance={__instance}, takeInput={takeInput}, __state={__state})");
         }
 

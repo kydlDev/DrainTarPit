@@ -12,7 +12,7 @@ namespace DrainTarPit.Pump;
 /// <summary>Small helpers of the hand pump (split out of PumpController, release gate G04).</summary>
 internal static class PumpUtil
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly MethodInfo MTakeInput = AccessTools.Method(typeof(Player), "TakeInput");
 
@@ -22,14 +22,14 @@ internal static class PumpUtil
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.InputAllowed", Number2, $"PumpUtil.InputAllowed(p={p})");
+            ModLog.Every("PumpUtil.InputAllowed", LogSeconds, $"PumpUtil.InputAllowed(p={p})");
         }
 
         if (p == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:266", Number2,
+                ModLog.Every("PumpUtil.InputAllowed:266", LogSeconds,
                     $"PumpUtil.InputAllowed: returns false (line 266) - inputs (p={p})");
             }
 
@@ -40,7 +40,7 @@ internal static class PumpUtil
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:267", Number2,
+                ModLog.Every("PumpUtil.InputAllowed:267", LogSeconds,
                     $"PumpUtil.InputAllowed: returns true (line 267) - inputs (p={p})");
             }
 
@@ -51,7 +51,7 @@ internal static class PumpUtil
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpUtil.InputAllowed:46", Number2,
+                ModLog.Every("PumpUtil.InputAllowed:46", LogSeconds,
                     $"PumpUtil.InputAllowed: returns (bool)MTakeInput.Invoke(p, null) (line 46) - inputs (p={p})");
             }
 
@@ -71,7 +71,7 @@ internal static class PumpUtil
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.Tell", Number2, $"PumpUtil.Tell(user={user}, msg={msg})");
+            ModLog.Every("PumpUtil.Tell", LogSeconds, $"PumpUtil.Tell(user={user}, msg={msg})");
         }
 
         if (user != null && !string.IsNullOrEmpty(msg))
@@ -86,7 +86,7 @@ internal static class PumpUtil
         var point = FAttachPoint.GetValue(p) as Transform;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.AttachPointOf", Number2, $"PumpUtil.AttachPointOf: p={p}, returns {point}");
+            ModLog.Every("PumpUtil.AttachPointOf", LogSeconds, $"PumpUtil.AttachPointOf: p={p}, returns {point}");
         }
 
         return point;
@@ -98,7 +98,7 @@ internal static class PumpUtil
         float need = PumpHandIK.Apply(who, handle, weight);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.ApplyIk", Number2,
+            ModLog.Every("PumpUtil.ApplyIk", LogSeconds,
                 $"PumpUtil.ApplyIk: who={who}, handle={handle}, weight={weight}, returns {need}");
         }
 
@@ -111,7 +111,7 @@ internal static class PumpUtil
         PumpHandIK.Release(who);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpUtil.ReleaseIk", Number2, $"PumpUtil.ReleaseIk: who={who}");
+            ModLog.Every("PumpUtil.ReleaseIk", LogSeconds, $"PumpUtil.ReleaseIk: who={who}");
         }
     }
 

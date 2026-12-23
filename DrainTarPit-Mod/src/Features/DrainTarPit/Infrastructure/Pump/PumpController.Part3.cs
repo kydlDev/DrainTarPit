@@ -16,7 +16,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.StartPhase", Number2,
+            ModLog.Every("PumpController.StartPhase", LogSeconds,
                 $"PumpController.StartPhase: phase={_phase}, started={_phaseStarted}");
         }
 
@@ -62,12 +62,12 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         float end = 0f;
         if (clip != null)
         {
-            end = loops ? float.MaxValue : Time.time + Mathf.Max(Number0p1, PlayerPumpAnimations.Length(clip));
+            end = loops ? float.MaxValue : Time.time + Mathf.Max(MinClipSeconds, PlayerPumpAnimations.Length(clip));
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.PhaseEndTime", Number2,
+            ModLog.Every("PumpController.PhaseEndTime", LogSeconds,
                 $"PumpController.PhaseEndTime: clip={clip}, phase={_phase}, loops={loops}, returns {end}");
         }
 
@@ -79,7 +79,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     private void StartCycleLoop()
     {
         _cycleLen = PlayerPumpAnimations.Length("pumpcycle");
-        if (_cycleLen < Number0p2)
+        if (_cycleLen < MinCycleSeconds)
         {
             _cycleLen = ModSettings.CycleStrokeSeconds.Value;
         }
@@ -89,7 +89,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         SetPumping(true);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.StartCycleLoop", Number2,
+            ModLog.Every("PumpController.StartCycleLoop", LogSeconds,
                 $"PumpController.StartCycleLoop: cycleLen={_cycleLen}, checkAt={_cycleCheckAt}");
         }
     }
@@ -121,7 +121,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.PlayerLeft", Number2,
+            ModLog.Every("PumpController.PlayerLeft", LogSeconds,
                 $"PumpController.PlayerLeft: returns {left} (phase={_phase})");
         }
 
@@ -149,7 +149,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpController.ContinueCycle", Number2,
+                ModLog.Every("PumpController.ContinueCycle", LogSeconds,
                     $"PumpController.ContinueCycle: go={go}, stopping={_cycleStopping}, nextCheck={_cycleCheckAt}");
             }
         }
@@ -161,7 +161,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         bool due = _phaseStarted && _phase == PumpPhase.Cycle && !_cycleStopping && Time.time >= _cycleCheckAt;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.CycleCheckDue", Number2,
+            ModLog.Every("PumpController.CycleCheckDue", LogSeconds,
                 $"PumpController.CycleCheckDue: returns {due} (started={_phaseStarted}, phase={_phase}, " +
                 $"stopping={_cycleStopping}, time={Time.time}, checkAt={_cycleCheckAt})");
         }
@@ -183,7 +183,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.CycleGoesOn", Number2,
+            ModLog.Every("PumpController.CycleGoesOn", LogSeconds,
                 $"PumpController.CycleGoesOn: returns {go} (wantCycle={_wantCycle}, exitRequested={_exitRequested}, " +
                 $"lastDry={_lastDry}, blockCycle={_blockCycle})");
         }
@@ -210,7 +210,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.PhaseEnded", Number2,
+            ModLog.Every("PumpController.PhaseEnded", LogSeconds,
                 $"PumpController.PhaseEnded: returns {finished} (phase={_phase})");
         }
 
@@ -251,7 +251,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.PickNext", Number2,
+            ModLog.Every("PumpController.PickNext", LogSeconds,
                 $"PumpController.PickNext: phase={_phase}, exit={_exitRequested}, cycle={_wantCycle}");
         }
     }
@@ -267,7 +267,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.UserUpdate:done", Number2,
+            ModLog.Every("PumpController.UserUpdate:done", LogSeconds,
                 $"PumpController.UserUpdate: returns {outcome} (phase={_phase}, exit={_exitRequested})");
         }
     }
@@ -297,7 +297,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.AdvancePhase", Number2,
+            ModLog.Every("PumpController.AdvancePhase", LogSeconds,
                 $"PumpController.AdvancePhase: returns {outcome} (phase={_phase})");
         }
 
@@ -328,7 +328,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.AdvanceRunning", Number2,
+            ModLog.Every("PumpController.AdvanceRunning", LogSeconds,
                 $"PumpController.AdvanceRunning: returns {outcome} (phase={_phase}, started={_phaseStarted})");
         }
 
@@ -340,7 +340,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.ReleaseIk", Number2,
+            ModLog.Every("PumpController.ReleaseIk", LogSeconds,
                 $"PumpController.ReleaseIk: ik player={_ikPlayer != null}");
         }
 
@@ -348,7 +348,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpController.ReleaseIk:382", Number2,
+                ModLog.Every("PumpController.ReleaseIk:382", LogSeconds,
                     $"PumpController.ReleaseIk: returns (line 1010) - when _ikPlayer == null: _ikPlayer={_ikPlayer}");
             }
 
@@ -366,7 +366,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.TryStroke", Number2, $"PumpController.TryStroke(user={user})");
+            ModLog.Every("PumpController.TryStroke", LogSeconds, $"PumpController.TryStroke(user={user})");
         }
 
         return TryStroke(user, PumpClips.TapTiming());
@@ -376,7 +376,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.TryStroke", Number2,
+            ModLog.Every("PumpController.TryStroke", LogSeconds,
                 $"PumpController.TryStroke(user={user}, soundTiming={soundTiming})");
         }
 
@@ -384,7 +384,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
             bool result = PumpStroke.Try(_piece, _nview, _fxPoint, user, soundTiming, ref _lastDry);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpController.TryStroke:395", Number2,
+                ModLog.Every("PumpController.TryStroke:395", LogSeconds,
                     $"PumpController.TryStroke: returns {result} (line 1042)");
             }
 

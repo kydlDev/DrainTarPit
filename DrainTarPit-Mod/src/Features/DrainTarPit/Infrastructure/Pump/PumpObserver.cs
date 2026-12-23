@@ -15,7 +15,7 @@ namespace DrainTarPit.Pump;
 /// the hands get the same IK.
 internal sealed class PumpObserver
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private readonly Transform _fxPoint; // fx_outlet, for the droplet / sound effects
     private readonly PumpLever _lever;
@@ -60,7 +60,7 @@ internal sealed class PumpObserver
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.Update", Number2,
+            ModLog.Every("PumpObserver.Update", LogSeconds,
                 $"PumpObserver.Update: headless={PieceSetup.Headless}, remote={Remote != null}");
         }
 
@@ -85,7 +85,7 @@ internal sealed class PumpObserver
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpObserver.Update:done", Number2,
+                ModLog.Every("PumpObserver.Update:done", LogSeconds,
                     $"PumpObserver.Update: occupied={occupied}, uid={uid}, remote={Remote}");
             }
         }
@@ -97,7 +97,7 @@ internal sealed class PumpObserver
         ZDO z = !PieceSetup.Headless && _nview != null && _nview.IsValid() ? _nview.GetZDO() : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorSource", Number2,
+            ModLog.Every("PumpObserver.MirrorSource", LogSeconds,
                 $"PumpObserver.MirrorSource: returns zdo={z != null} (headless={PieceSetup.Headless})");
         }
 
@@ -111,7 +111,7 @@ internal sealed class PumpObserver
         bool occupied = uid != 0L && !(me != null && uid == me.GetPlayerID()) && PumpZdo.IsAlive(uid);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.OccupiedByOther", Number2,
+            ModLog.Every("PumpObserver.OccupiedByOther", LogSeconds,
                 $"PumpObserver.OccupiedByOther: returns {occupied} (uid={uid}, me={me != null})");
         }
 
@@ -124,7 +124,7 @@ internal sealed class PumpObserver
         bool has = Remote != null || _seenPhaseSeq != -1 || _owner.IsActive;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.HasMirrorState", Number2,
+            ModLog.Every("PumpObserver.HasMirrorState", LogSeconds,
                 $"PumpObserver.HasMirrorState: returns {has} (remote={Remote != null}, phaseSeq={_seenPhaseSeq})");
         }
 
@@ -154,7 +154,7 @@ internal sealed class PumpObserver
         MirrorPhase(z);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorUser", Number2,
+            ModLog.Every("PumpObserver.MirrorUser", LogSeconds,
                 $"PumpObserver.MirrorUser: uid={uid}, remote={Remote}, liquid={liquid}");
         }
     }
@@ -183,7 +183,7 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorStroke", Number2,
+            ModLog.Every("PumpObserver.MirrorStroke", LogSeconds,
                 $"PumpObserver.MirrorStroke: seen strokes={_seenStrokes}, liquid={liquid}");
         }
     }
@@ -213,7 +213,7 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorSplash", Number2,
+            ModLog.Every("PumpObserver.MirrorSplash", LogSeconds,
                 $"PumpObserver.MirrorSplash: seen splash={_seenSplash}, liquid={liquid}");
         }
     }
@@ -237,7 +237,8 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorPump", Number2, $"PumpObserver.MirrorPump: seen pump seq={_seenPumpSeq}");
+            ModLog.Every("PumpObserver.MirrorPump", LogSeconds, $"PumpObserver.MirrorPump: seen pump " +
+                $"seq={_seenPumpSeq}");
         }
     }
 
@@ -266,7 +267,7 @@ internal sealed class PumpObserver
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.MirrorPhase", Number2,
+            ModLog.Every("PumpObserver.MirrorPhase", LogSeconds,
                 $"PumpObserver.MirrorPhase: seen phase seq={_seenPhaseSeq}, remote={Remote}");
         }
     }
@@ -275,7 +276,7 @@ internal sealed class PumpObserver
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpObserver.End", Number2, $"PumpObserver.End: remote={Remote != null}");
+            ModLog.Every("PumpObserver.End", LogSeconds, $"PumpObserver.End: remote={Remote != null}");
         }
 
         if (Remote != null)

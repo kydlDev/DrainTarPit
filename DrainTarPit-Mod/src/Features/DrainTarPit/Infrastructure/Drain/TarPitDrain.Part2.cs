@@ -40,7 +40,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RefillBlocker", Number2,
+            ModLog.Every("TarPitDrain.RefillBlocker", LogSeconds,
                 $"TarPitDrain.RefillBlocker: returns {why ?? "none"} (v={v}, dt={dt}, baseline={baseline})");
         }
 
@@ -67,24 +67,25 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.DrainedBlocker", Number2,
+            ModLog.Every("TarPitDrain.DrainedBlocker", LogSeconds,
                 $"TarPitDrain.DrainedBlocker: returns {why ?? "none"} (baseline={baseline})");
         }
 
         return why;
     }
 
-    /// Adds dt to the volume's refill timer; true (and the timer restarts) once it has run for Number22 seconds.
+    /// Adds dt to the volume's refill timer; true (and the timer restarts) once it has run for RefillStepSeconds
+    /// seconds.
     private static bool RefillTimerDue(LiquidVolume v, float dt)
     {
         float t;
         RefillTimers.TryGetValue(v, out t);
         t += dt;
-        bool due = t >= Number22;
+        bool due = t >= RefillStepSeconds;
         RefillTimers[v] = due ? 0f : t;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RefillTimerDue", Number2,
+            ModLog.Every("TarPitDrain.RefillTimerDue", LogSeconds,
                 $"TarPitDrain.RefillTimerDue: returns {due} (v={v}, timer={t}, dt={dt})");
         }
 
@@ -104,7 +105,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.WetDepthSum", Number2,
+            ModLog.Every("TarPitDrain.WetDepthSum", LogSeconds,
                 $"TarPitDrain.WetDepthSum: returns {depthSum} (cells={d.Count})");
         }
 
@@ -138,7 +139,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.SeepIn", Number2,
+            ModLog.Every("TarPitDrain.SeepIn", LogSeconds,
                 $"TarPitDrain.SeepIn: add={add}, depthSum={depthSum}, cells={d.Count}, v={v}");
         }
     }
@@ -162,7 +163,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.LowestInnerCell", Number2,
+            ModLog.Every("TarPitDrain.LowestInnerCell", LogSeconds,
                 $"TarPitDrain.LowestInnerCell: returns {best} (v={v}, lowest height={bh})");
         }
 
@@ -173,7 +174,7 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RefillTick", Number2, $"TarPitDrain.RefillTick(v={v}, dt={dt})");
+            ModLog.Every("TarPitDrain.RefillTick", LogSeconds, $"TarPitDrain.RefillTick(v={v}, dt={dt})");
         }
 
         ZDO zdo;
@@ -183,7 +184,7 @@ internal static partial class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RefillTick:161", Number2,
+                ModLog.Every("TarPitDrain.RefillTick:161", LogSeconds,
                     $"TarPitDrain.RefillTick: returns (line 330) - blocked: {blocker} (v={v}, dt={dt})");
             }
 
@@ -197,7 +198,7 @@ internal static partial class TarPitDrain
             float deficit = baseline - depthSum * v.m_scale * v.m_scale;
             long now = NowMs(), last = ZdoKeys.Long(zdo, VarRefillTime, VarRefillTimeOld);
             float add = 0f;
-            if (deficit >= Number0p01) // otherwise: full again
+            if (deficit >= Tolerance) // otherwise: full again
             {
                 zdo.Set(VarRefillTime, now);
                 SyncRevision(v);
@@ -211,7 +212,7 @@ internal static partial class TarPitDrain
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.RefillTick:181", Number2,
+                    ModLog.Every("TarPitDrain.RefillTick:181", LogSeconds,
                         $"TarPitDrain.RefillTick: returns (line 410) - nothing to add (deficit={deficit}, add={add}, " +
                         $"v={v}, dt={dt})");
                 }

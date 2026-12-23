@@ -29,13 +29,12 @@ internal static partial class PlayerPumpAnimations
 
     internal sealed class Runner : MonoBehaviour
     {
-        private const double Number2 = 2d;
 
         internal void Update()
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Runner.Update", Number2, $"Runner.Update(): tick={Environment.TickCount}");
+                ModLog.Every("Runner.Update", LogSeconds, $"Runner.Update(): tick={Environment.TickCount}");
             }
 
             Tick();

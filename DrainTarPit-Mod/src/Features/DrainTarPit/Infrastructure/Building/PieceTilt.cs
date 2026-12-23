@@ -23,7 +23,7 @@ namespace DrainTarPit.Building;
 internal static class PieceTilt
 {
     private const float FullTurnDegrees = 360f;
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly FieldInfo GhostField = AccessTools.Field(typeof(Player), "m_placementGhost");
     private static readonly FieldInfo PlaceRotField = AccessTools.Field(typeof(Player), "m_placeRotation");
@@ -57,7 +57,7 @@ internal static class PieceTilt
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceTilt.GetPlaceRotation", Number2, $"PieceTilt.GetPlaceRotation(p={p})");
+            ModLog.Every("PieceTilt.GetPlaceRotation", LogSeconds, $"PieceTilt.GetPlaceRotation(p={p})");
         }
 
         return (int)PlaceRotField.GetValue(p);
@@ -68,7 +68,7 @@ internal static class PieceTilt
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PieceTilt.Euler", Number2, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
+            ModLog.Every("PieceTilt.Euler", LogSeconds, $"PieceTilt.Euler(x={x}, y={y}, z={z})");
         }
 
         if (!GhostIsDtp)
@@ -76,7 +76,7 @@ internal static class PieceTilt
             var euler = Quaternion.Euler(x, y, z);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceTilt.Euler:71", Number2, $"PieceTilt.Euler: returns {euler} (line 71)");
+                ModLog.Every("PieceTilt.Euler:71", LogSeconds, $"PieceTilt.Euler: returns {euler} (line 71)");
             }
 
             return euler;
@@ -86,7 +86,7 @@ internal static class PieceTilt
             var eulerResult = Quaternion.Euler(x + Pitch, y, z + Roll);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PieceTilt.Euler:81", Number2, $"PieceTilt.Euler: returns {eulerResult} (line 81)");
+                ModLog.Every("PieceTilt.Euler:81", LogSeconds, $"PieceTilt.Euler: returns {eulerResult} (line 81)");
             }
 
             return eulerResult;

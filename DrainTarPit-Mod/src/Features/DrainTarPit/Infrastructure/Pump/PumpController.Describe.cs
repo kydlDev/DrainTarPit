@@ -40,7 +40,7 @@ public partial class PumpController : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpController.DescribeAnimator", Number2,
+            ModLog.Every("PumpController.DescribeAnimator", LogSeconds,
                 $"PumpController.DescribeAnimator(): tick={Environment.TickCount}");
         }
 

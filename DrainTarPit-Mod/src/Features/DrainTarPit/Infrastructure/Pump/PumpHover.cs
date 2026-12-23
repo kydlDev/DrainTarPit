@@ -11,7 +11,7 @@ namespace DrainTarPit.Pump;
 /// <summary>The hover text of the hand pump (split out of PumpController, release gate G04).</summary>
 internal static class PumpHover
 {
-    private const float Number0p25 = 0.25f;
+    private const float RefreshSeconds = 0.25f;
 
     internal static string UseText(bool active, Transform standPoint, bool inUseByLocal, bool pending, string other)
     {
@@ -61,7 +61,7 @@ internal static class PumpHover
         }
 
         // the hose trace + pit sampling is not free: refresh the status text a few times per second, not every frame
-        if (piece != null && (cache.Desc == null || Time.unscaledTime - cache.At > Number0p25))
+        if (piece != null && (cache.Desc == null || Time.unscaledTime - cache.At > RefreshSeconds))
         {
             cache.Desc = DrainService.Describe(piece);
             cache.At = Time.unscaledTime;

@@ -21,7 +21,7 @@ namespace DrainTarPit;
 /// </summary>
 internal static class ModSettingsCommaFix
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly Regex Section = new(@"^\s*\[(?<s>[^\]]+)\]\s*$");
     private static readonly Regex CommaNumber = new(@"^\s*(?<k>[^=#]+?)\s*=\s*(?<v>-?\d+,\d+)\s*$");
@@ -62,7 +62,7 @@ internal static class ModSettingsCommaFix
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ModSettingsCommaFix.Apply:35", Number2,
+                    ModLog.Every("ModSettingsCommaFix.Apply:35", LogSeconds,
                         $"ModSettingsCommaFix.Apply: returns (line 35) - inputs (c={c}, lines={lines})");
                 }
 

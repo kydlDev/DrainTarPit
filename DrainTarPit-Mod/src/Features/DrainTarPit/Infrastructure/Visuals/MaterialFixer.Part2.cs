@@ -60,7 +60,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.BaseName", Number2, $"MaterialFixer.BaseName(m={m})");
+            ModLog.Every("MaterialFixer.BaseName", LogSeconds, $"MaterialFixer.BaseName(m={m})");
         }
 
         string n = m != null ? m.name : "";
@@ -84,7 +84,7 @@ internal static partial class MaterialFixer
             string baseName = n;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.BaseName:233", Number2,
+                ModLog.Every("MaterialFixer.BaseName:233", LogSeconds,
                     $"MaterialFixer.BaseName: returns {baseName} (line 526)");
             }
 
@@ -96,10 +96,11 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.LooksClear", Number2, $"MaterialFixer.LooksClear(m={m})");
+            ModLog.Every("MaterialFixer.LooksClear", LogSeconds, $"MaterialFixer.LooksClear(m={m})");
         }
 
-        return m != null && (ClearOrigin.ContainsKey(m) || m.name.Contains("_clear") || m.renderQueue >= Number3000);
+        return m != null && (ClearOrigin.ContainsKey(m) || m.name.Contains("_clea" +
+            "r") || m.renderQueue >= TransparentQueue);
     }
 
     /// The solid wall material behind `current` (our copy -> its origin; a game-made copy of a see-through material ->
@@ -112,7 +113,7 @@ internal static partial class MaterialFixer
             Material solidOf = current;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.SolidOf:549", Number2,
+                ModLog.Every("MaterialFixer.SolidOf:549", LogSeconds,
                     $"MaterialFixer.SolidOf: returns {solidOf} (line 549)");
             }
 
@@ -124,7 +125,7 @@ internal static partial class MaterialFixer
             Material solidOfResult = o;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.SolidOf:243", Number2,
+                ModLog.Every("MaterialFixer.SolidOf:243", LogSeconds,
                     $"MaterialFixer.SolidOf: returns {solidOfResult} (line 561)");
             }
 
@@ -138,7 +139,7 @@ internal static partial class MaterialFixer
                 Material solidOfValue = current;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("MaterialFixer.SolidOf:244", Number2,
+                    ModLog.Every("MaterialFixer.SolidOf:244", LogSeconds,
                         $"MaterialFixer.SolidOf: returns {solidOfValue} (line 575)");
                 }
 
@@ -184,7 +185,7 @@ internal static partial class MaterialFixer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Tick:267", Number2,
+                ModLog.Every("MaterialFixer.Tick:267", LogSeconds,
                     $"MaterialFixer.Tick: returns (line 621) - when !_refreshPending: " +
                     $"_refreshPending={_refreshPending}");
             }
@@ -204,7 +205,7 @@ internal static partial class MaterialFixer
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("MaterialFixer.RefreshHoses:276", Number2,
+                    ModLog.Every("MaterialFixer.RefreshHoses:276", LogSeconds,
                         $"MaterialFixer.RefreshHoses: returns (line 641) - when HosePrefabs.Count == 0: " +
                         $"HosePrefabs.Count={HosePrefabs.Count}");
                 }
@@ -237,7 +238,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.WallSlot", Number2, $"MaterialFixer.WallSlot(mats={mats})");
+            ModLog.Every("MaterialFixer.WallSlot", LogSeconds, $"MaterialFixer.WallSlot(mats={mats})");
         }
 
         for (int i = 0; i < mats.Length; i++)
@@ -247,7 +248,7 @@ internal static partial class MaterialFixer
                 int wallSlot = i;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("MaterialFixer.WallSlot:289", Number2,
+                    ModLog.Every("MaterialFixer.WallSlot:289", LogSeconds,
                         $"MaterialFixer.WallSlot: returns {wallSlot} (line 684)");
                 }
 
@@ -259,7 +260,7 @@ internal static partial class MaterialFixer
             int wallSlotResult = mats.Length > 0 && mats[0] != null ? 0 : -1;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.WallSlot:290", Number2,
+                ModLog.Every("MaterialFixer.WallSlot:290", LogSeconds,
                     $"MaterialFixer.WallSlot: returns {wallSlotResult} (line 696)");
             }
 
@@ -273,7 +274,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ApplyHoseStyle", Number2, $"MaterialFixer.ApplyHoseStyle(root={root})");
+            ModLog.Every("MaterialFixer.ApplyHoseStyle", LogSeconds, $"MaterialFixer.ApplyHoseStyle(root={root})");
         }
 
         return ApplyLook(root, ModSettings.EffBuildStyle, ModSettings.EffBuildOpacity);
@@ -298,7 +299,7 @@ internal static partial class MaterialFixer
             int applyLook = changed;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.ApplyLook:321", Number2,
+                ModLog.Every("MaterialFixer.ApplyLook:321", LogSeconds,
                     $"MaterialFixer.ApplyLook: returns {applyLook} (line 757)");
             }
 
@@ -324,7 +325,7 @@ internal static partial class MaterialFixer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ClearShaderFor", Number2,
+            ModLog.Every("MaterialFixer.ClearShaderFor", LogSeconds,
                 $"MaterialFixer.ClearShaderFor: returns {std} (style={style})");
         }
 
@@ -353,7 +354,7 @@ internal static partial class MaterialFixer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ApplyToRenderer", Number2,
+            ModLog.Every("MaterialFixer.ApplyToRenderer", LogSeconds,
                 $"MaterialFixer.ApplyToRenderer: returns {swapped} (renderer={r}, clear={clear})");
         }
 
@@ -367,7 +368,7 @@ internal static partial class MaterialFixer
             Shader resolveClearShader = _clearShader;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.ResolveClearShader:329", Number2,
+                ModLog.Every("MaterialFixer.ResolveClearShader:329", LogSeconds,
                     $"MaterialFixer.ResolveClearShader: returns {resolveClearShader} (line 772)");
             }
 
@@ -390,7 +391,7 @@ internal static partial class MaterialFixer
             Shader resolveClearShaderResult = _clearShader;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.ResolveClearShader:336", Number2,
+                ModLog.Every("MaterialFixer.ResolveClearShader:336", LogSeconds,
                     $"MaterialFixer.ResolveClearShader: returns {resolveClearShaderResult} (line 795)");
             }
 
@@ -403,7 +404,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.SetOpacity", Number2, $"MaterialFixer.SetOpacity(c={c}, a={a})");
+            ModLog.Every("MaterialFixer.SetOpacity", LogSeconds, $"MaterialFixer.SetOpacity(c={c}, a={a})");
         }
 
         string sn = c.shader != null ? c.shader.name : "";

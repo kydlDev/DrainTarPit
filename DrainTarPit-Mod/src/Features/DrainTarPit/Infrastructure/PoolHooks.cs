@@ -24,7 +24,7 @@ namespace DrainTarPit;
 /// </summary>
 internal record struct WaterColour
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
     internal static readonly Color GameBody = new(0.30f, 0.55f, 0.72f, 1f);
     internal Color Body, Glow;
 
@@ -35,7 +35,7 @@ internal record struct WaterColour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WaterColour.ToString", Number22, $"WaterColour.ToString(): tick={Environment.TickCount}");
+            ModLog.Every("WaterColour.ToString", LogSeconds, $"WaterColour.ToString(): tick={Environment.TickCount}");
         }
 
         return Key + " (body " + Body + ", glow " + Glow + ")";
@@ -45,7 +45,8 @@ internal record struct WaterColour
 /// <summary>The liquid volume (and its network view, when there is one) a volume event is about.</summary>
 internal sealed class VolumeEventArgs : EventArgs
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
+
 
     internal VolumeEventArgs(LiquidVolume volume, ZNetView view)
     {
@@ -53,7 +54,7 @@ internal sealed class VolumeEventArgs : EventArgs
         View = view;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("VolumeEventArgs.ctor", Number2, $"VolumeEventArgs: volume={volume}, view={view}");
+            ModLog.Every("VolumeEventArgs.ctor", LogSeconds, $"VolumeEventArgs: volume={volume}, view={view}");
         }
     }
 
@@ -69,7 +70,8 @@ internal sealed class VolumeEventArgs : EventArgs
 /// </summary>
 internal static class PoolHooks
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
+
 
     /// Sounds other mods bring (WaterAndTarPools: water_splash), found by PumpFxSound.Clip when DrainTarPit's bundle
     /// has no such clip.
@@ -132,7 +134,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseRegister", Number2, $"PoolHooks.RaiseRegister(v={v}, nv={nv})");
+            ModLog.Every("PoolHooks.RaiseRegister", LogSeconds, $"PoolHooks.RaiseRegister(v={v}, nv={nv})");
         }
 
         EventHandler<VolumeEventArgs> h = VolumeRegister;
@@ -140,7 +142,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseRegister:115", Number2,
+                ModLog.Every("PoolHooks.RaiseRegister:115", LogSeconds,
                     $"PoolHooks.RaiseRegister: returns 0 (line 115) - inputs (v={v}, nv={nv})");
             }
 
@@ -150,7 +152,7 @@ internal static class PoolHooks
         h(null, new VolumeEventArgs(v, nv));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseRegister:119", Number2,
+            ModLog.Every("PoolHooks.RaiseRegister:119", LogSeconds,
                 $"PoolHooks.RaiseRegister: returns {h.GetInvocationList().Length} (line 119) - inputs (v={v}, " +
                 $"nv={nv})");
         }
@@ -162,7 +164,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseUpdate", Number2, $"PoolHooks.RaiseUpdate(v={v})");
+            ModLog.Every("PoolHooks.RaiseUpdate", LogSeconds, $"PoolHooks.RaiseUpdate(v={v})");
         }
 
         EventHandler<VolumeEventArgs> h = VolumeUpdate;
@@ -170,7 +172,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseUpdate:132", Number2,
+                ModLog.Every("PoolHooks.RaiseUpdate:132", LogSeconds,
                     $"PoolHooks.RaiseUpdate: returns 0 (line 132) - inputs (v={v})");
             }
 
@@ -180,7 +182,7 @@ internal static class PoolHooks
         h(null, new VolumeEventArgs(v, null));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseUpdate:136", Number2,
+            ModLog.Every("PoolHooks.RaiseUpdate:136", LogSeconds,
                 $"PoolHooks.RaiseUpdate: returns 1 (line 136) - inputs (v={v})");
         }
 
@@ -191,7 +193,7 @@ internal static class PoolHooks
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseDestroyed", Number2, $"PoolHooks.RaiseDestroyed(v={v})");
+            ModLog.Every("PoolHooks.RaiseDestroyed", LogSeconds, $"PoolHooks.RaiseDestroyed(v={v})");
         }
 
         EventHandler<VolumeEventArgs> h = VolumeDestroyed;
@@ -199,7 +201,7 @@ internal static class PoolHooks
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PoolHooks.RaiseDestroyed:149", Number2,
+                ModLog.Every("PoolHooks.RaiseDestroyed:149", LogSeconds,
                     $"PoolHooks.RaiseDestroyed: returns 0 (line 149) - inputs (v={v})");
             }
 
@@ -209,7 +211,7 @@ internal static class PoolHooks
         h(null, new VolumeEventArgs(v, null));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PoolHooks.RaiseDestroyed:153", Number2,
+            ModLog.Every("PoolHooks.RaiseDestroyed:153", LogSeconds,
                 $"PoolHooks.RaiseDestroyed: returns 1 (line 153) - inputs (v={v})");
         }
 

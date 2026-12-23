@@ -9,9 +9,9 @@ namespace DrainTarPit.Effects;
 /// The soft round particle material of the pump droplets, built once.
 internal static class PumpDropletMaterial
 {
-    private const int Number16 = 16;
-    private const double Number2 = 2d;
-    private const float Number3 = 3f;
+    private const int TextureSize = 16;
+    private const double LogSeconds = 2d;
+    private const float EdgeSharpness = 3f;
 
     private static Material _mat;
 
@@ -33,7 +33,7 @@ internal static class PumpDropletMaterial
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpDropletMaterial.FindShader", Number2,
+            ModLog.Every("PumpDropletMaterial.FindShader", LogSeconds,
                 $"PumpDropletMaterial.FindShader: returns {sh}");
         }
 
@@ -45,19 +45,19 @@ internal static class PumpDropletMaterial
         var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
         tex.wrapMode = TextureWrapMode.Clamp;
-        for (int y = 0; y < Number16; y++)
+        for (int y = 0; y < TextureSize; y++)
         {
-            for (int x = 0; x < Number16; x++)
+            for (int x = 0; x < TextureSize; x++)
             {
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(8f, 8f)) / 8f;
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * Number3)));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * EdgeSharpness)));
             }
         }
 
         tex.Apply();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpDropletMaterial.BuildTexture", Number2,
+            ModLog.Every("PumpDropletMaterial.BuildTexture", LogSeconds,
                 $"PumpDropletMaterial.BuildTexture: returns {tex.width}x{tex.height} texture");
         }
 
@@ -68,7 +68,7 @@ internal static class PumpDropletMaterial
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpDropletMaterial.Get", Number2,
+            ModLog.Every("PumpDropletMaterial.Get", LogSeconds,
                 $"PumpDropletMaterial.Get: cached material={_mat != null}");
         }
 
@@ -77,7 +77,7 @@ internal static class PumpDropletMaterial
             Material matResult = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpDropletMaterial.Get:202", Number2,
+                ModLog.Every("PumpDropletMaterial.Get:202", LogSeconds,
                     $"PumpDropletMaterial.Get: returns {matResult} (line 202)");
             }
 
@@ -89,7 +89,7 @@ internal static class PumpDropletMaterial
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpDropletMaterial.Get:206", Number2,
+                ModLog.Every("PumpDropletMaterial.Get:206", LogSeconds,
                     $"PumpDropletMaterial.Get: returns null (line 206) - when sh == null: sh={sh}");
             }
 
@@ -102,7 +102,7 @@ internal static class PumpDropletMaterial
             Material matValue = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpDropletMaterial.Get:216", Number2,
+                ModLog.Every("PumpDropletMaterial.Get:216", LogSeconds,
                     $"PumpDropletMaterial.Get: returns {matValue} (line 216)");
             }
 

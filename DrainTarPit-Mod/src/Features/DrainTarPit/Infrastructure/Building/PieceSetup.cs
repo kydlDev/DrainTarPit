@@ -14,8 +14,8 @@ internal static class PieceSetup
 {
     private const float QuarterTurnDegrees = 90f;
 
-    private const float Number20 = 20f;
-    private const float Number45 = 45f;
+    private const float IconTilt = 20f;
+    private const float BendIconTilt = 45f;
 
     /// No renderer / audio on a dedicated server or with -nographics.
     internal static bool Headless => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
@@ -128,8 +128,8 @@ internal static class PieceSetup
         }
 
         req.Rotation = kind == DtpKind.Elbow
-            ? Quaternion.Euler(Number45, 0f, 0f) // both legs of the bend visible
-            : Quaternion.Euler(Number20, QuarterTurnDegrees, 0f); // straight pieces side-on
+            ? Quaternion.Euler(BendIconTilt, 0f, 0f) // both legs of the bend visible
+            : Quaternion.Euler(IconTilt, QuarterTurnDegrees, 0f); // straight pieces side-on
         req.DistanceMultiplier = 1f;
         ModLog.Verbose("Icon view " + prefab.name + ": fills its own icon box");
     }

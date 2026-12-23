@@ -14,10 +14,9 @@ namespace DrainTarPit.Core;
 /// </summary>
 public static class RuleLog
 {
-    private const int Number1602 = 160;
+    private const int MaxShownText = 160;
 
-    private const int Number160 = 160;
-    private const double Number1000 = 1000d;
+    private const double MillisecondsPerSecond = 1000d;
 
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
@@ -66,7 +65,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * Number1000)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
@@ -87,6 +86,6 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= Number160 ? text : text.Substring(0, Number1602) + "... (" + text.Length + " chars)";
+        return text.Length <= MaxShownText ? text : text.Substring(0, MaxShownText) + "... (" + text.Length + " chars)";
     }
 }

@@ -17,18 +17,19 @@ internal static partial class PumpFxSound
     private const uint LcgMultiplier = 1664525u; // the classic LCG pair (Numerical Recipes)
     private const uint LcgIncrement = 1013904223u;
 
-    private const float Number0p7 = 0.7f;
+    private const float ThumpGain = 0.7f;
 
-    private const double Number22 = 2d;
-    private const float Number2p2 = 2.2f;
-    private const float Number0p2 = 0.2f;
+    private const double LogSeconds = 2d;
+    private const float NoiseGain = 2.2f;
+    private const float DestroyMargin = 0.2f;
     private const float Epsilon0p005 = 0.005f;
-    private const float Number0p012 = 0.01f;
-    private const float Number0p35 = 0.35f;
-    private const float Number30 = 30f;
-    private const float Number23 = 2f;
-    private const float Number0p08 = 0.08f;
-    private const float Number100 = 100f;
+    private const float MinFade = 0.01f;
+    private const float LeadIn = 0.01f;
+    private const float TailHold = 0.35f;
+    private const float SoundFar = 30f;
+    private const float SoundNear = 2f;
+    private const float CutFade = 0.08f;
+    private const float Percent = 100f;
 
     internal const string PumpUp = "pump_up", OilPumped = "oil_pumped";
 
@@ -85,7 +86,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.Loading", Number22, $"PumpFxSound.Loading(key={key})");
+            ModLog.Every("PumpFxSound.Loading", LogSeconds, $"PumpFxSound.Loading(key={key})");
         }
 
         return Pending.Contains(key);
@@ -103,7 +104,7 @@ internal static partial class PumpFxSound
             AudioClip clipResult = c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Clip:84", Number22, $"PumpFxSound.Clip: returns {clipResult} (line 84)");
+                ModLog.Every("PumpFxSound.Clip:84", LogSeconds, $"PumpFxSound.Clip: returns {clipResult} (line 84)");
             }
 
             return clipResult;
@@ -155,7 +156,8 @@ internal static partial class PumpFxSound
             AudioMixerGroup groupResult = _group;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Group:136", Number22, $"PumpFxSound.Group: returns {groupResult} (line 136)");
+                ModLog.Every("PumpFxSound.Group:136", LogSeconds, $"PumpFxSound.Group: returns {groupResult} (line " +
+                    $"136)");
             }
 
             return groupResult;
@@ -165,7 +167,7 @@ internal static partial class PumpFxSound
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Group:60", Number22,
+                ModLog.Every("PumpFxSound.Group:60", LogSeconds,
                     $"PumpFxSound.Group: returns null (line 147) - when ZNetScene.instance == null: " +
                     $"ZNetScene.instance={ZNetScene.instance}");
             }
@@ -189,7 +191,7 @@ internal static partial class PumpFxSound
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpFxSound.FindSfxGroup:found", Number22,
+                    ModLog.Every("PumpFxSound.FindSfxGroup:found", LogSeconds,
                         $"PumpFxSound.FindSfxGroup: returns {found} (prefab {n})");
                 }
 
@@ -199,7 +201,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.FindSfxGroup:none", Number22,
+            ModLog.Every("PumpFxSound.FindSfxGroup:none", LogSeconds,
                 $"PumpFxSound.FindSfxGroup: returns null - none of {SfxPrefabs.Length} prefabs has a mixer group");
         }
 
@@ -213,7 +215,7 @@ internal static partial class PumpFxSound
         AudioMixerGroup g = src != null ? src.outputAudioMixerGroup : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.GroupOfPrefab", Number22,
+            ModLog.Every("PumpFxSound.GroupOfPrefab", LogSeconds,
                 $"PumpFxSound.GroupOfPrefab: returns {g} (prefab={prefabName}, found={p != null})");
         }
 
@@ -235,7 +237,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.DescribeGroup", Number22, $"PumpFxSound.DescribeGroup: returns {text}");
+            ModLog.Every("PumpFxSound.DescribeGroup", LogSeconds, $"PumpFxSound.DescribeGroup: returns {text}");
         }
 
         return text;
@@ -248,7 +250,7 @@ internal static partial class PumpFxSound
             AudioMixerGroup dryGroup = _dry;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.DryGroup:182", Number22,
+                ModLog.Every("PumpFxSound.DryGroup:182", LogSeconds,
                     $"PumpFxSound.DryGroup: returns {dryGroup} (line 182)");
             }
 
@@ -260,7 +262,7 @@ internal static partial class PumpFxSound
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.DryGroup:86", Number22,
+                ModLog.Every("PumpFxSound.DryGroup:86", LogSeconds,
                     $"PumpFxSound.DryGroup: returns null (line 194) - when sfx == null || sfx.audioMixer == null: " +
                     $"sfx={sfx}");
             }
@@ -285,7 +287,7 @@ internal static partial class PumpFxSound
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpFxSound.PickEffects", Number22,
+                    ModLog.Every("PumpFxSound.PickEffects", LogSeconds,
                         $"PumpFxSound.PickEffects: returns {g} (of {groups.Length})");
                 }
 
@@ -295,7 +297,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.PickEffects:none", Number22,
+            ModLog.Every("PumpFxSound.PickEffects:none", LogSeconds,
                 $"PumpFxSound.PickEffects: returns null (of {groups.Length})");
         }
 
@@ -312,7 +314,7 @@ internal static partial class PumpFxSound
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PumpFxSound.FindEffectsGroup:found", Number22,
+                    ModLog.Every("PumpFxSound.FindEffectsGroup:found", LogSeconds,
                         $"PumpFxSound.FindEffectsGroup: returns {g}");
                 }
 
@@ -333,7 +335,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.FindEffectsGroup:none", Number22,
+            ModLog.Every("PumpFxSound.FindEffectsGroup:none", LogSeconds,
                 $"PumpFxSound.FindEffectsGroup: returns null (mixer={sfx.audioMixer})");
         }
 
@@ -352,7 +354,7 @@ internal static partial class PumpFxSound
 
         float gain = db <= -79.9f ? 0f : Mathf.Clamp01(Mathf.Pow(10f, db / 20f));
         ModLog.Verbose("Sound: sound-effects volume " + db.ToString("0.0") + " dB = " +
-                       (gain * Number100).ToString("0") +
+                       (gain * Percent).ToString("0") +
                        " %");
         return gain;
     }
@@ -373,7 +375,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.LoudestSample", Number22,
+            ModLog.Every("PumpFxSound.LoudestSample", LogSeconds,
                 $"PumpFxSound.LoudestSample: returns {best} (samples={d.Length}, peak={peak})");
         }
 
@@ -394,7 +396,7 @@ internal static partial class PumpFxSound
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.FirstSampleAbove", Number22,
+            ModLog.Every("PumpFxSound.FirstSampleAbove", LogSeconds,
                 $"PumpFxSound.FirstSampleAbove: returns {found} (threshold={threshold}, samples={d.Length})");
         }
 
@@ -408,7 +410,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.Analyze", Number22, $"PumpFxSound.Analyze(clip={clip})");
+            ModLog.Every("PumpFxSound.Analyze", LogSeconds, $"PumpFxSound.Analyze(clip={clip})");
         }
 
         Vector2 r;
@@ -417,7 +419,8 @@ internal static partial class PumpFxSound
             Vector2 analyze = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Analyze:263", Number22, $"PumpFxSound.Analyze: returns {analyze} (line 263)");
+                ModLog.Every("PumpFxSound.Analyze:263", LogSeconds, $"PumpFxSound.Analyze: returns {analyze} (line " +
+                    $"263)");
             }
 
             return analyze;
@@ -435,7 +438,7 @@ internal static partial class PumpFxSound
                 int first = FirstSampleAbove(d, peak * 0.05f);
                 if (first >= 0)
                 {
-                    r.y = Mathf.Max(0f, first / clip.channels / (float)clip.frequency - Number0p012);
+                    r.y = Mathf.Max(0f, first / clip.channels / (float)clip.frequency - LeadIn);
                 }
             }
         }
@@ -451,7 +454,7 @@ internal static partial class PumpFxSound
             Vector2 analyzeResult = r;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PumpFxSound.Analyze:311", Number22,
+                ModLog.Every("PumpFxSound.Analyze:311", LogSeconds,
                     $"PumpFxSound.Analyze: returns {analyzeResult} (line 311)");
             }
 
@@ -463,7 +466,7 @@ internal static partial class PumpFxSound
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpFxSound.PeakTime", Number22, $"PumpFxSound.PeakTime(clip={clip})");
+            ModLog.Every("PumpFxSound.PeakTime", LogSeconds, $"PumpFxSound.PeakTime(clip={clip})");
         }
 
         return Analyze(clip).x;

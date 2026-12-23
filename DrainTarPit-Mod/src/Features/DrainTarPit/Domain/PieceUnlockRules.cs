@@ -13,7 +13,7 @@ namespace DrainTarPit.Building;
 /// </summary>
 internal static class PieceUnlockRules
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string PipeMaterial = "Tar", PumpMaterial = "Iron";
 
@@ -22,7 +22,7 @@ internal static class PieceUnlockRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PieceUnlockRules.Clean", Number2, $"PieceUnlockRules.Clean(name={name})");
+            RuleLog.Every("PieceUnlockRules.Clean", LogSeconds, $"PieceUnlockRules.Clean(name={name})");
         }
 
         {
@@ -31,7 +31,7 @@ internal static class PieceUnlockRules
                 : name;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("PieceUnlockRules.Clean:19", Number2,
+                RuleLog.Every("PieceUnlockRules.Clean:19", LogSeconds,
                     $"PieceUnlockRules.Clean: returns {cleanResult} (line 19)");
             }
 
@@ -45,7 +45,7 @@ internal static class PieceUnlockRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PieceUnlockRules.IsOurs", Number2,
+            RuleLog.Every("PieceUnlockRules.IsOurs", LogSeconds,
                 $"PieceUnlockRules.IsOurs(registered={registered}, prefabName={prefabName})");
         }
 
@@ -54,7 +54,7 @@ internal static class PieceUnlockRules
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("PieceUnlockRules.IsOurs:28", Number2,
+                    RuleLog.Every("PieceUnlockRules.IsOurs:28", LogSeconds,
                         $"PieceUnlockRules.IsOurs: returns false (line 28) - inputs (registered={registered}, " +
                         $"prefabName={prefabName})");
                 }
@@ -71,7 +71,7 @@ internal static class PieceUnlockRules
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("PieceUnlockRules.IsOurs:36", Number2,
+                        RuleLog.Every("PieceUnlockRules.IsOurs:36", LogSeconds,
                             $"PieceUnlockRules.IsOurs: returns true (line 36) - inputs (registered={registered}, " +
                             $"prefabName={prefabName})");
                     }
@@ -84,7 +84,7 @@ internal static class PieceUnlockRules
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("PieceUnlockRules.IsOurs:40", Number2,
+                RuleLog.Every("PieceUnlockRules.IsOurs:40", LogSeconds,
                     $"PieceUnlockRules.IsOurs: returns false (line 40) - inputs (registered={registered}, " +
                     $"prefabName={prefabName})");
             }
@@ -99,7 +99,7 @@ internal static class PieceUnlockRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PieceUnlockRules.Needs", Number2, $"PieceUnlockRules.Needs(prefabName={prefabName})");
+            RuleLog.Every("PieceUnlockRules.Needs", LogSeconds, $"PieceUnlockRules.Needs(prefabName={prefabName})");
         }
 
         // Stryker disable once all : IndexOf and LastIndexOf are both >= 0 exactly when the text occurs (equivalent
@@ -116,7 +116,7 @@ internal static class PieceUnlockRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PieceUnlockRules.KnownAnswer", Number2,
+            RuleLog.Every("PieceUnlockRules.KnownAnswer", LogSeconds,
                 $"PieceUnlockRules.KnownAnswer(gameAnswer={gameAnswer}, modOn={modOn}, isOurs={isOurs}, " +
                 $"unlockItemCollected={unlockItemCollected})");
         }
@@ -127,7 +127,7 @@ internal static class PieceUnlockRules
                 bool knownAnswer = gameAnswer;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("PieceUnlockRules.KnownAnswer:60", Number2,
+                    RuleLog.Every("PieceUnlockRules.KnownAnswer:60", LogSeconds,
                         $"PieceUnlockRules.KnownAnswer: returns {knownAnswer} (line 60)");
                 }
 
@@ -139,7 +139,7 @@ internal static class PieceUnlockRules
             bool knownAnswerResult = unlockItemCollected;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("PieceUnlockRules.KnownAnswer:63", Number2,
+                RuleLog.Every("PieceUnlockRules.KnownAnswer:63", LogSeconds,
                     $"PieceUnlockRules.KnownAnswer: returns {knownAnswerResult} (line 63)");
             }
 

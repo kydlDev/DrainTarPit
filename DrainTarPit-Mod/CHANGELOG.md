@@ -6,6 +6,7 @@
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.2.4 writes `config/DrainTarPit/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 - The tilt, roll and reset keys are KydlCore keys now: they only work while you place a piece (not in chat, menus or the console), and KydlCore tells you at world entry if one of them is also used by another mod in the same situation. The setting names stay; an old value such as `LeftAlt` still reads. A value that cannot be read now means no key (it used to fall back to the default).
 - Controller: the tilt, roll and reset keys already have gamepad buttons (since 2.0.2); no new keys were added, so nothing needed a new controller path.
+- Edits of the `.cfg` file while the game runs are read by KydlCore now instead of the mod's own copy of that code.
 - Code quality pass: no class is longer than 500 lines any more, magic numbers are named, every method writes a debug line, and every message the mod shows comes from the translation table.
 - The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
 - Every caught error is written to the log with its exact error.

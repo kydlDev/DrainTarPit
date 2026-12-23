@@ -13,14 +13,14 @@ internal static partial class PumpReachBend
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HipRefState.Prune", Number2, $"HipRefState.Prune(map={map}, p={p})");
+            ModLog.Every("HipRefState.Prune", LogSeconds, $"HipRefState.Prune(map={map}, p={p})");
         }
 
         if (map.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Prune:209", Number2,
+                ModLog.Every("HipRefState.Prune:209", LogSeconds,
                     $"HipRefState.Prune: returns (line 209) - inputs (map={map}, p={p})");
             }
 

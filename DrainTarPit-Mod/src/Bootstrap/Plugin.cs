@@ -22,7 +22,7 @@ namespace DrainTarPit;
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string ModGuid = "com.kydldev.DrainTarPit";
     internal const string ModName = "DrainTarPit";
@@ -31,8 +31,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     internal const string BundleName = "draintarpit";
 
-    // config hot reload: see ConfigFileWatcher
-    private ConfigFileWatcher _cfgWatcher;
+    private ConfigReloader _configReloader; // edits of the .cfg count while the game runs (KydlCore)
     private Harmony _harmony;
     private ModInstaller _installer;
 
@@ -56,8 +55,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
         // F6 page shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
-        _cfgWatcher = new ConfigFileWatcher(Config);
-        _cfgWatcher.Watch();
+        _configReloader = new ConfigReloader(Config);
         Loc.Register(DtpText.WithKeys()); // English only (the tilt help names the configured keys)
 
         Bundle = BundleLoader.Load();
@@ -117,11 +115,11 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", Number2,
+            ModLog.Every("Plugin.Update", LogSeconds,
                 $"Plugin.Update: mod on={ModSettings.On}");
         }
 
-        _cfgWatcher.Tick();
+        _configReloader.Tick();
         PieceUnlock.Tick(); // pipes learned once tar was collected, the pump once iron was (the game's popup)
         // applies a changed [Visuals] HoseStyle / HoseOpacity (to hoses built from now on) on the main thread
         MaterialFixer.Tick();
@@ -143,14 +141,14 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"Plugin.Dispose: watcher={_cfgWatcher != null}, installer={_installer != null}, " +
+                $"Plugin.Dispose: watcher={_configReloader != null}, installer={_installer != null}, " +
                 $"harmony={_harmony != null}");
         }
 
-        if (_cfgWatcher != null)
+        if (_configReloader != null)
         {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
+            _configReloader.Dispose();
+            _configReloader = null;
         }
 
         if (_installer != null)

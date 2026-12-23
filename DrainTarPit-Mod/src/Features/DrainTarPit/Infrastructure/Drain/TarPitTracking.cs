@@ -18,8 +18,8 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static partial class TarPitTracking
 {
-    private const double Number2 = 2d;
-    private const float Number10000 = 10000f;
+    private const double LogSeconds = 2d;
+    private const float DryLevel = 10000f;
 
     private const float StaleMargin = 1.5f; // m outside the grid before a tracked object counts as gone
     private static readonly FieldInfo FInWater = AccessTools.Field(typeof(LiquidSurface), "m_inWater");
@@ -113,7 +113,8 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.NearGrid", Number2, $"TarPitTracking.NearGrid(v={v}, p={p}, margin={margin})");
+            ModLog.Every("TarPitTracking.NearGrid", LogSeconds, $"TarPitTracking.NearGrid(v={v}, p={p}, " +
+                $"margin={margin})");
         }
 
         Vector2 g = ToGrid(v, p);
@@ -122,7 +123,7 @@ internal static partial class TarPitTracking
             bool nearGrid = g.x >= -m && g.y >= -m && g.x <= v.m_width + m && g.y <= v.m_width + m;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.NearGrid:45", Number2,
+                ModLog.Every("TarPitTracking.NearGrid:45", LogSeconds,
                     $"TarPitTracking.NearGrid: returns {nearGrid} (line 127)");
             }
 
@@ -134,7 +135,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.Of", Number2, $"TarPitTracking.Of(col={col})");
+            ModLog.Every("TarPitTracking.Of", LogSeconds, $"TarPitTracking.Of(col={col})");
         }
 
         Rigidbody rb = col != null ? col.attachedRigidbody : null;
@@ -142,7 +143,7 @@ internal static partial class TarPitTracking
             IWaterInteractable ofResult = rb != null ? rb.GetComponent<IWaterInteractable>() : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.Of:146", Number2, $"TarPitTracking.Of: returns {ofResult} (line 146)");
+                ModLog.Every("TarPitTracking.Of:146", LogSeconds, $"TarPitTracking.Of: returns {ofResult} (line 146)");
             }
 
             return ofResult;
@@ -153,7 +154,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.Ours", Number2, $"TarPitTracking.Ours(ls={ls})");
+            ModLog.Every("TarPitTracking.Ours", LogSeconds, $"TarPitTracking.Ours(ls={ls})");
         }
 
         return ls != null && FLiquid != null && IsLiquid(FLiquid.GetValue(ls) as LiquidVolume);
@@ -164,7 +165,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.AllowEnter", Number2, $"TarPitTracking.AllowEnter(ls={ls}, col={col})");
+            ModLog.Every("TarPitTracking.AllowEnter", LogSeconds, $"TarPitTracking.AllowEnter(ls={ls}, col={col})");
         }
 
         IWaterInteractable w = Ours(ls) ? Of(col) : null;
@@ -188,7 +189,7 @@ internal static partial class TarPitTracking
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.AllowEnter:done", Number2,
+            ModLog.Every("TarPitTracking.AllowEnter:done", LogSeconds,
                 $"TarPitTracking.AllowEnter: returns {allow} (ls={ls}, col={col}, object={w})");
         }
 
@@ -200,7 +201,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.AllowExit", Number2, $"TarPitTracking.AllowExit(ls={ls}, col={col})");
+            ModLog.Every("TarPitTracking.AllowExit", LogSeconds, $"TarPitTracking.AllowExit(ls={ls}, col={col})");
         }
 
         IWaterInteractable w = Ours(ls) ? Of(col) : null;
@@ -218,7 +219,7 @@ internal static partial class TarPitTracking
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.AllowExit:done", Number2,
+            ModLog.Every("TarPitTracking.AllowExit:done", LogSeconds,
                 $"TarPitTracking.AllowExit: returns {allow} (ls={ls}, col={col}, object={w})");
         }
 
@@ -231,7 +232,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.Release", Number2, $"TarPitTracking.Release(ls={ls}, w={w}, type={type})");
+            ModLog.Every("TarPitTracking.Release", LogSeconds, $"TarPitTracking.Release(ls={ls}, w={w}, type={type})");
         }
 
         int n = 1;
@@ -256,14 +257,14 @@ internal static partial class TarPitTracking
 
         if (left == 0)
         {
-            w.SetLiquidLevel(-Number10000, type, ls);
+            w.SetLiquidLevel(-DryLevel, type, ls);
         }
 
         {
             int release = left;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.Release:311", Number2,
+                ModLog.Every("TarPitTracking.Release:311", LogSeconds,
                     $"TarPitTracking.Release: returns {release} (line 311)");
             }
 
@@ -277,7 +278,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.Forget", Number2, $"TarPitTracking.Forget(ls={ls})");
+            ModLog.Every("TarPitTracking.Forget", LogSeconds, $"TarPitTracking.Forget(ls={ls})");
         }
 
         if (ls != null)
@@ -292,7 +293,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.AdoptSubmerged:124", Number2,
+                ModLog.Every("TarPitTracking.AdoptSubmerged:124", LogSeconds,
                     $"TarPitTracking.AdoptSubmerged: returns (line 336) - inputs (ls={ls})");
             }
 
@@ -304,7 +305,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.AdoptSubmerged:126", Number2,
+                ModLog.Every("TarPitTracking.AdoptSubmerged:126", LogSeconds,
                     $"TarPitTracking.AdoptSubmerged: returns (line 348) - inputs (ls={ls})");
             }
 
@@ -316,7 +317,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.AdoptSubmerged:128", Number2,
+                ModLog.Every("TarPitTracking.AdoptSubmerged:128", LogSeconds,
                     $"TarPitTracking.AdoptSubmerged: returns (line 360) - inputs (ls={ls})");
             }
 
@@ -333,7 +334,7 @@ internal static partial class TarPitTracking
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.AdoptCharacter", Number2,
+            ModLog.Every("TarPitTracking.AdoptCharacter", LogSeconds,
                 $"TarPitTracking.AdoptCharacter(c={c}, pool={v})");
         }
 
@@ -341,7 +342,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.AdoptCharacter:null", Number2,
+                ModLog.Every("TarPitTracking.AdoptCharacter:null", LogSeconds,
                     $"TarPitTracking.AdoptCharacter: returns (no character) - inputs (pool={v})");
             }
 
@@ -353,7 +354,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.AdoptCharacter:skip", Number2,
+                ModLog.Every("TarPitTracking.AdoptCharacter:skip", LogSeconds,
                     $"TarPitTracking.AdoptCharacter: returns (not submerged or refused) - inputs (c={c}, " +
                     $"submerged={col != null})");
             }
@@ -379,7 +380,7 @@ internal static partial class TarPitTracking
         Collider col = submerged ? CharacterCollider(c) : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.SubmergedCollider", Number2,
+            ModLog.Every("TarPitTracking.SubmergedCollider", LogSeconds,
                 $"TarPitTracking.SubmergedCollider: returns {col} (c={c}, submerged={submerged})");
         }
 
@@ -392,7 +393,7 @@ internal static partial class TarPitTracking
                        c.GetComponent<Collider>();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.CharacterCollider", Number2,
+            ModLog.Every("TarPitTracking.CharacterCollider", LogSeconds,
                 $"TarPitTracking.CharacterCollider: returns collider={col} (c={c})");
         }
 
@@ -415,7 +416,7 @@ internal static partial class TarPitTracking
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.TryPurgeTarget", Number2,
+            ModLog.Every("TarPitTracking.TryPurgeTarget", LogSeconds,
                 $"TarPitTracking.TryPurgeTarget: returns {ok} (ls={ls})");
         }
 
@@ -430,7 +431,7 @@ internal static partial class TarPitTracking
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitTracking.PurgeStale:145", Number2,
+                ModLog.Every("TarPitTracking.PurgeStale:145", LogSeconds,
                     $"TarPitTracking.PurgeStale: returns (nothing to purge) - inputs (ls={ls})");
             }
 
@@ -465,7 +466,7 @@ internal static partial class TarPitTracking
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitTracking.PurgeOne", Number2,
+            ModLog.Every("TarPitTracking.PurgeOne", LogSeconds,
                 $"TarPitTracking.PurgeOne: returns stale={stale} (index={i}, object={c})");
         }
 

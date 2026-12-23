@@ -14,20 +14,19 @@ namespace DrainTarPit.Pump;
 /// how far the hands are out of reach) and smoothed, so the player follows the lever.
 internal static partial class PumpReachBend
 {
-    private const float Number1p5 = 1.5f;
+    private const float RelaxSpeed = 1.5f;
     private const float Epsilon0p0012 = 0.001f;
 
-    private const float Number0p012 = 0.01f;
-    private const int Number23 = 2;
+    private const float Smallest = 0.01f;
 
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const float Epsilon8 = 1e-8f;
     private const float Epsilon6 = 1e-6f;
-    private const float Number0p01 = 0.01f;
     private const float Epsilon0p002 = 0.002f;
-    private const int Number3 = 3;
-    private const int Number22 = 2;
-    private const int Number8 = 8;
+    private const int SpineBones = 3;
+    private const int UpperChestIndex = 2;
+    private const int RelaxSlot = 2;
+    private const int SolverSteps = 8;
     private const float Epsilon0p001 = 0.001f;
 
     private const float HipRefSeconds = 1.2f; // time constant of that average (longer than a stroke)
@@ -54,7 +53,7 @@ internal static partial class PumpReachBend
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HipRefState.OutOfReach", Number2,
+            ModLog.Every("HipRefState.OutOfReach", LogSeconds,
                 $"HipRefState.OutOfReach(A={A}, B={B}, C={C}, grip={grip})");
         }
 
@@ -63,7 +62,7 @@ internal static partial class PumpReachBend
             float outOfReach = (grip - A.position).magnitude - ((l1 + l2) * PumpHandIK.ReachComfort + PalmBeyondWrist);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.OutOfReach:31", Number2,
+                ModLog.Every("HipRefState.OutOfReach:31", LogSeconds,
                     $"HipRefState.OutOfReach: returns {outOfReach} (line 31)");
             }
 
@@ -75,7 +74,7 @@ internal static partial class PumpReachBend
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HipRefState.BendPose", Number2,
+            ModLog.Every("HipRefState.BendPose", LogSeconds,
                 $"HipRefState.BendPose(hips={hips}, hipsLocal={hipsLocal}, axis={axis}, degrees={degrees}, " +
                 $"drop={drop})");
         }
@@ -87,7 +86,7 @@ internal static partial class PumpReachBend
             hips.position -= Vector3.up * drop;
         }
 
-        for (int i = 0; i < Number3; i++)
+        for (int i = 0; i < SpineBones; i++)
         {
             if (BB[i] != null)
             {
@@ -97,7 +96,7 @@ internal static partial class PumpReachBend
 
         if (degrees != 0f)
         {
-            for (int i = 0; i < Number3; i++)
+            for (int i = 0; i < SpineBones; i++)
             {
                 if (BB[i] != null)
                 {
@@ -129,12 +128,12 @@ internal static partial class PumpReachBend
         };
         BB[0] = a.GetBoneTransform(HumanBodyBones.Spine);
         BB[1] = a.GetBoneTransform(HumanBodyBones.Chest);
-        BB[Number22] = a.GetBoneTransform(HumanBodyBones.UpperChest);
+        BB[UpperChestIndex] = a.GetBoneTransform(HumanBodyBones.UpperChest);
         r.Legs = r.UL != null && r.KL != null && r.FL != null;
         r.Legs = r.Legs && r.UR != null && r.KR != null && r.FR != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.ReadRig", Number2,
+            ModLog.Every("PumpReachBend.ReadRig", LogSeconds,
                 $"PumpReachBend.ReadRig: returns rig (hips={r.Hips}, legs={r.Legs}, rightGrip={rightGrip}, " +
                 $"leftGrip={leftGrip})");
         }
@@ -149,7 +148,7 @@ internal static partial class PumpReachBend
         bool found = r.Hips != null && BB[0] != null && !rightMissing && !leftMissing;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.ArmsAndSpineFound", Number2,
+            ModLog.Every("PumpReachBend.ArmsAndSpineFound", LogSeconds,
                 $"PumpReachBend.ArmsAndSpineFound: returns {found} (hips={r.Hips}, spine={BB[0]}, " +
                 $"rightMissing={rightMissing}, leftMissing={leftMissing})");
         }
@@ -163,7 +162,8 @@ internal static partial class PumpReachBend
         float gap = Mathf.Max(OutOfReach(r.RA, r.RB, r.RC, r.RightGrip), OutOfReach(r.LA, r.LB, r.LC, r.LeftGrip));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.ReachGap", Number2, $"PumpReachBend.ReachGap: returns {gap} (hips={r.Hips})");
+            ModLog.Every("PumpReachBend.ReachGap", LogSeconds, $"PumpReachBend.ReachGap: returns {gap} " +
+                $"(hips={r.Hips})");
         }
 
         return gap;
@@ -181,7 +181,7 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.CaptureFeet", Number2,
+            ModLog.Every("PumpReachBend.CaptureFeet", LogSeconds,
                 $"PumpReachBend.CaptureFeet: legs={r.Legs}, left foot={r.FootLPos}, right foot={r.FootRPos}");
         }
     }
@@ -208,7 +208,7 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.RestoreHips", Number2,
+            ModLog.Every("PumpReachBend.RestoreHips", LogSeconds,
                 $"PumpReachBend.RestoreHips: returns {hp[0]} (hips={hips}, local={hips.localPosition})");
         }
 
@@ -218,7 +218,7 @@ internal static partial class PumpReachBend
     private static void BeginBones(Rig r)
     {
         PumpBones.Begin(r.Hips);
-        for (int i = 0; i < Number3; i++)
+        for (int i = 0; i < SpineBones; i++)
         {
             if (BB[i] != null)
             {
@@ -238,14 +238,14 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.BeginBones", Number2,
+            ModLog.Every("PumpReachBend.BeginBones", LogSeconds,
                 $"PumpReachBend.BeginBones: hips={r.Hips}, legs={r.Legs}");
         }
     }
 
     private static void EndBackBones(Rig r)
     {
-        for (int i = 0; i < Number3; i++)
+        for (int i = 0; i < SpineBones; i++)
         {
             if (BB[i] != null)
             {
@@ -256,7 +256,7 @@ internal static partial class PumpReachBend
         PumpBones.End(r.Hips);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.EndBackBones", Number2, $"PumpReachBend.EndBackBones: hips={r.Hips}");
+            ModLog.Every("PumpReachBend.EndBackBones", LogSeconds, $"PumpReachBend.EndBackBones: hips={r.Hips}");
         }
     }
 
@@ -274,7 +274,7 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.EndLegBones", Number2, $"PumpReachBend.EndLegBones: legs={r.Legs}");
+            ModLog.Every("PumpReachBend.EndLegBones", LogSeconds, $"PumpReachBend.EndLegBones: legs={r.Legs}");
         }
     }
 
@@ -296,7 +296,7 @@ internal static partial class PumpReachBend
         float[] rs;
         if (BendState.TryGetValue(a, out rs) && rs.Length > 2)
         {
-            relax = rs[Number22];
+            relax = rs[RelaxSlot];
         }
 
         float lw = hipLock * w * (1f - relax);
@@ -304,7 +304,7 @@ internal static partial class PumpReachBend
         var held = Vector3.Lerp(hipsLocal, hr.Pos, lw);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.LockHips", Number2,
+            ModLog.Every("PumpReachBend.LockHips", LogSeconds,
                 $"PumpReachBend.LockHips: returns {held} (hipsLocal={hipsLocal}, hipLock={hipLock}, w={w}, lw={lw})");
         }
 
@@ -316,7 +316,7 @@ internal static partial class PumpReachBend
     private static float Bisect(Rig r, Vector3 hipsLocal, Vector3 axis, float top, float fixedDeg, bool dropMode)
     {
         float lo = 0f, hi = top;
-        for (int it = 0; it < Number8; it++)
+        for (int it = 0; it < SolverSteps; it++)
         {
             float mid = 0.5f * (lo + hi);
             BendPose(r.Hips, hipsLocal, axis, dropMode ? fixedDeg : mid, dropMode ? mid : 0f);
@@ -332,7 +332,7 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.Bisect", Number2,
+            ModLog.Every("PumpReachBend.Bisect", LogSeconds,
                 $"PumpReachBend.Bisect: returns {hi} (top={top}, fixedDeg={fixedDeg}, dropMode={dropMode})");
         }
 
@@ -365,7 +365,7 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.SolveBend", Number2,
+            ModLog.Every("PumpReachBend.SolveBend", LogSeconds,
                 $"PumpReachBend.SolveBend: returns {solved} (maxDeg={maxDeg}, maxDrop={maxDrop})");
         }
 
@@ -383,7 +383,7 @@ internal static partial class PumpReachBend
             : (maxDeg, Bisect(r, hipsLocal, axis, maxDrop, maxDeg, true), 0f);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.SolveDrop", Number2,
+            ModLog.Every("PumpReachBend.SolveDrop", LogSeconds,
                 $"PumpReachBend.SolveDrop: returns {solved} (s2={s2}, maxDeg={maxDeg}, maxDrop={maxDrop})");
         }
 
@@ -396,7 +396,7 @@ internal static partial class PumpReachBend
         float[] st;
         if (!BendState.TryGetValue(a, out st))
         {
-            BendState[a] = st = new float[Number3];
+            BendState[a] = st = new float[SpineBones];
         }
 
         float dt = Mathf.Max(Time.deltaTime, 0.001f);
@@ -406,18 +406,19 @@ internal static partial class PumpReachBend
         st[1] = Mathf.Lerp(st[1], want.Drop, want.Drop > st[1] ? ka : k);
         // still out of reach with the hips held: let the hips follow the clip again for a while (fast on, slow off)
         float relaxTo = want.Resid > 0.01f ? 1f : 0f;
-        st[Number22] = Mathf.Lerp(st[Number23], relaxTo, relaxTo > st[Number22] ? ka : 1f - Mathf.Exp(-Number1p5 * dt));
-        if (want.Resid > Number0p01 && ModSettings.DebugLog.Value && Time.time > _nextReachLog)
+        st[RelaxSlot] = Mathf.Lerp(st[RelaxSlot], relaxTo,
+            relaxTo > st[RelaxSlot] ? ka : 1f - Mathf.Exp(-RelaxSpeed * dt));
+        if (want.Resid > Smallest && ModSettings.DebugLog.Value && Time.time > _nextReachLog)
         {
             _nextReachLog = Time.time + 1f;
             ModLog.Info("Pump reach: still " + want.Resid.ToString("0.00") + " m short with back bend " +
                         want.Deg.ToString("0") + " deg, hip drop " + want.Drop.ToString("0.00") + " m, hip relax " +
-                        st[Number22].ToString("0.00"));
+                        st[RelaxSlot].ToString("0.00"));
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.SmoothBend", Number2,
+            ModLog.Every("PumpReachBend.SmoothBend", LogSeconds,
                 $"PumpReachBend.SmoothBend: returns deg={st[0]}, drop={st[1]} (want={want})");
         }
 
@@ -441,17 +442,17 @@ internal static partial class PumpReachBend
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.SwingLegs", Number2,
+            ModLog.Every("PumpReachBend.SwingLegs", LogSeconds,
                 $"PumpReachBend.SwingLegs: legs={r.Legs}, drop={drop}, hipsMoved={hipsMoved}");
         }
     }
 
     private static bool BendIsOff(float maxDeg, float maxDrop, float hipLock)
     {
-        bool off = maxDeg <= Number0p012 && maxDrop <= Epsilon0p001 && hipLock <= Epsilon0p0012;
+        bool off = maxDeg <= Smallest && maxDrop <= Epsilon0p001 && hipLock <= Epsilon0p0012;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.BendIsOff", Number2,
+            ModLog.Every("PumpReachBend.BendIsOff", LogSeconds,
                 $"PumpReachBend.BendIsOff: returns {off} (maxDeg={maxDeg}, maxDrop={maxDrop}, hipLock={hipLock})");
         }
 
@@ -461,15 +462,15 @@ internal static partial class PumpReachBend
     /// Remembers the back bones' rotations before the bend moves them.
     private static void SnapBackBones()
     {
-        for (int i = 0; i < Number3; i++)
+        for (int i = 0; i < SpineBones; i++)
         {
             BSnap[i] = BB[i] != null ? BB[i].localRotation : Quaternion.identity;
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpReachBend.SnapBackBones", Number2,
-                $"PumpReachBend.SnapBackBones: {Number3} bones snapped (first={BSnap[0]})");
+            ModLog.Every("PumpReachBend.SnapBackBones", LogSeconds,
+                $"PumpReachBend.SnapBackBones: {SpineBones} bones snapped (first={BSnap[0]})");
         }
     }
 

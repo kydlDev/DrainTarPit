@@ -16,7 +16,7 @@ internal static partial class TarFlow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Timed.Mat", Number23, $"Timed.Mat(liquid={liquid})");
+            ModLog.Every("Timed.Mat", LogSeconds, $"Timed.Mat(liquid={liquid})");
         }
 
         if (liquid == PumpLiquid.Water)
@@ -24,7 +24,7 @@ internal static partial class TarFlow
             Material mat = WaterMat(PoolHooks.ColourFor(null, null, null));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:371", Number23, $"Timed.Mat: returns {mat} (line 371)");
+                ModLog.Every("Timed.Mat:371", LogSeconds, $"Timed.Mat: returns {mat} (line 371)");
             }
 
             return mat;
@@ -35,7 +35,7 @@ internal static partial class TarFlow
             Material matResult = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:382", Number23, $"Timed.Mat: returns {matResult} (line 382)");
+                ModLog.Every("Timed.Mat:382", LogSeconds, $"Timed.Mat: returns {matResult} (line 382)");
             }
 
             return matResult;
@@ -46,7 +46,7 @@ internal static partial class TarFlow
             Material matValue = _mat;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Timed.Mat:406", Number23, $"Timed.Mat: returns {matValue} (line 406)");
+                ModLog.Every("Timed.Mat:406", LogSeconds, $"Timed.Mat: returns {matValue} (line 406)");
             }
 
             return matValue;
@@ -55,7 +55,6 @@ internal static partial class TarFlow
 
     private sealed class Path
     {
-        private const double Number22 = 2d;
         private const float Epsilon0p002 = 0.002f;
 
         internal readonly List<float> Cum = new();
@@ -66,7 +65,7 @@ internal static partial class TarFlow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Path.Add", Number22, $"Path.Add(p={p})");
+                ModLog.Every("Path.Add", LogSeconds, $"Path.Add(p={p})");
             }
 
             if (Pts.Count > 0)
@@ -76,7 +75,7 @@ internal static partial class TarFlow
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Path.Add:790", Number22, $"Path.Add: returns (line 790) - inputs (p={p})");
+                        ModLog.Every("Path.Add:790", LogSeconds, $"Path.Add: returns (line 790) - inputs (p={p})");
                     }
 
                     return;
@@ -109,13 +108,14 @@ internal static partial class TarFlow
 
 internal sealed class TarFlowRunner : MonoBehaviour
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
+
 
     private void Update()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarFlowRunner.Update", Number2, $"TarFlowRunner.Update(): tick={Environment.TickCount}");
+            ModLog.Every("TarFlowRunner.Update", LogSeconds, $"TarFlowRunner.Update(): tick={Environment.TickCount}");
         }
 
         TarFlow.Tick();

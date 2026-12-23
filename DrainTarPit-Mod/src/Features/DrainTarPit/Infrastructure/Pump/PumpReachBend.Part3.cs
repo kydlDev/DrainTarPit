@@ -16,7 +16,7 @@ internal static partial class PumpReachBend
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Apply:51", Number2,
+                ModLog.Every("HipRefState.Apply:51", LogSeconds,
                     $"HipRefState.Apply: returns (line 51) - inputs (p={p}, a={a}, rightGrip={rightGrip}, " +
                     $"leftGrip={leftGrip}, w={w})");
             }
@@ -31,7 +31,7 @@ internal static partial class PumpReachBend
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Apply:53", Number2,
+                ModLog.Every("HipRefState.Apply:53", LogSeconds,
                     $"HipRefState.Apply: returns (line 53) - inputs (p={p}, a={a}, rightGrip={rightGrip}, " +
                     $"leftGrip={leftGrip}, w={w})");
             }
@@ -75,17 +75,17 @@ internal static partial class PumpReachBend
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HipRefState.Leg", Number2,
+            ModLog.Every("HipRefState.Leg", LogSeconds,
                 $"HipRefState.Leg(U={U}, L={L}, F={F}, foot={foot}, footRot={footRot}, kneeDir={kneeDir})");
         }
 
         Vector3 pa = U.position, pb = L.position, pc = F.position;
         float l1 = (pb - pa).magnitude, l2 = (pc - pb).magnitude;
-        if (l1 < Number0p01 || l2 < Number0p012)
+        if (l1 < Smallest || l2 < Smallest)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Leg:170", Number2,
+                ModLog.Every("HipRefState.Leg:170", LogSeconds,
                     $"HipRefState.Leg: returns (line 170) - inputs (U={U}, L={L}, F={F}, foot={foot}, " +
                     $"footRot={footRot}, kneeDir={kneeDir})");
             }
@@ -101,7 +101,7 @@ internal static partial class PumpReachBend
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Leg:175", Number2,
+                ModLog.Every("HipRefState.Leg:175", LogSeconds,
                     $"HipRefState.Leg: returns (line 175) - inputs (U={U}, L={L}, F={F}, foot={foot}, " +
                     $"footRot={footRot}, kneeDir={kneeDir})");
             }
@@ -126,7 +126,7 @@ internal static partial class PumpReachBend
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HipRefState.Release", Number2, $"HipRefState.Release(p={p})");
+            ModLog.Every("HipRefState.Release", LogSeconds, $"HipRefState.Release(p={p})");
         }
 
         Prune(BendState, p);
@@ -135,7 +135,7 @@ internal static partial class PumpReachBend
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HipRefState.Release:193", Number2,
+                ModLog.Every("HipRefState.Release:193", LogSeconds,
                     $"HipRefState.Release: returns (line 193) - inputs (p={p})");
             }
 

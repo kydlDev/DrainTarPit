@@ -19,9 +19,9 @@ namespace DrainTarPit.Debug;
 /// </summary>
 internal static class HoseCheck
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
-    private const float Number50 = 50f;
+    private const float LookDistance = 50f;
 
     private const float Reach = 12f;
 
@@ -30,7 +30,7 @@ internal static class HoseCheck
         bool hose = d != null && (d.Kind == DtpKind.Hose || d.Kind == DtpKind.Elbow);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HoseCheck.IsHose", Number2, $"HoseCheck.IsHose: returns {hose} (piece={d})");
+            ModLog.Every("HoseCheck.IsHose", LogSeconds, $"HoseCheck.IsHose: returns {hose} (piece={d})");
         }
 
         return hose;
@@ -42,7 +42,7 @@ internal static class HoseCheck
         DtpPiece piece = null;
         Transform cam = GameCamera.instance.transform;
         RaycastHit hit;
-        if (Physics.Raycast(cam.position, cam.forward, out hit, Number50, ~0, QueryTriggerInteraction.Ignore) &&
+        if (Physics.Raycast(cam.position, cam.forward, out hit, LookDistance, ~0, QueryTriggerInteraction.Ignore) &&
             hit.collider != null)
         {
             piece = hit.collider.GetComponentInParent<DtpPiece>();

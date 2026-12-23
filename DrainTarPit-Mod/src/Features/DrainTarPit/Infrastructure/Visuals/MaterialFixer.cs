@@ -20,20 +20,18 @@ namespace DrainTarPit.Visuals;
 /// </summary>
 internal static partial class MaterialFixer
 {
-    private const float Number0p01 = 0.01f;
-    private const int Number2553 = 255;
+    private const float MinOpacity = 0.01f;
+    private const int MaxByte = 255;
 
-    private const float Number1002 = 100f;
-    private const float Number2552 = 255f;
+    private const float Percent = 100f;
+    private const float FullByte = 255f;
 
-    private const double Number2 = 2d;
-    private const int Number3000 = 3000;
-    private const float Number22 = 2f;
-    private const float Number0p4 = 0.4f;
-    private const float Number100 = 100f;
-    private const float Number255 = 255f;
-    private const int Number256 = 256;
-    private const float Number1p001 = 1.001f;
+    private const double LogSeconds = 2d;
+    private const int TransparentQueue = 3000;
+    private const float FadeMode = 2f;
+    private const float HoseGloss = 0.4f;
+    private const int ByteValues = 256;
+    private const float NoBrightening = 1.001f;
 
     private static readonly HashSet<Material> Done = new();
     private static Shader _shader;
@@ -92,7 +90,7 @@ internal static partial class MaterialFixer
             Shader resolveShader = _shader;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.ResolveShader:28", Number2,
+                ModLog.Every("MaterialFixer.ResolveShader:28", LogSeconds,
                     $"MaterialFixer.ResolveShader: returns {resolveShader} (line 81)");
             }
 
@@ -132,7 +130,7 @@ internal static partial class MaterialFixer
             Shader resolveShaderResult = _shader;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.ResolveShader:52", Number2,
+                ModLog.Every("MaterialFixer.ResolveShader:52", LogSeconds,
                     $"MaterialFixer.ResolveShader: returns {resolveShaderResult} (line 121)");
             }
 
@@ -144,14 +142,14 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.FindShader", Number2, $"MaterialFixer.FindShader(name={name})");
+            ModLog.Every("MaterialFixer.FindShader", LogSeconds, $"MaterialFixer.FindShader(name={name})");
         }
 
         if (string.IsNullOrEmpty(name))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.FindShader:58", Number2,
+                ModLog.Every("MaterialFixer.FindShader:58", LogSeconds,
                     $"MaterialFixer.FindShader: returns null (line 140) - inputs (name={name})");
             }
 
@@ -164,7 +162,7 @@ internal static partial class MaterialFixer
             Shader findShader = s;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.FindShader:60", Number2,
+                ModLog.Every("MaterialFixer.FindShader:60", LogSeconds,
                     $"MaterialFixer.FindShader: returns {findShader} (line 153)");
             }
 
@@ -194,7 +192,7 @@ internal static partial class MaterialFixer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.LogShaderProperties:66", Number2,
+                ModLog.Every("MaterialFixer.LogShaderProperties:66", LogSeconds,
                     $"MaterialFixer.LogShaderProperties: returns (line 183) - inputs (s={s})");
             }
 
@@ -215,7 +213,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.Apply", Number2, $"MaterialFixer.Apply(prefab={prefab})");
+            ModLog.Every("MaterialFixer.Apply", LogSeconds, $"MaterialFixer.Apply(prefab={prefab})");
         }
 
         Shader shader = ResolveShader();
@@ -223,7 +221,7 @@ internal static partial class MaterialFixer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("MaterialFixer.Apply:77", Number2,
+                ModLog.Every("MaterialFixer.Apply:77", LogSeconds,
                     $"MaterialFixer.Apply: returns (line 212) - inputs (prefab={prefab})");
             }
 
@@ -251,7 +249,7 @@ internal static partial class MaterialFixer
         bool convert = first && m.shader != shader;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.Fix:done", Number2,
+            ModLog.Every("MaterialFixer.Fix:done", LogSeconds,
                 $"MaterialFixer.Fix: convert={convert} (m={m}, first={first}, shader={shader})");
         }
 
@@ -265,7 +263,7 @@ internal static partial class MaterialFixer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ConvertHdrp", Number2, $"MaterialFixer.ConvertHdrp(m={m}, shader={shader})");
+            ModLog.Every("MaterialFixer.ConvertHdrp", LogSeconds, $"MaterialFixer.ConvertHdrp(m={m}, shader={shader})");
         }
 
         // KydlCore 1.3.0 (KyMaterials.ConvertHdrp, user 2026-12-16): the shader swap, the colour, normal and mask maps
@@ -295,7 +293,7 @@ internal static partial class MaterialFixer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.SetFloatIfPresent", Number2,
+            ModLog.Every("MaterialFixer.SetFloatIfPresent", LogSeconds,
                 $"MaterialFixer.SetFloatIfPresent: {property}={value} on {m} (present={present})");
         }
     }
@@ -304,15 +302,15 @@ internal static partial class MaterialFixer
     private static byte[] GammaLut(float b)
     {
         byte[] lut = new byte[256];
-        for (int i = 0; i < Number256; i++)
+        for (int i = 0; i < ByteValues; i++)
         {
-            lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / Number255, 1f / b) * Number2552), 0,
-                Number2553);
+            lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(i / FullByte, 1f / b) * FullByte), 0,
+                MaxByte);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.GammaLut", Number2, $"MaterialFixer.GammaLut: b={b}, entries={lut.Length}");
+            ModLog.Every("MaterialFixer.GammaLut", LogSeconds, $"MaterialFixer.GammaLut: b={b}, entries={lut.Length}");
         }
 
         return lut;
@@ -330,7 +328,7 @@ internal static partial class MaterialFixer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MaterialFixer.ApplyLut", Number2, $"MaterialFixer.ApplyLut: {px.Length} pixel(s)");
+            ModLog.Every("MaterialFixer.ApplyLut", LogSeconds, $"MaterialFixer.ApplyLut: {px.Length} pixel(s)");
         }
     }
 }

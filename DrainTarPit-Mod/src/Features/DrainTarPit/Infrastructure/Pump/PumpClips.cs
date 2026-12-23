@@ -12,12 +12,11 @@ namespace DrainTarPit.Pump;
 /// takes.
 internal static class PumpClips
 {
-    private const float Number0p052 = 0.05f;
+    private const float MinClipSeconds = 0.05f;
 
-    private const double Number2 = 2d;
-    private const float Number0p2 = 0.2f;
-    private const float Number0p05 = 0.05f;
-    private const float Number0p1 = 0.1f;
+    private const double LogSeconds = 2d;
+    private const float MinCycleSeconds = 0.2f;
+    private const float MinStrokeSeconds = 0.1f;
 
     // When the piston moves (for the stroke sounds, PumpFx.StrokeTiming). Read from the pump's clips in Unity
     // (PistonRod local y, 2026-10-20): Push 0.5 s = piston from its lowest to its highest point, Pull 0.633 s = back
@@ -29,7 +28,7 @@ internal static class PumpClips
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.ClipOf", Number2, $"PumpClips.ClipOf(p={p})");
+            ModLog.Every("PumpClips.ClipOf", LogSeconds, $"PumpClips.ClipOf(p={p})");
         }
 
         string clip;
@@ -60,7 +59,7 @@ internal static class PumpClips
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.ClipOf:done", Number2, $"PumpClips.ClipOf: returns '{clip}' (p={p})");
+            ModLog.Every("PumpClips.ClipOf:done", LogSeconds, $"PumpClips.ClipOf: returns '{clip}' (p={p})");
         }
 
         return clip;
@@ -73,14 +72,15 @@ internal static class PumpClips
             ModLog.Verbose($"PumpClips.StrokeLength(): tick={Environment.TickCount}");
         }
 
-        return Mathf.Max(Number0p1, PlayerPumpAnimations.Length("pumppush") + PlayerPumpAnimations.Length("pumppull"));
+        return Mathf.Max(MinStrokeSeconds, PlayerPumpAnimations.Length("pumppush") + PlayerPumpAnimations.Length("pum" +
+            "ppull"));
     }
 
     /// A single stroke (tap): Push then Pull, starting now.
     internal static PumpFx.StrokeTiming TapTiming()
     {
         float push = PlayerPumpAnimations.Length("pumppush"), pull = PlayerPumpAnimations.Length("pumppull");
-        if (push <= Number0p05 || pull <= Number0p052)
+        if (push <= MinClipSeconds || pull <= MinClipSeconds)
         {
             ModLog.Verbose("Pump timing: player clips not found (push " + push.ToString("0.00") + " s, pull " +
                            pull.ToString("0.00") + " s), the pump clip lengths are used");
@@ -88,11 +88,11 @@ internal static class PumpClips
 
         var strokeA = new PumpFx.StrokeTiming();
         strokeA.StartIn = 0f;
-        strokeA.Up = push > Number0p05 ? push : FallbackPush;
-        strokeA.Down = pull > Number0p05 ? pull : FallbackPull;
+        strokeA.Up = push > MinClipSeconds ? push : FallbackPush;
+        strokeA.Down = pull > MinClipSeconds ? pull : FallbackPull;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.TapTiming:124", Number2, $"PumpClips.TapTiming: returns {strokeA} (line 124)");
+            ModLog.Every("PumpClips.TapTiming:124", LogSeconds, $"PumpClips.TapTiming: returns {strokeA} (line 124)");
         }
 
         return strokeA;
@@ -103,7 +103,7 @@ internal static class PumpClips
     internal static PumpFx.StrokeTiming CycleTiming(float startIn)
     {
         float len = PlayerPumpAnimations.Length("pumpcycle");
-        if (len < Number0p2)
+        if (len < MinCycleSeconds)
         {
             ModLog.Verbose("Pump timing: player cycle clip not found, [Pump] CycleStrokeSeconds " +
                            ModSettings.CycleStrokeSeconds.Value.ToString("0.00") + " s used");
@@ -116,7 +116,7 @@ internal static class PumpClips
         strokeB.Down = len * (1f - CycleTopAt);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PumpClips.CycleTiming:143", Number2,
+            ModLog.Every("PumpClips.CycleTiming:143", LogSeconds,
                 $"PumpClips.CycleTiming: returns {strokeB} (line 143) - inputs (startIn={startIn})");
         }
 

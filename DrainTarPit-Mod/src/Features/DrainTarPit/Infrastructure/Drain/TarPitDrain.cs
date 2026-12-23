@@ -16,12 +16,12 @@ namespace DrainTarPit.Drain;
 /// </summary>
 internal static partial class TarPitDrain
 {
-    private const float Number1p01 = 1.01f;
+    private const float VolumeSlack = 1.01f;
 
-    private const double Number2 = 2d;
-    private const float Number0p01 = 0.01f;
-    private const float Number22 = 2f;
-    private const double Number1000 = 1000.0;
+    private const double LogSeconds = 2d;
+    private const float Tolerance = 0.01f;
+    private const float RefillStepSeconds = 2f;
+    private const double MillisecondsPerSecond = 1000.0;
     private const float Epsilon0p001 = 0.001f;
     private const float SecondsPerMinute = 60f;
 
@@ -45,7 +45,7 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.Available", Number2, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
+            ModLog.Every("TarPitDrain.Available", LogSeconds, $"TarPitDrain.Available(v={v}, c={c}, radius={radius})");
         }
 
         float sum = 0f;
@@ -54,7 +54,7 @@ internal static partial class TarPitDrain
             float available = sum * v.m_scale * v.m_scale;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.Available:46", Number2,
+                ModLog.Every("TarPitDrain.Available:46", LogSeconds,
                     $"TarPitDrain.Available: returns {available} (line 46)");
             }
 
@@ -68,7 +68,8 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.Weight", Number2, $"TarPitDrain.Weight(distSqOverRadiusSq={distSqOverRadiusSq})");
+            ModLog.Every("TarPitDrain.Weight", LogSeconds, $"TarPitDrain.Weight(distSqOverRadiusSq" +
+                $"={distSqOverRadiusSq})");
         }
 
         float t = Mathf.Clamp01(1f - distSqOverRadiusSq);
@@ -76,7 +77,8 @@ internal static partial class TarPitDrain
             float weightResult = 0.2f + 0.8f * t * t;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.Weight:67", Number2, $"TarPitDrain.Weight: returns {weightResult} (line 67)");
+                ModLog.Every("TarPitDrain.Weight:67", LogSeconds, $"TarPitDrain.Weight: returns {weightResult} (line " +
+                    $"67)");
             }
 
             return weightResult;
@@ -87,7 +89,7 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.ForCells", Number2,
+            ModLog.Every("TarPitDrain.ForCells", LogSeconds,
                 $"TarPitDrain.ForCells(v={v}, c={c}, radius={radius}, f={f})");
         }
 
@@ -101,7 +103,7 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.ForCellsLocked", Number2,
+            ModLog.Every("TarPitDrain.ForCellsLocked", LogSeconds,
                 $"TarPitDrain.ForCellsLocked(v={v}, c={c}, radius={radius}, f={f})");
         }
 
@@ -139,7 +141,7 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RequestDrain", Number2,
+            ModLog.Every("TarPitDrain.RequestDrain", LogSeconds,
                 $"TarPitDrain.RequestDrain(v={v}, center={center}, radius={radius}, volume={volume}, " +
                 $"nozzleTip={nozzleTip}, pumpId={pumpId})");
         }
@@ -149,7 +151,7 @@ internal static partial class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.RequestDrain:68", Number2,
+                ModLog.Every("TarPitDrain.RequestDrain:68", LogSeconds,
                     $"TarPitDrain.RequestDrain: returns (line 140) - inputs (v={v}, center={center}, " +
                     $"radius={radius}, volume={volume}, nozzleTip={nozzleTip}, pumpId={pumpId})");
             }
@@ -176,14 +178,14 @@ internal static partial class TarPitDrain
         float removed = 0f;
         if (refusal.Length == 0)
         {
-            volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * Number1p01 + Epsilon0p001);
-            radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Number0p01);
+            volume = Mathf.Min(volume, ModSettings.VolumePerStroke.Value * VolumeSlack + Epsilon0p001);
+            radius = Mathf.Min(radius, ModSettings.DrainRadius.Value + Tolerance);
             removed = DrainLocal(v, center, radius, volume);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.OnDrainRequest:done", Number2,
+            ModLog.Every("TarPitDrain.OnDrainRequest:done", LogSeconds,
                 $"TarPitDrain.OnDrainRequest: refusal='{refusal}', removed={removed} (v={v}, sender={sender})");
         }
 
@@ -228,7 +230,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RequestRefusal", Number2,
+            ModLog.Every("TarPitDrain.RequestRefusal", LogSeconds,
                 $"TarPitDrain.RequestRefusal: returns '{why}' (sender={sender}, radius={radius}, volume={volume})");
         }
 
@@ -240,7 +242,7 @@ internal static partial class TarPitDrain
         bool ok = !float.IsNaN(x) && !float.IsInfinity(x) && x > 0f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.IsPositiveNumber", Number2,
+            ModLog.Every("TarPitDrain.IsPositiveNumber", LogSeconds,
                 $"TarPitDrain.IsPositiveNumber: returns {ok} (x={x})");
         }
 
@@ -272,7 +274,7 @@ internal static partial class TarPitDrain
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.PeerRefusal", Number2,
+            ModLog.Every("TarPitDrain.PeerRefusal", LogSeconds,
                 $"TarPitDrain.PeerRefusal: returns '{why}' (sender={sender}, local={local})");
         }
 
@@ -285,7 +287,8 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.OnDrained", Number2, $"TarPitDrain.OnDrained(v={v}, sender={sender}, pkg={pkg})");
+            ModLog.Every("TarPitDrain.OnDrained", LogSeconds, $"TarPitDrain.OnDrained(v={v}, sender={sender}, " +
+                $"pkg={pkg})");
         }
 
         float removed = pkg.ReadSingle();
@@ -299,10 +302,10 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.NowMs", Number2, $"TarPitDrain.NowMs(): tick={Environment.TickCount}");
+            ModLog.Every("TarPitDrain.NowMs", LogSeconds, $"TarPitDrain.NowMs(): tick={Environment.TickCount}");
         }
 
-        return ZNet.instance != null ? (long)(ZNet.instance.GetTimeSeconds() * Number1000) : 0L;
+        return ZNet.instance != null ? (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond) : 0L;
     }
 
     /// Remembers the pit's full volume the first time it is drained (so a refill knows where to stop), carries the old
@@ -333,7 +336,7 @@ internal static partial class TarPitDrain
         SyncRevision(v); // refill counts from the last drain
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.RememberBaseline", Number2,
+            ModLog.Every("TarPitDrain.RememberBaseline", LogSeconds,
                 $"TarPitDrain.RememberBaseline: baseline={zdo.GetFloat(VarBaseline)} (v={v})");
         }
     }
@@ -346,7 +349,7 @@ internal static partial class TarPitDrain
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TarPitDrain.DrainLocal:121", Number2,
+                ModLog.Every("TarPitDrain.DrainLocal:121", LogSeconds,
                     $"TarPitDrain.DrainLocal: returns 0f (line 250) - inputs (v={v}, center={center}, " +
                     $"radius={radius}, volume={volume})");
             }
@@ -365,7 +368,7 @@ internal static partial class TarPitDrain
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("TarPitDrain.DrainLocal:129", Number2,
+                    ModLog.Every("TarPitDrain.DrainLocal:129", LogSeconds,
                         $"TarPitDrain.DrainLocal: returns 0f (line 269) - inputs (v={v}, center={center}, " +
                         $"radius={radius}, volume={volume})");
                 }

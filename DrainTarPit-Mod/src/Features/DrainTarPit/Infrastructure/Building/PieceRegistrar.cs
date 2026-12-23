@@ -15,14 +15,15 @@ namespace DrainTarPit.Building;
 /// Registers every bundle prefab as a Hammer > Misc piece and refreshes the icons once a world is loaded.
 internal static class PieceRegistrar
 {
-    private const int Number23 = 2;
-    private const int Number5 = 5;
+    private const int HoseTar = 2;
+    private const int PumpResin = 5;
+    private const int PumpIron = 5;
 
-    private const int Number22 = 2;
-    private const int Number10 = 10;
+    private const int HoseLeather = 2;
+    private const int PumpWood = 10;
 
-    private const int Number2 = 2;
-    private const int Number4 = 4;
+    private const int HoseEndIron = 2;
+    private const int PumpLeather = 4;
 
     internal const int ExpectedPieces = 6;
     private static readonly List<GameObject> IconPrefabs = new();
@@ -54,21 +55,22 @@ internal static class PieceRegistrar
                 true,
                 new[]
                 {
-                    Req("Wood", Number10), Req("Iron", Number5), Req("LeatherScraps", Number4), Req("Resin", Number5)
+                    Req("Wood", PumpWood), Req("Iron", PumpIron), Req("LeatherScraps", PumpLeather), Req("Resi" +
+                        "n", PumpResin)
                 });
 
             Register("assets/prefabs/dtp_hose_intakestrainer.prefab", "dtp_piece_strainer",
                 "Recipe - Intake strainer hose", false,
-                new[] { Req("Iron", Number2), Req("LeatherScraps", Number22), Req("Tar", Number23) });
+                new[] { Req("Iron", HoseEndIron), Req("LeatherScraps", HoseLeather), Req("Tar", HoseTar) });
             Register("assets/prefabs/dtp_hose_outletnozzle.prefab", "dtp_piece_nozzle", "Recipe - Outlet nozzle hose",
                 false,
-                new[] { Req("Iron", Number2), Req("LeatherScraps", 1), Req("Tar", Number22) });
+                new[] { Req("Iron", HoseEndIron), Req("LeatherScraps", 1), Req("Tar", HoseTar) });
             Register("assets/prefabs/dtp_hose_straight_1m.prefab", "dtp_piece_hose1", "Recipe - Hose (1 m)", false,
                 new[] { Req("LeatherScraps", 1), Req("Tar", 1) });
             Register("assets/prefabs/dtp_hose_straight_2m.prefab", "dtp_piece_hose2", "Recipe - Hose (2 m)", false,
-                new[] { Req("LeatherScraps", Number2), Req("Tar", Number22) });
+                new[] { Req("LeatherScraps", HoseLeather), Req("Tar", HoseTar) });
             Register("assets/prefabs/dtp_hose_elbow90.prefab", "dtp_piece_elbow", "Recipe - Hose elbow", false,
-                new[] { Req("LeatherScraps", Number2), Req("Tar", Number22) });
+                new[] { Req("LeatherScraps", HoseLeather), Req("Tar", HoseTar) });
         }
         catch (Exception e)
         {

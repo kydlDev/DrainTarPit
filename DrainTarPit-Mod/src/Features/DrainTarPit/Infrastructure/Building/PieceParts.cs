@@ -13,8 +13,8 @@ namespace DrainTarPit.Building;
 /// the ZNetView / Piece / snap point / icon work).
 internal static class PieceParts
 {
-    private const int Number2 = 2;
-    private const float Number22 = 2f;
+    private const int ZDirection = 2;
+    private const float PumpHealthFactor = 2f;
 
     /// Health + destruction: pieces can be hit and broken, drop their building materials when destroyed (WearNTear),
     /// and are refunded when removed with the hammer (the requirements are registered with Recover = true). They never
@@ -42,7 +42,7 @@ internal static class PieceParts
         }
 
         WearNTear w = prefab.AddComponent<WearNTear>();
-        w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? Number22 : 1f);
+        w.m_health = ModSettings.PieceHealth.Value * (prefab.name.Contains("Pump") ? PumpHealthFactor : 1f);
         w.m_materialType = WearNTear.MaterialType.Wood;
         w.m_supports = true;
         w.m_noSupportWear = false;
@@ -110,7 +110,7 @@ internal static class PieceParts
             else
             {
                 CapsuleCollider cap = go.AddComponent<CapsuleCollider>();
-                cap.direction = Number2; // Z axis: hoses run along Z
+                cap.direction = ZDirection; // Z axis: hoses run along Z
                 cap.center = b.center;
                 cap.radius = Mathf.Max(b.extents.x, b.extents.y);
                 cap.height = b.size.z;
