@@ -124,9 +124,8 @@ public static partial class UiControls
             pressed = true;
             show();
             UiLog.Verbose(
-                $"Ui: button '{text}' down, dimmed {(PressDim * PercentScale).ToString("0")}% for at " +
-                $"least {PressFeedbackMs} " +
-                $"ms");
+                $"Ui: button '{text}' down, dimmed {(PressDim * PercentScale).ToString("0")}% for at least " +
+                $"{PressFeedbackMs} ms");
         });
         b.RegisterCallback<PointerUpEvent>(e => b.schedule.Execute(() =>
         {

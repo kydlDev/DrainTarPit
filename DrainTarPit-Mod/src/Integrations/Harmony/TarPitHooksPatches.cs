@@ -17,7 +17,6 @@ internal static partial class TarPitHooks
     internal static class Patch_GetSurface
     {
         private const float DryLevel = 10000f;
-        private const double LogSeconds = 2d;
 
         internal static void Postfix(LiquidVolume __instance, Vector3 p, ref float __result)
         {

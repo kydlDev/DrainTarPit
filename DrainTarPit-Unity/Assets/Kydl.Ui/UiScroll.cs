@@ -171,8 +171,8 @@ public sealed class UiScroll
         if (UiLog.On)
         {
             UiLog.Verbose(
-                $"UiScroll '{_name}': revealed '{element.name}' (offset {_offset.ToString("0")} " +
-                $"of {Max.ToString("0")})");
+                $"UiScroll '{_name}': revealed '{element.name}' (offset {_offset.ToString("0")} of " +
+                $"{Max.ToString("0")})");
         }
     }
 

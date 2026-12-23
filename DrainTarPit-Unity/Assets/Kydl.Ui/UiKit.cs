@@ -24,7 +24,10 @@ namespace KydlCore.Ui;
 public static partial class UiKit
 {
     private const int NameExtra = 2;
-    private const int SortingOrder500 = 500;
+
+    // above every canvas of the game (the highest, the loading / menu layer, is 12000): the F6 menu and every KydlDev
+    // window draw in front of inventory, crafting, map and the Escape menu (user 2026-12-19)
+    private const int SortingOrderAboveGame = 20000;
     private const float TimeValue0_12 = 0.12f;
 
     // sizes (FollowPlayer: 12 - 26; user: "a bit bigger")
@@ -119,8 +122,7 @@ public static partial class UiKit
     public static string ChipClass { get; } = "kydl-colour-chip";
 
     /// Who owns this panel (the mod's name: GameObject name and log lines). Set it before the first window
-    /// (Plugin.Awake);
-    /// default = the DLL name.
+    /// (Plugin.Awake); default = the DLL name.
     public static string Owner { get; set; } = typeof(UiKit).Assembly.GetName().Name;
 
     /// The panel's settings (the Unity preview renders the panel into a texture through them).
@@ -167,7 +169,7 @@ public static partial class UiKit
             settings.referenceResolution = new Vector2Int(1920, 1080);
             settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             settings.match = 1f; // by height: ultrawide screens get the same text size as 16:9
-            settings.sortingOrder = SortingOrder500;
+            settings.sortingOrder = SortingOrderAboveGame;
             Settings = settings;
             var go = new GameObject($"Kydl_UI_{Owner}");
             if (Application.isPlaying)
@@ -189,8 +191,8 @@ public static partial class UiKit
             root.style.color = Text;
             root.style.fontSize = FontSize;
             UiLog.Verbose(
-                $"UiKit: UI Toolkit panel made (scale with screen {Screen.width}x{Screen.height} from " +
-                $"1920x1080, {fonts})");
+                $"UiKit: UI Toolkit panel made (scale with screen {Screen.width}x{Screen.height} from 1920x1080, " +
+                $"{fonts})");
         }
         catch (Exception e)
         {

@@ -180,8 +180,8 @@ public static partial class UiControls
     {
         bool changed = HexColor(v, out p) && ColorUtility.ToHtmlStringRGB(p) != ColorUtility.ToHtmlStringRGB(current);
         UiLog.Verbose(
-            $"Ui: colour " +
-            $"hex {v} {(changed ? "is a new colour" : "is not usable or the current colour, sliders kept")}");
+            $"Ui: colour hex {v} " +
+            $"{(changed ? "is a new colour" : "is not usable or the current colour, sliders kept")}");
         return changed;
     }
 

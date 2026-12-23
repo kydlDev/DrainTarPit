@@ -404,11 +404,7 @@ public sealed class UiSlider
         }
     }
 
-    /// New range; the value is clamped into it (no callback). Expected outcome: Min <
-    /// =
-    /// Value <
-    /// =
-    /// Max.
+    /// New range; the value is clamped into it (no callback). Expected outcome: Min &lt;= Value &lt;= Max.
     public bool SetRange(float min, float max)
     {
         if (UiLog.On)

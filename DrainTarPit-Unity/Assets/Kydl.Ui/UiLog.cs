@@ -48,6 +48,15 @@ public static class UiLog
     internal static bool On => VerboseSink != null && DebugOn != null && DebugOn();
 
     /// <summary>
+    ///     Same as <see cref="On" /> as a method call, so mutation testing can leave the log guard out (quality.json
+    ///     ignoreMethods: Stryker skips method calls, not properties).
+    /// </summary>
+    internal static bool IsOn()
+    {
+        return On;
+    }
+
+    /// <summary>
     ///     A value as one short log text: line breaks become " | ", at most 160 characters, "CHECK OFF" written
     ///     "CHECK_OFF" (same body as CoreLog.Shown: <see cref="ShownText" />).
     /// </summary>

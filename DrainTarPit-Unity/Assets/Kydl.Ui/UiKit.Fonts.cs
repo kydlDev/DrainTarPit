@@ -22,8 +22,8 @@ public static partial class UiKit
 
         _bodyFont = norse != null ? norse : any;
         UiLog.Warn(
-            $"UiKit: font '{TextFontName}' is not loaded; " +
-            $"using {(_bodyFont != null ? $"'{_bodyFont.name}'" : "no font (engine default)")}");
+            $"UiKit: font '{TextFontName}' is not loaded; using " +
+            $"{(_bodyFont != null ? $"'{_bodyFont.name}'" : "no font (engine default)")}");
     }
 
     private static string LoadFonts()

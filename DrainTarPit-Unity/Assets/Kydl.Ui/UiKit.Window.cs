@@ -27,7 +27,7 @@ public static partial class UiKit
     private const float Plus80 = 80f;
 
     // the close button shows a glyph, not a word: nothing to translate, and the shared kit needs no mod's UiText table
-    private const string CloseGlyph = "X";
+    private static readonly string CloseGlyph = "X"; // a sign, not a text to translate
 
     // --- window
     // ---------------------------------------------------------------------------------------------------------------
@@ -45,8 +45,8 @@ public static partial class UiKit
         w.style.left = StyleKeyword.Auto;
         w.style.top = Length.Percent(WindowTop);
         UiLog.Verbose(
-            $"UiKit: window '{title}' opened 5% from the right edge, {WindowTop.ToString("0")}% from the " +
-            $"top, {WindowHeight.ToString("0")}% of the screen high");
+            $"UiKit: window '{title}' opened 5% from the right edge, {WindowTop.ToString("0")}% from the top, " +
+            $"{WindowHeight.ToString("0")}% of the screen high");
         w.style.backgroundColor = Panel;
         Radius(w, W8);
         Borders(w, W2, Border);
@@ -121,8 +121,8 @@ public static partial class UiKit
                 dragging = false;
                 handle.ReleasePointer(e.pointerId);
                 UiLog.Verbose(
-                    $"UiKit: window moved " +
-                    $"to {target.resolvedStyle.left.ToString("0")}, {target.resolvedStyle.top.ToString("0")}");
+                    $"UiKit: window moved to {target.resolvedStyle.left.ToString("0")}, " +
+                    $"{target.resolvedStyle.top.ToString("0")}");
             }
         });
     }
