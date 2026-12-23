@@ -31,7 +31,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     internal const string BundleName = "draintarpit";
 
-    private ConfigReloader _configReloader; // edits of the .cfg count while the game runs (KydlCore)
     private Harmony _harmony;
     private ModInstaller _installer;
 
@@ -56,7 +55,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
         // F6 page shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
-        _configReloader = new ConfigReloader(Config);
         Loc.Register(DtpText.WithKeys()); // English only (the tilt help names the configured keys)
 
         Bundle = KyBundles.Load(BundleName);
@@ -76,13 +74,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             .RegisterAll); // KydlCore 1.2.0: safe also when the vanilla prefabs were announced already
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
-        Config.SettingChanged += (s, e) =>
-        {
-            if (_installer != null)
-            {
-                _installer.Refresh();
-            }
-        };
         ModLog.Verbose("Plugin: ModInstaller " + (installed ? "installed" : "reported a problem"));
 
         _harmony = new Harmony(ModGuid);
@@ -120,7 +111,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
                 $"Plugin.Update: mod on={ModSettings.On}");
         }
 
-        _configReloader.Tick();
         PieceUnlock.Tick(); // pipes learned once tar was collected, the pump once iron was (the game's popup)
         // applies a changed [Visuals] HoseStyle / HoseOpacity (to hoses built from now on) on the main thread
         MaterialFixer.Tick();
@@ -136,20 +126,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Dispose();
     }
 
-    /// Stops the config watcher and takes the KY hub tabs and the patches away again.
+    /// Takes the KY hub tabs and the patches away again.
     public void Dispose()
     {
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"Plugin.Dispose: watcher={_configReloader != null}, installer={_installer != null}, " +
-                $"harmony={_harmony != null}");
-        }
-
-        if (_configReloader != null)
-        {
-            _configReloader.Dispose();
-            _configReloader = null;
+                $"Plugin.Dispose: installer={_installer != null}, harmony={_harmony != null}");
         }
 
         if (_installer != null)

@@ -1,10 +1,6 @@
 // ModSettings.cs - All settings in one place. T-068 (user, config review 2026-10-21): what a player may ...
 
-using System.Collections;
-using System.IO;
-using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -193,7 +189,7 @@ internal static partial class ModSettings
         BindPump(c);
 
         ModSettingsCommaFix.Apply(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
-        DropRemoved(c);
+        ConfigTools.DropRemoved(c);
 
         // hoses: a change (config manager, file reload) is applied live, see MaterialFixer.Tick
         ModSettingsHose.Hook();
@@ -284,41 +280,6 @@ internal static partial class ModSettings
                 "Fine tuning (seconds) of the pour sound against the stream at the nozzle. Negative = the sound " +
                 "comes earlier, positive = later. Use it if your audio output has a delay (Bluetooth, large buffers).",
                 new AcceptableValueRange<float>(-MaxNozzleOffset, 0.5f)));
-    }
-
-    /// Entries that are not bound any more (removed or fixed in code) are dropped from the file, so the file only lists
-    /// what can be changed. Returns the number of dropped entries.
-    private static int DropRemoved(ConfigFile c)
-    {
-        int dropped = 0;
-        try
-        {
-            // the property is not public in every BepInEx build
-            PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-            IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-            if (dict != null)
-            {
-                dropped = dict.Count;
-                dict.Clear();
-            }
-
-            c.Save();
-            if (dropped > 0)
-            {
-                ModLog.Info("Config: " + dropped +
-                            " entry(ies) that are no longer settings were removed from the file");
-            }
-        }
-        catch (TargetInvocationException e)
-        {
-            ModLog.Warn("Config: old entries could not be removed: " + e.InnerException?.Message);
-        }
-        catch (IOException e)
-        {
-            ModLog.Warn("Config: the file could not be saved after removing old entries: " + e.Message);
-        }
-
-        return dropped;
     }
 }
 
