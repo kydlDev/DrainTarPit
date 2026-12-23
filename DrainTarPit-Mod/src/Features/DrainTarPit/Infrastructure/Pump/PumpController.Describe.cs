@@ -1,7 +1,6 @@
 // PumpController.Describe.cs - the debug text of a pump (state and animator) for the dtp console
 
 using System;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,7 +1,6 @@
 // PumpReachBend.cs - / Reach assist for the hand IK: bend the back, then the knees. The lever handle is out ...
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

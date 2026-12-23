@@ -1,7 +1,6 @@
 // ModSettingsPump.cs - [Pump]. T-068 (user, config review 2026-10-21): only AutoReach stays in the player's ...
 
 using BepInEx.Configuration;
-using DrainTarPit.Core;
 using KydlCore.Common;
 
 namespace DrainTarPit;
@@ -129,7 +128,7 @@ internal static partial class ModSettings
 
         // user 2026-11-17: AutoReach belongs to the pumping, so it sits in [Drain] (it was in [General]); the player's
         // value is carried over
-        AutoReach = c.Bind("Drain", "AutoReach", Old(c, "General", "AutoReach"),
+        AutoReach = c.Bind("Drain", "AutoReach", KyMovedSettings.Old(c, true, "General", "AutoReach"),
             "While pumping, move the player just far enough towards the lever (and, only if that is not enough, up) " +
             "for both hands to reach the handle at the top of the stroke. Off = the player stays at one fixed spot.");
     }

@@ -4,7 +4,6 @@ using System.Collections;
 using System.IO;
 using System.Reflection;
 using BepInEx.Configuration;
-using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -173,54 +172,14 @@ internal static partial class ModSettings
         ? BuildHoseOpacity.Value
         : (float)BuildHoseOpacity.DefaultValue;
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    internal static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                {
-                    bool oldResult = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 129)");
-                    }
-
-                    return oldResult;
-                }
-            }
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.Old: returns true (line 133) - inputs (c={c})");
-            }
-
-            return true;
-        }
-    }
-
     internal static void Bind(ConfigFile c)
     {
         string[]
             savedLines =
                 ModSettingsCommaFix
                     .Capture(c); // before the first Bind: each Bind saves the file with what BepInEx parsed
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no pumping, no liquid moving, no sounds or " +
                 "effects from this mod; pieces already built stay in the world and can still be built."));
@@ -254,7 +213,7 @@ internal static partial class ModSettings
             ModLog.Verbose($"ModSettings.BindBuilding(c={c})");
         }
 
-        BuildingEnable = c.Bind("General", "Enable Building", Old(c, "Building", "Enable"),
+        BuildingEnable = c.Bind("General", "Enable Building", KyMovedSettings.Old(c, true, "Building", "Enable"),
             "Tilting and rolling the held piece while building (the keys below). Off = pieces are placed flat, the " +
             "keys do nothing.");
         TiltKey = KyKey.Bind(c, "Building", "TiltKey", new KeyboardShortcut(KeyCode.LeftAlt),
@@ -283,7 +242,7 @@ internal static partial class ModSettings
             ModLog.Verbose($"ModSettings.BindEffects(c={c})");
         }
 
-        EffectsEnable = c.Bind("General", "Enable Effects", Old(c, "Effects", "Enable"),
+        EffectsEnable = c.Bind("General", "Enable Effects", KyMovedSettings.Old(c, true, "Effects", "Enable"),
             "Everything you see and hear when pumping: the sounds, the liquid slug in the hoses, the stream out of " +
             "the nozzle. Off = the pump works silently and nothing is shown.");
         SoundEffects = c.Bind("Effects", "SoundEffects", true,

@@ -1,7 +1,6 @@
 // PlayerPumpAnimations.Part3.cs - more members of PlayerPumpAnimations (class split: no class over 500 lines)
 
 using System;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Animations;

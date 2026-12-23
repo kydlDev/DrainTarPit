@@ -1,6 +1,5 @@
 // PumpHandBones.cs - Bone lookups and wrist targets for PumpHandIK (split out of it to keep both classes small).
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

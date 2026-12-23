@@ -1,6 +1,5 @@
 // PumpFxStream.Part2.cs - more members of PumpFxStream (class split: no class over 500 lines)
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

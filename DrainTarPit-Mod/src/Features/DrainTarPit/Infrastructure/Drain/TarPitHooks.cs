@@ -1,7 +1,6 @@
 // TarPitHooks.cs - Harmony hooks on LiquidVolume (Awake / Update / OnDestroy / GetSurface) and the RPC ...
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using static DrainTarPit.Drain.TarPitDrain;
 using static DrainTarPit.Drain.TarPits;

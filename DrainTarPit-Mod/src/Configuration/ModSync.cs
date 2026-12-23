@@ -20,33 +20,4 @@ internal static class ModSync
     /// </summary>
     internal static readonly ConfigSync Sync =
         KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion, KyNetworkLevel.EveryoneMustHave);
-
-    /// <summary>Starts the version check (the first use of this class does it). Called once in Plugin.Awake.</summary>
-    internal static void Start()
-    {
-        ModLog.Verbose(
-            $"ModSync.Start: network check active for {Sync.Name} {Sync.CurrentVersion} (required on every player: " +
-            $"{Sync.ModRequired})");
-    }
-
-    /// <summary>Expected outcome: the entry is decided by the server (returns that entry).</summary>
-    internal static ConfigEntry<T> Share<T>(ConfigEntry<T> entry)
-    {
-        ConfigEntry<T> shared = KyNetwork.Share(Sync, entry);
-        ModLog.Verbose(
-            $"ModSync.Share: [{entry.Definition.Section}] {entry.Definition.Key} is decided by the server (mod " +
-            $"version {Plugin.ModVersion})");
-        return shared;
-    }
-
-    /// <summary>
-    ///     Every entry tagged ConfigurationManagerAttributes.IsAdminOnly = true is decided by the server. Call after
-    ///     the last Bind. Expected outcome: the number shared.
-    /// </summary>
-    internal static int ShareAdminOnly(ConfigFile config)
-    {
-        int shared = KyNetwork.ShareAdminOnly(Sync, config);
-        ModLog.Verbose($"ModSync.ShareAdminOnly: {shared} admin-only setting(s) decided by the server");
-        return shared;
-    }
 }

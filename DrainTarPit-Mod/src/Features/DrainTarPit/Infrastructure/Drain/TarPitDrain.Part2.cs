@@ -1,7 +1,6 @@
 // TarPitDrain.Part2.cs - more members of TarPitDrain (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 using static DrainTarPit.Drain.TarPits;

@@ -1,6 +1,5 @@
 // Functions.cs - Pure rules that need no game types (unit-tested)
 
-using DrainTarPit.Core;
 
 namespace DrainTarPit;
 

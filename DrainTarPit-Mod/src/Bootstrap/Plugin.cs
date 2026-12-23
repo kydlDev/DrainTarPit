@@ -7,12 +7,12 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using DrainTarPit.Bootstrap;
 using DrainTarPit.Building;
-using DrainTarPit.Core;
 using DrainTarPit.Debug;
 using DrainTarPit.Effects;
 using DrainTarPit.Visuals;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using UnityEngine;
 
 namespace DrainTarPit;
@@ -51,14 +51,15 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         ModSettings.Bind(Config);
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
         // F6 page shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
         _configReloader = new ConfigReloader(Config);
         Loc.Register(DtpText.WithKeys()); // English only (the tilt help names the configured keys)
 
-        Bundle = BundleLoader.Load();
+        Bundle = KyBundles.Load(Plugin.BundleName);
         if (Bundle == null)
         {
             ModLog.Error("Could not load asset bundle '" + BundleName + "'.");
@@ -85,7 +86,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModLog.Verbose("Plugin: ModInstaller " + (installed ? "installed" : "reported a problem"));
 
         _harmony = new Harmony(ModGuid);
-        PatchInstaller.Apply(_harmony, typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(_harmony);
         ModLog.Info("WaterAndTarPools " + (PoolHooks.PoolsInstalled
             ? "is loaded (" + PoolHooks.PoolsMod + ")"
             : "is loaded after this mod or not installed (pools / water come with it)"));

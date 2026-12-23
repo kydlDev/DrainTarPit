@@ -1,7 +1,6 @@
 // PumpReachBend.Part2.cs - more members of PumpReachBend (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

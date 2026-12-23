@@ -2,7 +2,6 @@
 
 using System;
 using System.Threading;
-using DrainTarPit.Core;
 using KydlCore.Common;
 
 namespace DrainTarPit.Drain;

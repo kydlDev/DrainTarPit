@@ -2,7 +2,6 @@
 
 using System;
 using System.Reflection;
-using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

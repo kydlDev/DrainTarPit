@@ -1,7 +1,6 @@
 // PumpHandIK.cs - Keeps the mounted player's hands on the lever handle. The player clips are authored ...
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

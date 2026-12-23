@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

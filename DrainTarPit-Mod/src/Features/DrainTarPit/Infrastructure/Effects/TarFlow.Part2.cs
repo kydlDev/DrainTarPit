@@ -1,7 +1,6 @@
 // TarFlow.Part2.cs - more members of TarFlow (class split: no class over 500 lines)
 
 using DrainTarPit.Building;
-using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using KydlCore.Common;
 using UnityEngine;

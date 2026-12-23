@@ -1,7 +1,6 @@
 // UnitLogSetup.cs - Switches the pure code's debug logging on for the whole unit run (coverage of the log lines)
 
 using System;
-using DrainTarPit.Core;
 
 namespace DrainTarPit.Tests.Unit;
 

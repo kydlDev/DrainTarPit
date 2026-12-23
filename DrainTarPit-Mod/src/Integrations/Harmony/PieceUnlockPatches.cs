@@ -1,6 +1,5 @@
 // PieceUnlockPatches.cs - Build menu visibility of the mod's pieces: tar unlocks the pipes, iron the pump (see
 
-using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 

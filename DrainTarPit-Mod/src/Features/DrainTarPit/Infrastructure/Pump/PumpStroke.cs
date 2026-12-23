@@ -1,7 +1,6 @@
 // PumpStroke.cs - One pump stroke (split out of PumpController, release gate G04): stamina, hose + pit ...
 
 using DrainTarPit.Building;
-using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
 using KydlCore.Common;

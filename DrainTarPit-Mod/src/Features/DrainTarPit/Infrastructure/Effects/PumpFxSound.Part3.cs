@@ -1,6 +1,5 @@
 // PumpFxSound.Part3.cs - more members of PumpFxSound (class split: no class over 500 lines)
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

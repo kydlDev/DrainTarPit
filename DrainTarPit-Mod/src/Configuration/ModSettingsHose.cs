@@ -1,7 +1,6 @@
 // ModSettingsHose.cs - The hose look config (two categories). The entries are fields of ModSettings. [World ...
 
 using BepInEx.Configuration;
-using DrainTarPit.Core;
 using DrainTarPit.Visuals;
 using KydlCore.Common;
 using static DrainTarPit.ModSettings;
@@ -29,7 +28,8 @@ internal static class ModSettingsHose
             ModLog.Verbose($"ModSettingsHose.Bind(c={c})");
         }
 
-        WorldHoseEnable = c.Bind("General", "Enable World Hose Visuals", Old(c, WorldSection, "Enable"),
+        WorldHoseEnable = c.Bind("General", "Enable World Hose Visuals", KyMovedSettings.Old(c, true, WorldSection,
+            "Enable"),
             "Use the settings below for the hoses already built in the world. Off = every hose shows the look it was " +
             "built with.");
         WorldHoseStyle = c.Bind(WorldSection, "World Hose Style", WorldHoseStyleOption.Default,
@@ -43,7 +43,8 @@ internal static class ModSettingsHose
                 "Opacity of all hoses in the world while World Hose Style = Transparent (0 = invisible, 1 = solid). " +
                 "Applies right away.",
                 new AcceptableValueRange<float>(0f, 1f)));
-        BuildHoseEnable = c.Bind("General", "Enable Build Time Hose Visuals", Old(c, BuildSection, "Enable"),
+        BuildHoseEnable = c.Bind("General", "Enable Build Time Hose Visuals", KyMovedSettings.Old(c, true, BuildSection,
+            "Enable"),
             "Use the settings below for the look of hoses you build. Off = new hoses are built solid.");
         BuildHoseStyle = c.Bind(BuildSection, "Build Hose Style", HoseStyleOption.Solid,
             "Style of a hose at the moment you build it: Transparent (the tar / water can be seen moving through it) " +

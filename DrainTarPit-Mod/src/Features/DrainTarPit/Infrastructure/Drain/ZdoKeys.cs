@@ -1,6 +1,5 @@
 // ZdoKeys.cs - World-save keys. User, 2026-10-20: the old "TPD" prefix (the mod's earlier name) is ...
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 
 namespace DrainTarPit.Drain;

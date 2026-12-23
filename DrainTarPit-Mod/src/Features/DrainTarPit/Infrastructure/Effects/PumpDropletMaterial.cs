@@ -1,6 +1,5 @@
 // PumpDropletMaterial.cs - the shared droplet material of the pump effects (split out of PumpFxStream, Sonar S1200)
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 

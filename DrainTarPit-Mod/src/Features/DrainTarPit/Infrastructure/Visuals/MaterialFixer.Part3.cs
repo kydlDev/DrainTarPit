@@ -1,6 +1,5 @@
 // MaterialFixer.Part3.cs - more members of MaterialFixer (class split: no class over 500 lines)
 
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;

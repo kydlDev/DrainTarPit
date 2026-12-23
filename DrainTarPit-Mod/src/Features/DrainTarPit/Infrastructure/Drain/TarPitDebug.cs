@@ -1,7 +1,6 @@
 // TarPitDebug.cs - Debug text for `dtp pits` (the pool cleanup / test doors are in WaterAndTarPools)
 
 using System.Collections.Generic;
-using DrainTarPit.Core;
 using KydlCore.Common;
 using UnityEngine;
 using static DrainTarPit.Drain.TarPits;

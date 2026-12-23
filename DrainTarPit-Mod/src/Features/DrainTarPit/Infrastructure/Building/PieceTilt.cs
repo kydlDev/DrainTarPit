@@ -1,7 +1,6 @@
 // PieceTilt.cs - Vertical rotation for DTP build pieces. Vanilla only yaws the placement ghost: ...
 
 using System.Reflection;
-using DrainTarPit.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

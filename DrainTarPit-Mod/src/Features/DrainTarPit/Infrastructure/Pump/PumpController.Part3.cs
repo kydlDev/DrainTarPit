@@ -1,6 +1,5 @@
 // PumpController.Part3.cs - more members of PumpController (class split: no class over 500 lines)
 
-using DrainTarPit.Core;
 using DrainTarPit.Effects;
 using KydlCore.Common;
 using UnityEngine;

@@ -1,7 +1,6 @@
 // PumpClips.cs - / Which player clip belongs to a pump phase (the lower-case names PlayerPumpAnimations ...
 
 using System;
-using DrainTarPit.Core;
 using DrainTarPit.Effects;
 using KydlCore.Common;
 using UnityEngine;

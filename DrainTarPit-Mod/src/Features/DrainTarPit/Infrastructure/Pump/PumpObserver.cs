@@ -2,7 +2,6 @@
 
 using System;
 using DrainTarPit.Building;
-using DrainTarPit.Core;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
 using KydlCore.Common;
