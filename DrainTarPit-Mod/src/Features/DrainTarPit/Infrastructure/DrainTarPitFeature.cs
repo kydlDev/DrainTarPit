@@ -35,7 +35,7 @@ internal sealed class DrainTarPitFeature : IFeature
         bool effects = ModSettings.EffectsEnable != null && ModSettings.EffectsEnable.Value;
         bool any = building || drain || effects;
         {
-            bool isEnabled = Functions.IsOn(all, any);
+            bool isEnabled = FeatureRules.IsOn(all, any);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DrainTarPitFeature.IsEnabled: returns {isEnabled} (line 28)");

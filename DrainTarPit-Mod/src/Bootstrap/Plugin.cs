@@ -46,8 +46,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
                     File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
-        RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
-        RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
+        // the pure code logs through ModLog (PROJECT_RULES 8)
+        RuleLog.Connect(ModLog.Verbose, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModSettings.Bind(Config);
         int adminShared =
             KyNetwork.ShareAdminOnly(ModSync.Sync,
