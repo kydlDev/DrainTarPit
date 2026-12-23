@@ -190,7 +190,7 @@ internal static partial class DrainService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Check.CheckTar:65", LogSeconds, $"Check.CheckTar: returns {checkTarResult} (line " +
-                        $"65)");
+                                                                  $"65)");
                 }
 
                 return checkTarResult;
@@ -477,7 +477,7 @@ internal static partial class DrainService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Check.StrokeWater:164", LogSeconds, $"Check.StrokeWater: returns {strokeWater} (line " +
-                    $"164)");
+                                                                  $"164)");
             }
 
             return strokeWater;

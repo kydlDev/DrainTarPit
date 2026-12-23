@@ -36,7 +36,6 @@ internal static partial class PumpFxSound
     /// Drives the volume of one sound: tail fade-out and the quick fade when a newer copy takes over.
     internal sealed class SfxVoice : MonoBehaviour
     {
-
         internal AudioSource Src;
         internal float Volume, PeakT = -1f, FadeStart = -1f, FadeEnd = -1f;
         private float _outAt = -1f, _outLen = 0.08f;
@@ -65,7 +64,7 @@ internal static partial class PumpFxSound
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("SfxVoice.Update:done", LogSeconds, $"SfxVoice.Update: volume {v} (negative = " +
-                        $"finished)");
+                                                                     $"finished)");
                 }
             }
         }

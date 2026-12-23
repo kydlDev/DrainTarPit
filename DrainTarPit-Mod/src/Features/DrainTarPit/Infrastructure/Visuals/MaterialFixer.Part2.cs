@@ -100,7 +100,7 @@ internal static partial class MaterialFixer
         }
 
         return m != null && (ClearOrigin.ContainsKey(m) || m.name.Contains("_clea" +
-            "r") || m.renderQueue >= TransparentQueue);
+                                                                           "r") || m.renderQueue >= TransparentQueue);
     }
 
     /// The solid wall material behind `current` (our copy -> its origin; a game-made copy of a see-through material ->

@@ -68,8 +68,8 @@ internal static partial class TarPitDrain
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TarPitDrain.Weight", LogSeconds, $"TarPitDrain.Weight(distSqOverRadiusSq" +
-                $"={distSqOverRadiusSq})");
+            ModLog.Every("TarPitDrain.Weight", LogSeconds, $"TarPitDrain.Weight(distSqOverRadiusSq=" +
+                                                           $"{distSqOverRadiusSq})");
         }
 
         float t = Mathf.Clamp01(1f - distSqOverRadiusSq);
@@ -78,7 +78,7 @@ internal static partial class TarPitDrain
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TarPitDrain.Weight:67", LogSeconds, $"TarPitDrain.Weight: returns {weightResult} (line " +
-                    $"67)");
+                                                                  $"67)");
             }
 
             return weightResult;
@@ -288,7 +288,7 @@ internal static partial class TarPitDrain
         if (RuleLog.IsOn())
         {
             ModLog.Every("TarPitDrain.OnDrained", LogSeconds, $"TarPitDrain.OnDrained(v={v}, sender={sender}, " +
-                $"pkg={pkg})");
+                                                              $"pkg={pkg})");
         }
 
         float removed = pkg.ReadSingle();

@@ -98,7 +98,7 @@ internal static partial class PumpFxStream
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpFxStream.BurstCurve", LogSeconds, $"PumpFxStream.BurstCurve: returns {burst.length} " +
-                $"keys");
+                                                                $"keys");
         }
 
         return burst;

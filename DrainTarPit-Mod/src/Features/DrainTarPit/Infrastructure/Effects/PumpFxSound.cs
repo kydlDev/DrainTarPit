@@ -157,7 +157,7 @@ internal static partial class PumpFxSound
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PumpFxSound.Group:136", LogSeconds, $"PumpFxSound.Group: returns {groupResult} (line " +
-                    $"136)");
+                                                                  $"136)");
             }
 
             return groupResult;
@@ -420,7 +420,7 @@ internal static partial class PumpFxSound
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PumpFxSound.Analyze:263", LogSeconds, $"PumpFxSound.Analyze: returns {analyze} (line " +
-                    $"263)");
+                                                                    $"263)");
             }
 
             return analyze;

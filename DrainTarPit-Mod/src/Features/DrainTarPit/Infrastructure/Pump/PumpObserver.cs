@@ -238,7 +238,7 @@ internal sealed class PumpObserver
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpObserver.MirrorPump", LogSeconds, $"PumpObserver.MirrorPump: seen pump " +
-                $"seq={_seenPumpSeq}");
+                                                                $"seq={_seenPumpSeq}");
         }
     }
 

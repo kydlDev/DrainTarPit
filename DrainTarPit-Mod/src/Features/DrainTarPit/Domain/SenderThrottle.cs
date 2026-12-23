@@ -138,7 +138,7 @@ internal sealed class SenderThrottle
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("SenderThrottle.Prune:104", LogSeconds, $"SenderThrottle.Prune: returns {prune} (line " +
-                    $"104)");
+                                                                      $"104)");
             }
 
             return prune;

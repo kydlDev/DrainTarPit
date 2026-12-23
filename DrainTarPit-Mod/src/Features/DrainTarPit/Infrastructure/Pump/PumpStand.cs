@@ -58,7 +58,7 @@ internal sealed class PumpStand
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PumpStand.BaseWorld:52", LogSeconds, $"PumpStand.BaseWorld: returns {baseWorld} (line " +
-                    $"52)");
+                                                                   $"52)");
             }
 
             return baseWorld;

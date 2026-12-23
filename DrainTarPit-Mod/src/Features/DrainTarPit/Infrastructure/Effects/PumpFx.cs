@@ -398,7 +398,6 @@ internal static class PumpFx
     /// from the pump's own clips (DTP_Pump_Push / Pull / Cycle, PistonRod y).
     internal record struct StrokeTiming
     {
-
         internal float StartIn, Up, Down;
         internal float BottomAt => StartIn + Up + Down;
 

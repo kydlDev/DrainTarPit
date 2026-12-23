@@ -283,7 +283,7 @@ internal static partial class PumpFxSound
             if (RuleLog.IsOn())
             {
                 ModLog.Every("SfxVoice.NextNoise:475", LogSeconds, $"SfxVoice.NextNoise: returns {nextNoise} (line " +
-                    $"475)");
+                                                                   $"475)");
             }
 
             return nextNoise;

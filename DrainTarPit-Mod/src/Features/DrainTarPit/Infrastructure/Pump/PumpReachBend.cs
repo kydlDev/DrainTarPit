@@ -163,7 +163,7 @@ internal static partial class PumpReachBend
         if (RuleLog.IsOn())
         {
             ModLog.Every("PumpReachBend.ReachGap", LogSeconds, $"PumpReachBend.ReachGap: returns {gap} " +
-                $"(hips={r.Hips})");
+                                                               $"(hips={r.Hips})");
         }
 
         return gap;

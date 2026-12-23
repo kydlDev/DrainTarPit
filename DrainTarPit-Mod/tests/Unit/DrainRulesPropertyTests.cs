@@ -1,5 +1,6 @@
 // DrainRulesPropertyTests.cs - Property tests (FsCheck) of the pump's sender throttle and the piece unlock rules
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DrainTarPit.Building;
@@ -23,8 +24,8 @@ public class DrainRulesPropertyTests
     {
         Gen<(long Sender, int Steps)> one = from sender in Gen.Choose(1, 50)
                                             from steps in Gen.Frequency(
-                                                System.Tuple.Create(9, Gen.Choose(0, 3)),
-                                                System.Tuple.Create(1, Gen.Choose(4, 40)))
+                                                Tuple.Create(9, Gen.Choose(0, 3)),
+                                                Tuple.Create(1, Gen.Choose(4, 40)))
                                             select ((long)sender, steps);
         return Gen.ListOf(one).Select(l => l.ToList()).ToArbitrary();
     }

@@ -115,8 +115,9 @@ public class CommentLayoutRulesTests
         return text.Length == 0 || BlockTag.IsMatch(text) || OwnLine.IsMatch(text);
     }
 
-    /// <summary>A blank line, a block tag and the file header end a phrase; in a // comment a line of code
-    /// too.</summary>
+    /// <summary>
+    ///     A blank line, a block tag and the file header end a phrase; in a // comment a line of code too.
+    /// </summary>
     private static bool EndsPhrase(string text, bool doc)
     {
         bool codeLine = !doc && Regex.IsMatch(text, "[;{}]$|^[#=]");

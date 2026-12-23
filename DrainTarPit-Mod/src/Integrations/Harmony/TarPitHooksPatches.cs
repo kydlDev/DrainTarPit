@@ -49,7 +49,6 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "Awake")]
     internal static class Patch_Awake
     {
-
         internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
@@ -80,7 +79,6 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "OnDestroy")]
     internal static class Patch_OnDestroy
     {
-
         internal static void Prefix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())
@@ -100,7 +98,6 @@ internal static partial class TarPitHooks
     [HarmonyPatch(typeof(LiquidVolume), "Update")]
     internal static class Patch_Update
     {
-
         internal static void Postfix(LiquidVolume __instance)
         {
             if (RuleLog.IsOn())

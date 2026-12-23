@@ -114,7 +114,7 @@ internal static partial class TarPitTracking
         if (RuleLog.IsOn())
         {
             ModLog.Every("TarPitTracking.NearGrid", LogSeconds, $"TarPitTracking.NearGrid(v={v}, p={p}, " +
-                $"margin={margin})");
+                                                                $"margin={margin})");
         }
 
         Vector2 g = ToGrid(v, p);

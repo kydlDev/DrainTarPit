@@ -29,7 +29,6 @@ internal static partial class PlayerPumpAnimations
 
     internal sealed class Runner : MonoBehaviour
     {
-
         internal void Update()
         {
             if (RuleLog.IsOn())
