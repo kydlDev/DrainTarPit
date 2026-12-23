@@ -7,6 +7,7 @@ namespace DrainTarPit.Benchmarks;
 /// <summary>
 ///     Pump request throttle (server side, one call per pump stroke) and the piece unlock rules (asked by the build
 ///     menu for every piece).
+///     Runs: key press
 /// </summary>
 [MemoryDiagnoser]
 public class DrainBenchmarks
@@ -51,6 +52,7 @@ public class DrainBenchmarks
         // the common case: scan every entry, none is idle yet
     }
 
+    // Runs: every frame
     [Benchmark]
     public bool IsOursHit()
     {
