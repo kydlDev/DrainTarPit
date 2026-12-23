@@ -29,7 +29,7 @@ internal static class ModSettingsHose
         }
 
         WorldHoseEnable = c.Bind("General", "Enable World Hose Visuals", KyMovedSettings.Old(c, true, WorldSection,
-            "Enable"),
+                "Enable"),
             "Use the settings below for the hoses already built in the world. Off = every hose shows the look it was " +
             "built with.");
         WorldHoseStyle = c.Bind(WorldSection, "World Hose Style", WorldHoseStyleOption.Default,
@@ -44,7 +44,7 @@ internal static class ModSettingsHose
                 "Applies right away.",
                 new AcceptableValueRange<float>(0f, 1f)));
         BuildHoseEnable = c.Bind("General", "Enable Build Time Hose Visuals", KyMovedSettings.Old(c, true, BuildSection,
-            "Enable"),
+                "Enable"),
             "Use the settings below for the look of hoses you build. Off = new hoses are built solid.");
         BuildHoseStyle = c.Bind(BuildSection, "Build Hose Style", HoseStyleOption.Solid,
             "Style of a hose at the moment you build it: Transparent (the tar / water can be seen moving through it) " +

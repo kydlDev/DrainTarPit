@@ -17,8 +17,11 @@ namespace DrainTarPit.Testing;
 /// </summary>
 internal static class InGameTests
 {
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     internal static string Startup_BundleLoaded()
     {

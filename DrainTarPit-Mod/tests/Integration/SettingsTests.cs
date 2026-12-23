@@ -101,7 +101,7 @@ public class SettingsTests
             Assert.That(first.Success && first.Groups["k"].Value == "Enable Mod", Is.True,
                 "the first [General] entry bound must be 'Enable Mod'");
             Assert.That(
-            Regex.IsMatch(src, @"""Enable Mod""\s*,\s*(?:\w+\.)?Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True,
+                Regex.IsMatch(src, @"""Enable Mod""\s*,\s*(?:\w+\.)?Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True,
                 "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
         }
     }

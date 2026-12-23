@@ -179,7 +179,7 @@ internal static partial class ModSettings
                 ModSettingsCommaFix
                     .Capture(c); // before the first Bind: each Bind saves the file with what BepInEx parsed
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no pumping, no liquid moving, no sounds or " +
                 "effects from this mod; pieces already built stay in the world and can still be built."));

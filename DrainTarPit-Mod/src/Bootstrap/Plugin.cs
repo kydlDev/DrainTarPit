@@ -59,7 +59,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         _configReloader = new ConfigReloader(Config);
         Loc.Register(DtpText.WithKeys()); // English only (the tilt help names the configured keys)
 
-        Bundle = KyBundles.Load(Plugin.BundleName);
+        Bundle = KyBundles.Load(BundleName);
         if (Bundle == null)
         {
             ModLog.Error("Could not load asset bundle '" + BundleName + "'.");
