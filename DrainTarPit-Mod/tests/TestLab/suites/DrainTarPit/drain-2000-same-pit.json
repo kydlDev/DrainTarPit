@@ -10,6 +10,17 @@
       "contains": "arena at"
     },
     {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": "false"
+      },
+      "label": "as a player has it"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
       "do": "hook",
       "name": "draintarpit.drainload.start",
       "args": {
