@@ -1,24 +1,23 @@
-# SonarQube DrainTarPit - ERROR (Medium/High impact issues: 1; Sonar server gate: ERROR)
+# SonarQube DrainTarPit - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
+Run 2026-12-23 23:47:59, http://localhost:9000/dashboard?id=DrainTarPit
 
 | Measure | Value |
 |---|---|
 | bugs | 0 |
-| code_smells | 165 |
+| code_smells | 162 |
 | coverage | 0.0 |
 | duplicated_lines_density | 0.0 |
 | line_coverage | 0.0 |
-| ncloc | 14202 |
+| ncloc | 14040 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
-| security_rating | 2.0 |
+| security_rating | 1.0 |
 | sqale_rating | 1.0 |
-| vulnerabilities | 2 |
+| vulnerabilities | 0 |
 
-## Open issues (167), most severe first
+## Open issues (162), most severe first
 
-- [MAJOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :29 - Remove the unused private field 'SectionKeyPair'. (csharpsquid:S1144)
 - [MINOR CODE_SMELL] DrainTarPit-Unity/make_textures.py :177 - Replace the unused local variable "f2" with "_". (python:S1481)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/DrainService.cs :356 - Define a constant instead of using this literal '</color>' 6 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/SenderThrottle.cs :135 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -46,7 +45,6 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/HoseNetwork.cs :70 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/TarFlow.cs :155 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Building/PieceUnlock.cs :31 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR VULNERABILITY] DrainTarPit-Mod/src/Configuration/ModSettingsCommaFix.cs :25 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/DrainService.cs :66 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpZdo.cs :37 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Building/PieceUnlock.cs :127 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -64,7 +62,6 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/PumpFxSound.Part2.cs :317 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitTracking.cs :121 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/DtpText.cs :98 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :293 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/DrainTarPitFeature.cs :37 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpHandIK.cs :109 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PlayerPumpAnimations.Part2.cs :68 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -74,7 +71,7 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Unity/make_textures.py :325 - Remove the unused local variable "n". (python:S1481)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PlayerPumpAnimations.cs :201 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPits.cs :363 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Bootstrap/Plugin.cs :53 - Remove the unused local variable 'adminShared'. (csharpsquid:S1481)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Bootstrap/Plugin.cs :52 - Remove the unused local variable 'adminShared'. (csharpsquid:S1481)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/TarFlow.Part2.cs :126 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/DrainService.cs :173 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Integrations/Harmony/TarLevelPatches.cs :13 - Rename class 'Patch_SetLiquidLevel' to match pascal case naming rules, consider using 'PatchSetLiquidLevel'. (csharpsquid:S101)
@@ -85,12 +82,11 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/PieceUnlockRules.cs :70 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Building/PieceTilt.cs :84 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Unity/make_textures.py :206 - Replace this constructor call with a literal. (python:S7498)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :76 - Define a constant instead of using this literal 'WaterAndTarPools' 5 times. (csharpsquid:S1192)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :72 - Define a constant instead of using this literal 'WaterAndTarPools' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPits.cs :199 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpController.cs :229 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Integrations/Harmony/TarLevelPatches.cs :170 - Rename class 'Patch_OnTriggerExit' to match pascal case naming rules, consider using 'PatchOnTriggerExit'. (csharpsquid:S101)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitTracking.cs :262 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettingsCommaFix.cs :35 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpController.Part2.cs :339 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/PumpDropletMaterial.cs :100 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/PieceUnlockRules.cs :137 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -98,7 +94,7 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/PumpFxSound.cs :452 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/Liquids.cs :104 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/PumpFxSound.Part2.cs :280 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :47 - Define a constant instead of using this literal 'Building' 9 times. (csharpsquid:S1192)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettings.cs :43 - Define a constant instead of using this literal 'Building' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpMountNet.cs :73 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/PieceUnlockRules.cs :83 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpLever.cs :130 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -106,11 +102,10 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitHooks.cs :35 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Configuration/ModSettingsDrain.cs :26 - Define a constant instead of using this literal 'Drain' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpReachBend.cs :60 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Bootstrap/Plugin.cs :98 - Make 'Start' a static method. (csharpsquid:S2325)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Bootstrap/Plugin.cs :89 - Make 'Start' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Pump/PumpStand.cs :66 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPits.cs :277 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Visuals/MaterialFixer.Part2.cs :42 - Loop should be simplified by calling Select(r => r.sharedMaterials) (csharpsquid:S3267)
-- [MINOR VULNERABILITY] DrainTarPit-Mod/src/Configuration/ModSettingsCommaFix.cs :26 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/TarFlow.Part3.cs :44 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Effects/TarFlow.Part2.cs :174 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/DrainService.cs :370 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -118,3 +113,8 @@ Run 2026-12-23 20:33:09, http://localhost:9000/dashboard?id=DrainTarPit
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Visuals/MaterialFixer.Part2.cs :289 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/HoseNetwork.cs :126 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/Liquids.cs :49 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] DrainTarPit-Unity/make_textures.py :269 - Replace this constructor call with a literal. (python:S7498)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Domain/PieceUnlockRules.cs :27 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Integrations/Harmony/TarPitHooksPatches.cs :78 - Rename class 'Patch_OnDestroy' to match pascal case naming rules, consider using 'PatchOnDestroy'. (csharpsquid:S101)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPitDrain.cs :75 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] DrainTarPit-Mod/src/Features/DrainTarPit/Infrastructure/Drain/TarPits.cs :331 - Extract this nested code block into a separate method. (csharpsquid:S1199)

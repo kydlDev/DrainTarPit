@@ -44,13 +44,15 @@
       "label": "the numbers"
     },
     {
-      "do": "hook",
+      "do": "check",
+      "check": "hook",
       "name": "draintarpit.drainload.lastMicroseconds",
       "max": 3000,
       "label": "one of the last strokes costs at most 3 ms"
     },
     {
-      "do": "hook",
+      "do": "check",
+      "check": "hook",
       "name": "draintarpit.drainload.leftOver",
       "max": 20,
       "label": "no objects pile up"
