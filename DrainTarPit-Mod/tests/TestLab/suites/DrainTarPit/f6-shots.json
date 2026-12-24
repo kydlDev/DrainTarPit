@@ -19,18 +19,7 @@
       "contains": "started",
       "label": "start the F6 pictures"
     },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
-    {
-      "do": "wait",
-      "seconds": 20
-    },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.f6ShotsStatus", "contains": "done" }, "timeout": 180 },
     {
       "do": "hook",
       "name": "kc.f6ShotsStatus",
