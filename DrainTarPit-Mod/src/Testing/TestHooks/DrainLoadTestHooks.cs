@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using DrainTarPit.Drain;
 using DrainTarPit.Effects;
 using KydlCore.Common;
@@ -20,6 +21,7 @@ namespace DrainTarPit.Testing;
 internal static class DrainLoadTestHooks
 {
     private const string PitPrefab = "TarLiquid";
+    private const string OwnPrefix = "DTP_"; // every object the mod makes; animals that walk by are not counted
     private const float PitDistance = 20f;
     private const float PourHeight = 2f;
     private const float PourAside = 6f;
@@ -127,7 +129,7 @@ internal static class DrainLoadTestHooks
 
         List<float> full = CopyDepths();
         yield return new WaitForSeconds(SettleSeconds);
-        _objectsBefore = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
+        _objectsBefore = OwnObjects();
         Vector3 centre = _pit.transform.position;
         float radius = ModSettings.DrainRadius.Value;
         int dry = 0;
@@ -148,9 +150,17 @@ internal static class DrainLoadTestHooks
         }
 
         yield return new WaitForSeconds(FadeSeconds);
-        _objectsAfter = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
+        _objectsAfter = OwnObjects();
         _running = false;
         ModLog.Info($"DrainLoad: over, {_drained} m3, {Strokes.Count} stroke(s), dry in a row {dry}");
+    }
+
+    private static int OwnObjects()
+    {
+        Transform[] all = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+        int own = all.Count(t => t.name.StartsWith(OwnPrefix, System.StringComparison.Ordinal));
+        ModLog.Info($"DrainLoad: {own} object(s) of the mod, {all.Length} in the world");
+        return own;
     }
 
     private static List<float> CopyDepths()
