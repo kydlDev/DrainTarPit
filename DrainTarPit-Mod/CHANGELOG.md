@@ -2,26 +2,22 @@
 
 ## 2.0.3
 
+### New
+- **Your own recipes:** station, station level, amount and resources of all six pieces are settings, for example `Wood:10, Stone:5`. A change applies to the open build menu too. Only an admin can change them; the other players get the admin's values.
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/DrainTarPit/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/DrainTarPit/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
-- The tilt, roll and reset keys are KydlCore keys now: they only work while you place a piece (not in chat, menus or the console), and KydlCore tells you at world entry if one of them is also used by another mod in the same situation. The setting names stay; an old value such as `LeftAlt` still reads. A value that cannot be read now means no key (it used to fall back to the default).
-- Controller: the tilt, roll and reset keys already have gamepad buttons (since 2.0.2); no new keys were added, so nothing needed a new controller path.
-- Edits of the `.cfg` file while the game runs are read by KydlCore now instead of the mod's own copy of that code.
-- Code quality pass: no class is longer than 500 lines any more, magic numbers are named, every method writes a debug line, and every message the mod shows comes from the translation table.
-- The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
-- Every caught error is written to the log with its exact error.
-- The six pieces (hand pump, intake strainer hose, outlet nozzle hose, hose 1 m, hose 2 m, hose elbow) each have recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply to the open build menu without a restart. Default recipes are unchanged. Only an admin can change them; other players get the admin's values.
-- Converting the HDRP textures of the pump and hoses to the game's shaders now runs in KydlCore (`KyMaterials.ConvertHdrp`) instead of the mod's own copy. The brightness and mask-map settings still work the same; the hose transparency styles stay in the mod.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- The tilt, roll and reset keys work only while you place a piece, not in chat, menus or the console, and KydlCore tells you when one of them clashes with another mod. A value that cannot be read now means no key; it used to fall back to the default.
+- README: shorter, without a link to a chapter that did not exist.
 
 ### Testing
-- Unit tests: 75 passed.
-- Integration tests: 211 passed.
-- TestLab tests (in game with DrakesTestLab): the full suite of 8 tests per run, run 3 times on the release build, all green.
-- Visual tests: 1 (screenshots of the pieces / icons, looked at in the test run).
-- F6 pictures test (TestLab): every settings page of the mod is opened and photographed in game, once on the release build, green; the pictures were looked at.
-- Coverage of the testable code: 100%. Mutation testing (Stryker): 100.0% of the mutants are caught by the tests.
-- Static analysis (SonarQube): no Medium or High issues.
+- Unit tests: 59 (5 of them check a rule with random values, FsCheck)
+- Integration tests: 211
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 10, all inside their time limits
+- TestLab tests: 8 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.0.2
 
