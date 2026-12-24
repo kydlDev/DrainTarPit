@@ -6,6 +6,7 @@
                 ],
     "resetBetweenTests":  true,
     "tests":  [
+                  "pieces-picture",
                   "hub-look",
                   "pump-feel"
               ]
