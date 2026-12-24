@@ -1,5 +1,6 @@
 // DrainLoadTestHooks.cs - TestLab hooks: the same tar pit drained again and again, does it get slower or leave things?
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -158,7 +159,7 @@ internal static class DrainLoadTestHooks
     private static int OwnObjects()
     {
         Transform[] all = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
-        int own = all.Count(t => t.name.StartsWith(OwnPrefix, System.StringComparison.Ordinal));
+        int own = all.Count(t => t.name.StartsWith(OwnPrefix, StringComparison.Ordinal));
         ModLog.Info($"DrainLoad: {own} object(s) of the mod, {all.Length} in the world");
         return own;
     }
