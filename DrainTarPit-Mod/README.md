@@ -36,6 +36,8 @@ Press **F6** and pick DrainTarPit, or edit `BepInEx/config/com.kydldev.DrainTarP
 | Recipe - (each piece) | Station, station level, amount and resources (admin only) |
 | DebugLog | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Every player and the server need the mod and KydlCore, in exactly the same version.
 
