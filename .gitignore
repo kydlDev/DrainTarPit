@@ -120,3 +120,6 @@ CLAUDE.md
 # BenchmarkDotNet output (PROJECT_RULES 30): numbers that matter go to tests/_quality/benchmarks.md
 **/BenchmarkDotNet.Artifacts/
 **/Benchmarks/bench*.log
+
+# The game's own UI pictures: only the F6 preview in the Unity editor reads them. Not ours, so they stay local.
+**/Preview/GameAssets/UIAtlas*.png*
